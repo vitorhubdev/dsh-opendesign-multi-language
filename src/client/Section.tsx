@@ -11,7 +11,7 @@
  * writes (`remote.settings` / `remote.credentials`) and plugin updates
  * (`remote.pluginManager`).
  *
- * @module dsh-opendesign-go/client/Section
+ * @module dsh-opendesign-multi-language/client/Section
  */
 import { useMemo, useState, useEffect, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
@@ -25,7 +25,7 @@ import { GO_DESIGN_PLAN_MODELS } from '../catalog.ts'
 import { QuotaCard } from './QuotaCard.tsx'
 import { BillingCard } from './BillingCard.tsx'
 import { parseBaseline, parsePlanOverrides, planOf } from '../plans.ts'
-import { GITHUB_OWNER, parseVersionLine, versionStateOf } from '../update-check.ts'
+import { GITHUB_OWNER, PACKAGE_NAME, parseVersionLine, versionStateOf } from '../update-check.ts'
 import { relativeTime } from './usage-format.ts'
 import { explainRouteProblem, modelCountOf } from './route-explanation.ts'
 import { UsageCard } from './UsageCard.tsx'
@@ -332,7 +332,7 @@ export function OpenDesignSection({
               <code>protocol</code>{t(' 比对。')}
             </li>
             <li>{t('插件刚装完还没重启桌面端——刷新界面不生效。')}</li>
-            <li>{t('profile 的')} <code>dsh.profile.bundles</code> {t('缺少')} <code>dsh-opendesign-go</code>{t('，或该条目被禁用。')}</li>
+            <li>{t('profile 的')} <code>dsh.profile.bundles</code> {t('缺少')} <code>{PACKAGE_NAME}</code>{t('，或该条目被禁用。')}</li>
           </ul>
           <span className={styles.noticeFoot}>
             {t('确认方法：在宿主日志（')}<code>~/.dsh/logs/desktop-next.log</code>{t('）里搜')}
@@ -352,137 +352,152 @@ export function OpenDesignSection({
         </div>
       )}
 
-      <Card
-        title={t('启用 OpenDesign Go')}
-        description={t('关闭后，本插件提供的模型会从会话选择器中移除。')}
-        actions={(
-          <Switch
-            checked={enabled}
-            disabled={!editable}
-            label={t('启用 OpenDesign Go')}
-            onChange={toggle}
-          />
-        )}
-      >
-        <Row
-          label={t('在输入框旁显示额度')}
-          hint={t('始终显示 5 小时与 7 天的剩余额度，点开可看每条窗口的明细与钱包余额。')}
+      <section className={styles.group} aria-labelledby="odg-group-general">
+        <h2 className={styles.groupTitle} id="odg-group-general">{t('Geral')}</h2>
+        <Card
+          title={t('启用 OpenDesign Go')}
+          description={t('关闭后，本插件提供的模型会从会话选择器中移除。')}
+          actions={(
+            <Switch
+              checked={enabled}
+              disabled={!editable}
+              label={t('启用 OpenDesign Go')}
+              onChange={toggle}
+            />
+          )}
         >
-          <Switch
-            checked={value?.composerUsage ?? true}
-            disabled={!editable}
+          <Row
             label={t('在输入框旁显示额度')}
-            onChange={(next) => { void form.set('composerUsage', next) }}
+            hint={t('始终显示 5 小时与 7 天的剩余额度，点开可看每条窗口的明细与钱包余额。')}
+          >
+            <Switch
+              checked={value?.composerUsage ?? true}
+              disabled={!editable}
+              label={t('在输入框旁显示额度')}
+              onChange={(next) => { void form.set('composerUsage', next) }}
+            />
+          </Row>
+          <Row
+            label={t('接口协议')}
+            hint={t('三条协议由同一网关提供、计费相同。Chat Completions 与 Anthropic 都返回模型自己的完整思维链；Responses 只返回被改写的摘要，且预算紧张时空回答略多。')}
+          >
+            <div className={styles.protocolPicker}>
+              {PROTOCOL_IDS.map((id) => (
+                <Button
+                  key={id}
+                  variant={(value?.protocol ?? 'chat') === id ? 'primary' : 'ghost'}
+                  disabled={!editable}
+                  onClick={() => { pickProtocol(id) }}
+                >
+                  {PROTOCOL_LABELS[id]}
+                </Button>
+              ))}
+            </div>
+          </Row>
+        </Card>
+      </section>
+
+      <section className={styles.group} aria-labelledby="odg-group-accounts">
+        <h2 className={styles.groupTitle} id="odg-group-accounts">{t('Contas e modelos')}</h2>
+        <div className={styles.stack}>
+          <AccountsCard form={form} config={value} editable={editable} execute={execute} channelState={channelState} />
+
+          <ModelsCard form={form} config={value} editable={editable} />
+        </div>
+      </section>
+
+      <section className={styles.group} aria-labelledby="odg-group-usage">
+        <h2 className={styles.groupTitle} id="odg-group-usage">{t('Consumo')}</h2>
+        <div className={styles.grid}>
+          <QuotaCard
+            snapshot={usage}
+            loading={false}
+            ledgerCostUsd={report?.costUsd}
+            onRefresh={editable ? refreshQuota : undefined}
+            refreshing={refreshing}
           />
-        </Row>
-        <Row
-          label={t('接口协议')}
-          hint={t('三条协议由同一网关提供、计费相同。Chat Completions 与 Anthropic 都返回模型自己的完整思维链；Responses 只返回被改写的摘要，且预算紧张时空回答略多。')}
-        >
-          <div className={styles.protocolPicker}>
-            {PROTOCOL_IDS.map((id) => (
-              <Button
-                key={id}
-                variant={(value?.protocol ?? 'chat') === id ? 'primary' : 'ghost'}
+          <BillingCard
+            snapshot={usage}
+            plan={plan}
+            measuredUsd={report?.costUsd}
+            baseline={baseline}
+            onAlign={usage === undefined ? undefined : align}
+            editable={editable}
+          />
+        </div>
+        <UsageCard report={report} />
+      </section>
+
+      <section className={styles.group} aria-labelledby="odg-group-diagnostics">
+        <h2 className={styles.groupTitle} id="odg-group-diagnostics">{t('Diagnóstico')}</h2>
+        <div className={styles.grid}>
+          <Card
+            title={t('额度来源')}
+            description={t('决定 5 小时 / 7 天额度从哪里读取。')}
+            badge={useVela ? <Badge tone="ok">{t('本机登录')}</Badge> : <Badge>{t('会话凭据')}</Badge>}
+          >
+            <Row
+              label={t('使用本机 OpenDesign 的登录凭证')}
+              hint={t('装过并登录过 OpenDesign 桌面端时，勾选即可读到真实额度，无需再填凭据。只用 API Key 就保持关闭。')}
+            >
+              <Switch
+                checked={useVela}
                 disabled={!editable}
-                onClick={() => { pickProtocol(id) }}
-              >
-                {PROTOCOL_LABELS[id]}
-              </Button>
-            ))}
-          </div>
-        </Row>
-      </Card>
-
-      <AccountsCard form={form} config={value} editable={editable} execute={execute} channelState={channelState} />
-
-      <ModelsCard form={form} config={value} editable={editable} />
-
-      <QuotaCard
-        snapshot={usage}
-        loading={false}
-        ledgerCostUsd={report?.costUsd}
-        onRefresh={editable ? refreshQuota : undefined}
-        refreshing={refreshing}
-      />
-
-      <BillingCard
-        snapshot={usage}
-        plan={plan}
-        measuredUsd={report?.costUsd}
-        baseline={baseline}
-        onAlign={usage === undefined ? undefined : align}
-        editable={editable}
-      />
-
-      <UsageCard report={report} />
-
-      <Card
-        title={t('额度来源')}
-        description={t('决定 5 小时 / 7 天额度从哪里读取。')}
-        badge={useVela ? <Badge tone="ok">{t('本机登录')}</Badge> : <Badge>{t('会话凭据')}</Badge>}
-      >
-        <Row
-          label={t('使用本机 OpenDesign 的登录凭证')}
-          hint={t('装过并登录过 OpenDesign 桌面端时，勾选即可读到真实额度，无需再填凭据。只用 API Key 就保持关闭。')}
-        >
-          <Switch
-            checked={useVela}
-            disabled={!editable}
-            label={t('使用本机 OpenDesign 的登录凭证')}
-            onChange={(next) => { void form.set('useVelaCredential', next) }}
-          />
-        </Row>
-        {useVela && (
-          <p className={styles.routeLine}>
-            {t('读取方式：调用 OpenDesign 桌面端自带的 vela 命令行。该命令是官方私有接口，若 OpenDesign 升级后格式变化，这里会显示失败原因而不是给出错误数字。')}
-          </p>
-        )}
-      </Card>
-
-      <Card
-        title={t('路由状态')}
-        description={t('本插件在宿主里的注册结果，与额度无关。')}
-        badge={routeState === undefined
-          ? <Badge>{t('未知')}</Badge>
-          : routeState.registered ? <Badge tone="ok">{t('已注册')}</Badge> : <Badge tone="warn">{t('未注册')}</Badge>}
-      >
-        {routeState === undefined ? (
-          <p className={styles.routeLine}>{t('宿主尚未上报路由状态。重启后若仍为空，说明插件未完成激活。')}</p>
-        ) : (
-          <>
-            <p className={styles.routeLine}>
-              <span>{t('启用={value}', { value: String(routeState.enabled) })}</span>
-              <span className={styles.footerSep}>·</span>
-              <span>{t('凭据={state}（{ref}）', { state: routeState.credentialResolved ? t('已解析') : t('未解析'), ref: routeState.triedRef || t('无') })}</span>
-              <span className={styles.footerSep}>·</span>
-              <span>{t('声明模型 {count} 个', { count: modelCount.count })}</span>
-              {routeState.lastError !== undefined && (
-                <>
-                  <span className={styles.footerSep}>·</span>
-                  <span>{t('失败：{error}', { error: routeState.lastError })}</span>
-                </>
-              )}
-            </p>
-            {modelCount.stale && (
+                label={t('使用本机 OpenDesign 的登录凭证')}
+                onChange={(next) => { void form.set('useVelaCredential', next) }}
+              />
+            </Row>
+            {useVela && (
               <p className={styles.routeLine}>
-                {t('宿主缓存的是 {cached} 个，与本版本的 {live} 个不一致。缓存只在写回成功时刷新，而写回要抢 profile 的写锁；上面的数字以本版本目录为准。', { cached: routeState.modelCount, live: modelCount.count })}
+                {t('读取方式：调用 OpenDesign 桌面端自带的 vela 命令行。该命令是官方私有接口，若 OpenDesign 升级后格式变化，这里会显示失败原因而不是给出错误数字。')}
               </p>
             )}
-          </>
-        )}
-      </Card>
+          </Card>
+          <Card
+            title={t('路由状态')}
+            description={t('本插件在宿主里的注册结果，与额度无关。')}
+            badge={routeState === undefined
+              ? <Badge>{t('未知')}</Badge>
+              : routeState.registered ? <Badge tone="ok">{t('已注册')}</Badge> : <Badge tone="warn">{t('未注册')}</Badge>}
+          >
+            {routeState === undefined ? (
+              <p className={styles.routeLine}>{t('宿主尚未上报路由状态。重启后若仍为空，说明插件未完成激活。')}</p>
+            ) : (
+              <>
+                <p className={styles.routeLine}>
+                  <span>{t('启用={value}', { value: String(routeState.enabled) })}</span>
+                  <span className={styles.footerSep}>·</span>
+                  <span>{t('凭据={state}（{ref}）', { state: routeState.credentialResolved ? t('已解析') : t('未解析'), ref: routeState.triedRef || t('无') })}</span>
+                  <span className={styles.footerSep}>·</span>
+                  <span>{t('声明模型 {count} 个', { count: modelCount.count })}</span>
+                  {routeState.lastError !== undefined && (
+                    <>
+                      <span className={styles.footerSep}>·</span>
+                      <span>{t('失败：{error}', { error: routeState.lastError })}</span>
+                    </>
+                  )}
+                </p>
+                {modelCount.stale && (
+                  <p className={styles.routeLine}>
+                    {t('宿主缓存的是 {cached} 个，与本版本的 {live} 个不一致。缓存只在写回成功时刷新，而写回要抢 profile 的写锁；上面的数字以本版本目录为准。', { cached: routeState.modelCount, live: modelCount.count })}
+                  </p>
+                )}
+              </>
+            )}
+          </Card>
+        </div>
+      </section>
 
       <div className={styles.footer}>
-        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/dsh-opendesign-go`} target="_blank" rel="noreferrer noopener">
+        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/${PACKAGE_NAME}`} target="_blank" rel="noreferrer noopener">
           {t('GitHub 仓库 · 欢迎 Star ★')}
         </a>
         <span className={styles.footerSep}>|</span>
-        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/dsh-opendesign-go#readme`} target="_blank" rel="noreferrer noopener">
+        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/${PACKAGE_NAME}#readme`} target="_blank" rel="noreferrer noopener">
           {t('文档')}
         </a>
         <span className={styles.footerSep}>|</span>
-        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/dsh-opendesign-go/issues`} target="_blank" rel="noreferrer noopener">
+        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/${PACKAGE_NAME}/issues`} target="_blank" rel="noreferrer noopener">
           {t('反馈问题')}
         </a>
       </div>

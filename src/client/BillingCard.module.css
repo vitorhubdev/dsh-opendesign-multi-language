@@ -1,35 +1,35 @@
 /**
  * Reconciliation blocks: monthly allowance, alignment, and the collapsible
- * vendor-priced aside, separated by hairline glass rules.
+ * vendor-priced aside, separated by hairline rules.
  */
 
 .block {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   border-radius: var(--ods-radius-md);
-  border: 1px solid var(--ods-glass-hairline);
-  background: var(--ods-glass-inset-bg);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--ods-hairline-soft);
+  background: var(--ods-inset-bg);
 }
 
 .divider {
   padding-top: 12px;
   margin-top: 12px;
-  border-top: 1px solid var(--ods-glass-hairline);
+  border-top: 1px solid var(--ods-hairline-soft);
 }
 
 .allowance {
   font-size: 14px;
   font-weight: 650;
-  letter-spacing: -0.015em;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   color: var(--ods-text);
 }
 
 .note {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-3);
   font-variant-numeric: tabular-nums;
@@ -39,13 +39,14 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   color: var(--ods-text-2);
 }
 
 .alignedAt {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ods-text-3);
 }
 
@@ -53,28 +54,27 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  border: 1px solid var(--ods-glass-hairline);
-  border-radius: var(--ods-radius-pill);
-  background: color-mix(in srgb, var(--ods-surface) 46%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  padding: 5px 11px;
+  border: 1px solid var(--ods-hairline);
+  border-radius: var(--ods-radius-sm);
+  background: color-mix(in srgb, var(--ods-surface) 58%, transparent);
   color: var(--ods-text-2);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
   text-align: left;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .disclosure:hover {
   color: var(--ods-text);
-  background: color-mix(in srgb, var(--ods-surface-2) 60%, transparent);
-  border-color: var(--ods-glass-border);
+  background: color-mix(in srgb, var(--ods-surface-2) 70%, transparent);
+  border-color: var(--ods-hairline);
 }
 
 .chevron {
-  width: 12px;
+  width: 10px;
   font-size: 10px;
   color: var(--ods-text-3);
 }
@@ -86,9 +86,10 @@
   margin-top: 8px;
   padding: 10px 12px;
   border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-glass-hairline);
-  background: color-mix(in srgb, var(--ods-surface) 40%, transparent);
-  font-size: 12px;
+  border: 1px solid var(--ods-hairline-soft);
+  background: color-mix(in srgb, var(--ods-surface) 55%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   color: var(--ods-text-2);
 }

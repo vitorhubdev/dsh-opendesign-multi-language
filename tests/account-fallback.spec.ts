@@ -122,6 +122,46 @@ describe('account fallback', () => {
     expect(seen).toEqual(['OPENDESIGN_ACCOUNT_1'])
   })
 
+  it('moves to the next account when the first credential is missing', async () => {
+    const attempts: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      attempts.push((init.headers as Record<string, string>).authorization ?? '')
+      return new Response(sseBody(), { status: 200 })
+    }))
+    const adapter = new OpenDesignAdapter({
+      config: () => CONFIG,
+      resolveApiKey: async (ref) => (ref === 'OPENDESIGN_ACCOUNT_1' ? undefined : 'key-2'),
+    })
+
+    const chunks = await collect(adapter.stream(request()))
+    expect(chunks.some((chunk) => (chunk as { type: string }).type === 'finish')).toBe(true)
+    expect(attempts).toEqual(['Bearer key-2'])
+  })
+
+  it('moves to the next account when the first credential is malformed', async () => {
+    const attempts: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      attempts.push((init.headers as Record<string, string>).authorization ?? '')
+      return new Response(sseBody(), { status: 200 })
+    }))
+    const adapter = new OpenDesignAdapter({
+      config: () => CONFIG,
+      resolveApiKey: async (ref) => (ref === 'OPENDESIGN_ACCOUNT_1' ? 'bad\nkey' : 'key-2'),
+    })
+
+    await collect(adapter.stream(request()))
+    expect(attempts).toEqual(['Bearer key-2'])
+  })
+
+  it('does not skip a missing credential when auto-switch is off', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    const adapter = new OpenDesignAdapter({
+      config: () => ({ ...CONFIG, autoSwitch: false }),
+      resolveApiKey: async (ref) => (ref === 'OPENDESIGN_ACCOUNT_1' ? undefined : 'key-2'),
+    })
+    await expect(collect(adapter.stream(request()))).rejects.toBeInstanceOf(LlmError)
+  })
+
   it('reports a missing credential for the account it actually tried', async () => {
     vi.stubGlobal('fetch', vi.fn())
     const adapter = new OpenDesignAdapter({

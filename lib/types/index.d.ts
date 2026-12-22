@@ -1,7 +1,7 @@
 /**
  * Dedicated OpenDesign Go adapter plugin.
  *
- * Registers one `dsh-opendesign-go` route whose catalog follows the Go plan's
+ * Registers one `dsh-opendesign-multi-language` route whose catalog follows the Go plan's
  * Design Plan models, and resolves the API key per request through the
  * credentials seam, falling back to the process environment. The route
  * registers only while the plugin is enabled and its credential resolves, so a
@@ -11,7 +11,7 @@
  * catalog, usage windows, accounts and the settings section arrive in later
  * milestones; nothing here is removed by them.
  *
- * @module dsh-opendesign-go
+ * @module dsh-opendesign-multi-language
  */
 import type { Context } from '@deepseek-ai/cordis';
 import type { LiveConfig } from './config.ts';

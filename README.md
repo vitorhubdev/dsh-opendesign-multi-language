@@ -6,9 +6,9 @@
 >
 > This fork builds on the last upstream release (`0.1.25`, MIT) and adds **Brazilian Portuguese (pt-BR)** and **English** to the settings panel and the plugin's messages, following the active DSH language (`Settings → General → Language`). Chinese stays available and is the default/source copy.
 >
-> Installation (DSH desktop, plugin manager): remove the upstream version and install `github:vitorhubdev/dsh-opendesign-go` (or `github:vitorhubdev/dsh-opendesign-go#v0.1.28`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Because the fork keeps the package name `dsh-opendesign-go`, the host does not allow both versions side by side. In this fork, the **Install from GitHub** button points to `vitorhubdev/dsh-opendesign-go`; the npm route still points to the upstream package (untranslated).
+> Installation (DSH desktop, plugin manager): remove the upstream version and install `github:vitorhubdev/dsh-opendesign-multi-language` (or `github:vitorhubdev/dsh-opendesign-multi-language#v0.2.0`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language`. The fork now ships as `dsh-opendesign-multi-language`; because its provider id and profile entry id stay compatible with the upstream, remove the old `dsh-opendesign-go` copy before installing. In this fork, the **Install from GitHub** button points to `vitorhubdev/dsh-opendesign-multi-language`; the npm route still points to the upstream package (untranslated).
 >
-> Language selection: the panel follows the DSH language automatically (`zh` → Chinese, `pt`/`pt-BR` → Portuguese, anything else → English). There is no separate selector inside the plugin. Both the settings panel and the messages produced by the host (account validation and vela readings) follow that language. Without a stored language preference the host keeps Chinese. The **0.1.27** release also brings the **Liquid Glass** visual redesign (translucent glass cards, gradient accent, liquid switches and bars) inspired by [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
+> Language selection: the panel follows the DSH language automatically (`zh` → Chinese, `pt`/`pt-BR` → Portuguese, anything else → English). There is no separate selector inside the plugin. Both the settings panel and the messages produced by the host (account validation and vela readings) follow that language. Without a stored preference the host follows the OS locale, like the panel. **0.2.0** renames the package to `dsh-opendesign-multi-language`, redesigns the panel for legibility and responsiveness (quiet glass, a single accent, labelled groups and two-column grids on wide panes) and fixes account fallback/selection bugs. Visual direction inspired by [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
 
 > **Upstream maintenance status: discontinued (2026-12-12).**
 >
@@ -121,12 +121,12 @@ Available model list: once disabled, a model no longer appears in the chat model
 
 This is a DSH plugin and requires DSH desktop `>= 0.2.0-rc.1` (see `engines` in `package.json`).
 
-> **Fork installation:** the npm package still points to the upstream release (without the translations). This fork keeps the same package name, `dsh-opendesign-go`, so the host will not hold both versions at once: **remove the upstream copy first**, then install from GitHub: `github:vitorhubdev/dsh-opendesign-go` (or pin a release with `github:vitorhubdev/dsh-opendesign-go#v0.1.28`).
+> **Fork installation:** the npm package still points to the upstream release (without the translations). This fork keeps the same package name, `dsh-opendesign-go`, so the host will not hold both versions at once: **remove the upstream copy first**, then install from GitHub: `github:vitorhubdev/dsh-opendesign-multi-language` (or pin a release with `github:vitorhubdev/dsh-opendesign-multi-language#v0.2.0`).
 
-**Install from GitHub in the DSH desktop plugin manager** (in this fork, the **Install from GitHub** button already targets `vitorhubdev/dsh-opendesign-go`):
+**Install from GitHub in the DSH desktop plugin manager** (in this fork, the **Install from GitHub** button already targets `vitorhubdev/dsh-opendesign-multi-language`):
 
 ```
-github:vitorhubdev/dsh-opendesign-go
+github:vitorhubdev/dsh-opendesign-multi-language
 ```
 
 After installing, restart the desktop app and enable the "OpenDesign Go" section in Settings.
@@ -134,13 +134,13 @@ After installing, restart the desktop app and enable the "OpenDesign Go" section
 **Non-desktop profiles** (such as `web`) can also use the command line:
 
 ```bash
-dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go
+dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language
 ```
 
 To upgrade to the latest fork version, reinstall from GitHub:
 
 ```bash
-dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go
+dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language
 ```
 
 The settings page also has two update buttons (see [Updates](#updates)), so you don't have to remember commands.
@@ -154,7 +154,7 @@ The npm package pins the build output together with the dependency versions. The
 
 The build output `lib/` is committed to the repository as well, so neither route requires a local build.
 
-**In this fork**, GitHub is the installation route, because the npm package `dsh-opendesign-go` still points to the upstream release (without the pt-BR/English UI translations). To use the fork, remove the upstream copy first, then install `github:vitorhubdev/dsh-opendesign-go`; the package name remains `dsh-opendesign-go`, so the host cannot keep both versions side by side.
+**In this fork**, GitHub is the installation route, because the npm package `dsh-opendesign-go` still points to the upstream release (without the pt-BR/English UI translations). To use the fork, remove the upstream copy first, then install `github:vitorhubdev/dsh-opendesign-multi-language`; the package name remains `dsh-opendesign-go`, so the host cannot keep both versions side by side.
 
 > The desktop app's `desktop` profile is managed exclusively by the Electron app: dependencies and `dsh.profile.bundles` entries are written separately, and the command-line `dsh plugin add` only writes some of them, usually leaving a half-installation (startup reports `cannot resolve profile bundle`, or the plugin silently fails to load). So for the desktop profile, use the plugin manager UI, not the command line.
 
@@ -251,7 +251,7 @@ Responses differs in four field names, which the plugin projects on its own, so 
 When the settings page finds a new version, it shows an update card with two buttons:
 
 - **One-click update** (main route): goes through the npm registry, using the same Host channel as the desktop plugin manager (`remote.pluginManager.updateBundle`). It checks the version first; on failure, the Host restores the old version itself.
-- **Install from GitHub** (fallback): installs from a repository tag (`github:EliteOtaku/dsh-opendesign-go#vX.Y.Z` upstream; in this fork the button targets `github:vitorhubdev/dsh-opendesign-go#vX.Y.Z`). The Host does not allow installing a package name that already exists in a profile, so this route **uninstalls first, then installs**; if installation fails, the plugin restores the original version and reports the result truthfully on the card.
+- **Install from GitHub** (fallback): installs from a repository tag (`github:EliteOtaku/dsh-opendesign-go#vX.Y.Z` upstream; in this fork the button targets `github:vitorhubdev/dsh-opendesign-multi-language#vX.Y.Z`). The Host does not allow installing a package name that already exists in a profile, so this route **uninstalls first, then installs**; if installation fails, the plugin restores the original version and reports the result truthfully on the card.
 
 Each button only appears when its source has an update: npm releases and repository tags may not be in sync (tagging first and publishing later is common), so a missing source means a missing button rather than a button with no version to install.
 
@@ -265,10 +265,10 @@ Failure reasons are shown directly on the card; the two most common:
 Non-desktop profiles (such as `web`) still only have the command line (for the fork, install/update via GitHub; the npm route `dsh plugin --profile web add dsh-opendesign-go@latest` still installs the upstream release):
 
 ```bash
-dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go
+dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language
 ```
 
-> **Fork note:** the npm package still points to the upstream release (without the pt-BR/English translations); in this fork, use the GitHub route (`github:vitorhubdev/dsh-opendesign-go`, or pin a release with `#v0.1.28`) and remove the upstream copy first, since the package name `dsh-opendesign-go` is the same.
+> **Fork note:** the npm package still points to the upstream release (without the pt-BR/English translations); in this fork, use the GitHub route (`github:vitorhubdev/dsh-opendesign-multi-language`, or pin a release with `#v0.2.0`) and remove the upstream copy first, since the package name `dsh-opendesign-go` is the same.
 
 ## Models
 
@@ -331,7 +331,7 @@ The plugin does not predict monthly consumption; it only answers an actionable q
 ## Credits
 
 - Upstream: [EliteOtaku/dsh-opendesign-go](https://github.com/EliteOtaku/dsh-opendesign-go) (MIT). Copyright (c) 2026 EliteOtaku.
-- Fork and translations: [vitorhubdev/dsh-opendesign-go](https://github.com/vitorhubdev/dsh-opendesign-go) (MIT).
+- Fork and translations: [vitorhubdev/dsh-opendesign-multi-language](https://github.com/vitorhubdev/dsh-opendesign-multi-language) (MIT).
 - Visual inspiration: [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go) (MIT), including the "Liquid Glass" design language (Apple iOS 26).
 
 ## License

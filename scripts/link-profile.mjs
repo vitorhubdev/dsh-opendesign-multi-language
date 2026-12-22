@@ -26,9 +26,9 @@ const profileIndex = process.argv.indexOf('--profile')
 const profileName = profileIndex === -1 ? 'desktop' : process.argv[profileIndex + 1]
 const force = process.argv.includes('--force')
 const profileDir = join(homedir(), '.dsh', 'profiles', profileName)
-const target = join(profileDir, 'node_modules', 'dsh-opendesign-go')
+const target = join(profileDir, 'node_modules', 'dsh-opendesign-multi-language')
 const manifestPath = join(profileDir, 'package.json')
-const PACKAGE = 'dsh-opendesign-go'
+const PACKAGE = 'dsh-opendesign-multi-language'
 
 /** Whether the desktop app is running; replacing the link under it breaks it. */
 function appRunning() {

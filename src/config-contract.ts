@@ -3,7 +3,7 @@
  * Web client. Both faces import these declarations instead of keeping
  * separate interfaces, so a field cannot mean two things.
  *
- * @module dsh-opendesign-go/config-contract
+ * @module dsh-opendesign-multi-language/config-contract
  */
 
 /** Registered provider route. Stable: sessions and presets persist it. */
@@ -19,7 +19,7 @@ export const DISPLAY_NAME = 'OpenDesign Go'
  * a single file with no reliable path back to its own package, and the update
  * check needs a value it can compare without filesystem access.
  */
-export const PLUGIN_VERSION = '0.1.28'
+export const PLUGIN_VERSION = '0.2.0'
 
 /** Settings namespace this plugin installs and the Web page edits. */
 export const SETTINGS_NAMESPACE = 'llm-opendesign-go'

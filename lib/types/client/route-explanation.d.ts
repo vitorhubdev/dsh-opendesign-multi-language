@@ -16,7 +16,7 @@
  * page is running against, and the page must never show the stale number as if
  * it were current.
  *
- * @module dsh-opendesign-go/route-explanation
+ * @module dsh-opendesign-multi-language/route-explanation
  */
 import type { RouteDiagnostics } from '../diagnostics.ts';
 /** One thing the user should look at, ordered most likely first. */

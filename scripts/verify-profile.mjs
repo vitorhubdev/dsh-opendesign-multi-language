@@ -5,7 +5,7 @@
  * The desktop profile is managed by the Electron app, which installs the
  * dependency and the `dsh.profile.bundles` entry separately. When one lands
  * without the other the app refuses to boot with
- * `cannot resolve profile bundle "dsh-opendesign-go"`, or silently never loads
+ * `cannot resolve profile bundle "dsh-opendesign-multi-language"`, or silently never loads
  * the plugin. This script checks the four facts that must all hold, so a
  * half-installed profile is caught before a restart.
  *
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url'
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)))
 
-const PACKAGE = 'dsh-opendesign-go'
+const PACKAGE = 'dsh-opendesign-multi-language'
 
 /**
  * Every external module the built Host bundle actually imports.

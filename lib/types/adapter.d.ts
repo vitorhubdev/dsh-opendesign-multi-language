@@ -12,7 +12,7 @@
  * read per request, so a user switching it does not need a restart. Chat is the
  * default because it is the only one that returns the model's own reasoning.
  *
- * @module dsh-opendesign-go/adapter
+ * @module dsh-opendesign-multi-language/adapter
  */
 import { LlmAdapter } from '@deepseek-ai/dsh-llm';
 import type { GenerateOptions, ImageBlock, LlmModelInfo, LlmProviderInfo, LlmResolvedModelInfo, StreamChunk, TokenUsage } from '@deepseek-ai/dsh-llm';

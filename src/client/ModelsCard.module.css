@@ -1,55 +1,63 @@
 /**
- * Model list: one glass row per model, with an optional inline parameter
- * editor. Rows lift on hover and dim when the model is switched off.
+ * Model list: compact tiles. On a wide pane the list flows into two columns so
+ * the whole catalog is scannable in half the height; on a narrow pane every
+ * tile stacks and the meta chip wraps below the name.
  */
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px;
 }
 
 .model {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 11px 12px;
-  border-radius: var(--ods-radius-sm);
-  border: 1px solid transparent;
-  transition: background 180ms ease, border-color 180ms ease;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--ods-radius-md);
+  border: 1px solid var(--ods-hairline-soft);
+  background: color-mix(in srgb, var(--ods-surface-2) 44%, transparent);
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
 .model:hover {
-  background: color-mix(in srgb, var(--ods-surface-2) 52%, transparent);
-  border-color: var(--ods-glass-hairline);
+  border-color: var(--ods-hairline);
+  background: color-mix(in srgb, var(--ods-surface-2) 62%, transparent);
 }
 
 .modelTop {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .modelMain {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 150px;
 }
 
 .modelText {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .modelName {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1.35;
   color: var(--ods-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A model nobody can select in the composer is dimmed, not hidden. */
@@ -58,33 +66,35 @@
 }
 
 .modelId {
-  font-size: 11px;
+  font-family: var(--ods-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
   color: var(--ods-text-3);
-  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .modelSide {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 6px 8px;
+  flex: 1 1 100%;
+  justify-content: space-between;
+  min-width: 0;
 }
 
 .modelMeta {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: var(--ods-radius-pill);
-  border: 1px solid var(--ods-glass-hairline);
-  background: color-mix(in srgb, var(--ods-surface) 45%, transparent);
-  font-size: 11px;
+  gap: 2px 5px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--ods-text-2);
   font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .edited {
@@ -96,60 +106,57 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 2px 0 2px 0;
-  padding: 12px 14px;
+  padding: 12px;
   border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-glass-hairline);
-  background: color-mix(in srgb, var(--ods-surface) 42%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--ods-hairline-soft);
+  background: color-mix(in srgb, var(--ods-surface) 56%, transparent);
 }
 
 .editorRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px;
 }
 
 .editorFoot {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
 }
 
 .cap {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ods-text-3);
 }
 
 .error {
-  margin: 0;
-  font-size: 12px;
+  margin: 10px 0 0;
+  font-size: 13px;
   color: var(--ods-stop);
 }
 
 .notice {
-  margin: 0;
-  font-size: 12px;
+  margin: 10px 0 0;
+  font-size: 13px;
   color: var(--ods-text-2);
 }
 
-/* Marks a row whose numbers this build guessed. Deliberately a filled badge
-   rather than muted text: a wrong context window changes truncation, so the row
-   has to look different from one backed by documentation. */
+/* Marks a row whose numbers this build guessed. Filled tint + border so it is
+   distinct from documented rows (a wrong context window changes truncation). */
 .generic {
-  padding: 1px 7px;
-  border-radius: var(--ods-radius-pill);
-  border: 1px solid color-mix(in srgb, var(--ods-warn) 50%, transparent);
-  background: color-mix(in srgb, var(--ods-warn) 12%, transparent);
-  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--ods-warn) 45%, transparent);
+  background: color-mix(in srgb, var(--ods-warn) 10%, transparent);
+  font-size: 11.5px;
   color: var(--ods-warn);
   white-space: nowrap;
 }
 
 .hint {
-  margin: 4px 0 0;
-  font-size: 11px;
+  margin: 0;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-3);
 }

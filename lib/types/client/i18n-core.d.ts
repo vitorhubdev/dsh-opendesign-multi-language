@@ -13,7 +13,7 @@
  * imports `t` from here; keeping React out of this module keeps the host
  * process from importing a package that only the client shell provides.
  *
- * @module dsh-opendesign-go/client/i18n-core
+ * @module dsh-opendesign-multi-language/client/i18n-core
  */
 /** Languages this plugin ships copy for. */
 export type UiLocale = 'zh' | 'en' | 'pt';

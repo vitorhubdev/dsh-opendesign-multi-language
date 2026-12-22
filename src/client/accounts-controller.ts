@@ -202,7 +202,11 @@ export function accountCommands(ctx: ClientContext): {
         if (next.length === 0) return 'rejected'
         const first = next[0]
         if (first === undefined) return 'rejected'
-        const result = await writeEntry({ accounts: next, apiKeyEnv: first.apiKeyEnv })
+        // Removing another account must not silently change which account is
+        // selected: keep the current one while it is still in the list, and
+        // only fall back to the first remaining row when it was the one removed.
+        const keep = next.some((account) => account.apiKeyEnv === selected) ? selected : first.apiKeyEnv
+        const result = await writeEntry({ accounts: next, apiKeyEnv: keep })
         if (result === 'applied') {
           try {
             unwrap(await credentials.unset(command.ref))

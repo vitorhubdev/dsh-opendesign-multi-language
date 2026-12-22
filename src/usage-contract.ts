@@ -6,7 +6,7 @@
  * disagree with the console the user checks. Percentages are derived once, on
  * the host, from those exact strings.
  *
- * @module dsh-opendesign-go/usage-contract
+ * @module dsh-opendesign-multi-language/usage-contract
  */
 import type { ModelTotals, UsageReport } from './usage-ledger.ts'
 import { hostT } from './host-i18n.ts'

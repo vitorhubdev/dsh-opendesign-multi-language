@@ -32,7 +32,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const profileIndex = process.argv.indexOf('--profile')
 const profileName = profileIndex === -1 ? 'desktop' : process.argv[profileIndex + 1]
 const useLink = process.argv.includes('--link')
-const installed = join(homedir(), '.dsh', 'profiles', profileName, 'node_modules', 'dsh-opendesign-go')
+const installed = join(homedir(), '.dsh', 'profiles', profileName, 'node_modules', 'dsh-opendesign-multi-language')
 
 /** SHA-256 of one file. */
 function digestOf(path) {

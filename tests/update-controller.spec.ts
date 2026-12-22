@@ -40,7 +40,7 @@ describe('changeOutcome', () => {
     // fact appears, so it is translated rather than dropped.
     expect(changeOutcome({
       application: 'failed',
-      packageResult: { kind: 'network', output: 'ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION  dsh-opendesign-go@0.1.14' },
+      packageResult: { kind: 'network', output: 'ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION  dsh-opendesign-multi-language@0.1.14' },
     })).toEqual({ ok: false, message: '这个版本刚发布，尚未通过 pnpm 的最短发布时长检查；等几小时后再试' })
   })
 
@@ -210,7 +210,7 @@ describe('update channel wire contract', () => {
 
     const outcome = await commands.updateFromNpm('0.1.21')
 
-    expect(calls[0]).toEqual({ method: 'listVersions', args: ['dsh-opendesign-go', undefined] })
+    expect(calls[0]).toEqual({ method: 'listVersions', args: ['dsh-opendesign-multi-language', undefined] })
     expect(outcome).toEqual({ ok: true, message: '已更新到 0.1.21' })
   })
 
@@ -223,7 +223,7 @@ describe('update channel wire contract', () => {
 
     const call = calls.find((entry) => entry.method === 'updateBundle')
     expect(call?.args).toHaveLength(3)
-    expect(call?.args[0]).toBe('dsh-opendesign-go')
+    expect(call?.args[0]).toBe('dsh-opendesign-multi-language')
     expect(call?.args[1]).toBe('0.1.21')
     expect(call?.args[2]).toMatchObject({ registry: LISTING.registry })
   })

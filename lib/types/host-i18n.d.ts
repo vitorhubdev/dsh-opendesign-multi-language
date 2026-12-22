@@ -9,7 +9,7 @@
  * language switch applies without restarting the host. Without a preference the
  * original Chinese copy is kept, matching existing snapshots and zh users.
  *
- * @module dsh-opendesign-go/host-i18n
+ * @module dsh-opendesign-multi-language/host-i18n
  */
 /** Languages the host messages ship copy for. */
 export type HostLocale = 'zh' | 'en' | 'pt';

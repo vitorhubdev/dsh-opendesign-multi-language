@@ -1,41 +1,42 @@
 /**
- * Quota rows: one inset glass tile per window, then the wallet and spend
- * footnotes. Percentages carry the visual weight; the bar is the glance.
+ * Quota rows: one inset tile per window, then the wallet and spend footnotes.
+ * The percentage is the headline figure; the bar is the glance.
  */
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .window {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 13px 15px;
   border-radius: var(--ods-radius-md);
-  border: 1px solid var(--ods-glass-hairline);
-  background: var(--ods-glass-inset-bg);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--ods-hairline-soft);
+  background: var(--ods-inset-bg);
 }
 
 .windowHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .windowName {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1.35;
   color: var(--ods-text);
 }
 
 .windowMeta {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--ods-text-3);
   font-variant-numeric: tabular-nums;
 }
@@ -48,13 +49,15 @@
 
 .barLine > :first-child {
   flex: 1;
+  min-width: 60px;
 }
 
 .windowPercent {
-  min-width: 72px;
+  min-width: 84px;
   text-align: right;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--ods-mono);
+  font-size: 14px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   color: var(--ods-text);
@@ -63,16 +66,16 @@
 .windowFoot {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  font-size: 11px;
-  line-height: 1.6;
+  gap: 2px 8px;
+  font-size: 12px;
+  line-height: 1.55;
   color: var(--ods-text-3);
   font-variant-numeric: tabular-nums;
 }
 
 .missing {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--ods-text-2);
 }
@@ -82,21 +85,21 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
+  gap: 4px 12px;
+  padding: 12px 15px;
   border-radius: var(--ods-radius-md);
-  border: 1px solid var(--ods-glass-hairline);
-  background: color-mix(in srgb, var(--ods-surface) 46%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  font-size: 12px;
+  border: 1px solid var(--ods-hairline-soft);
+  background: color-mix(in srgb, var(--ods-surface) 58%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--ods-text-2);
 }
 
 .walletValue {
+  font-family: var(--ods-mono);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
   color: var(--ods-text);
 }
 
@@ -104,15 +107,15 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 2px 4px 0;
-  font-size: 11px;
+  padding: 2px 2px 0;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-3);
   font-variant-numeric: tabular-nums;
 }
 
 .stamp {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ods-text-3);
   font-variant-numeric: tabular-nums;
 }
@@ -120,5 +123,6 @@
 .actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }

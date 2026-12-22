@@ -9,7 +9,7 @@
  * is validated, an unknown shape is reported as a failure, and a failed read
  * never fabricates a number — a wrong quota bar is worse than an absent one.
  *
- * @module dsh-opendesign-go/vela-billing
+ * @module dsh-opendesign-multi-language/vela-billing
  */
 import { execFile } from 'node:child_process'
 import type { QuotaWindow, UsageSnapshot } from './usage-contract.ts'

@@ -8,21 +8,21 @@
 >
 > This fork builds on the last upstream release (`0.1.25`, MIT) and adds **Brazilian Portuguese** and **English** to the settings panel and the plugin's messages, following the active DSH locale (`Settings → General → Language`). Chinese stays available as the source copy.
 >
-> Instalação (DSH desktop, gerenciador de plugins): remova a versão do upstream e instale `github:vitorhubdev/dsh-opendesign-go` (ou `github:vitorhubdev/dsh-opendesign-go#v0.1.28`). Perfis não-desktop: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Como o fork mantém o nome de pacote `dsh-opendesign-go`, o host não permite as duas versões juntas. Neste fork, o botão **Instalar do GitHub** aponta para `vitorhubdev/dsh-opendesign-go`; o caminho npm continua apontando para o pacote do upstream (sem traduções).
+> Instalação (DSH desktop, gerenciador de plugins): remova a versão do upstream e instale `github:vitorhubdev/dsh-opendesign-multi-language` (ou `github:vitorhubdev/dsh-opendesign-multi-language#v0.2.0`). Perfis não-desktop: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language`. O fork agora é publicado como `dsh-opendesign-multi-language`; como o id do provider e o id da entrada no profile continuam compatíveis com o upstream, remova a cópia antiga `dsh-opendesign-go` antes de instalar. Neste fork, o botão **Instalar do GitHub** aponta para `vitorhubdev/dsh-opendesign-multi-language`; o caminho npm continua apontando para o pacote do upstream (sem traduções).
 >
-> Install (DSH desktop plugin manager): remove the upstream copy, then install `github:vitorhubdev/dsh-opendesign-go` (or `github:vitorhubdev/dsh-opendesign-go#v0.1.28`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. The fork keeps the package name `dsh-opendesign-go`, so the host will not hold both copies at once. In this fork **Install from GitHub** targets `vitorhubdev/dsh-opendesign-go`; the npm route still points at the upstream package (untranslated).
+> Install (DSH desktop plugin manager): remove the upstream copy, then install `github:vitorhubdev/dsh-opendesign-multi-language` (or `github:vitorhubdev/dsh-opendesign-multi-language#v0.2.0`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language`. The fork now ships as `dsh-opendesign-multi-language`; since its provider id and profile entry id stay compatible with the upstream, remove the old `dsh-opendesign-go` copy first. In this fork **Install from GitHub** targets `vitorhubdev/dsh-opendesign-multi-language`; the npm route still points at the upstream package (untranslated).
 >
-> Escolha de idioma / Language switch: o painel segue o idioma do DSH automaticamente (`zh` → chinês, `pt`/`pt-BR` → português, qualquer outro → inglês). Não há seletor próprio dentro do plugin. O painel e as mensagens do host (validação de conta e leituras do vela) seguem esse idioma; sem preferência salva, o host mantém o chinês. A versão **0.1.27** traz o visual **Liquid Glass**, inspirado em [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
+> Escolha de idioma / Language switch: o painel segue o idioma do DSH automaticamente (`zh` → chinês, `pt`/`pt-BR` → português, qualquer outro → inglês). Não há seletor próprio dentro do plugin. O painel e as mensagens do host (validação de conta e leituras do vela) seguem esse idioma; sem preferência salva, o host segue o idioma do sistema. A versão **0.2.0** renomeia o pacote para `dsh-opendesign-multi-language`, redesenha o painel com vidro discreto, um único acento, grupos rotulados e grades responsivas; inspiração em [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
 >
-> The panel follows the DSH language automatically (`zh` → Chinese, `pt`/`pt-BR` → Portuguese, anything else → English). There is no separate selector inside the plugin. The panel and host messages (account validation and vela readings) follow that language; without a stored preference the host keeps Chinese. Release **0.1.27** adds the **Liquid Glass** visual redesign, inspired by [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
+> The panel follows the DSH language automatically (`zh` → Chinese, `pt`/`pt-BR` → Portuguese, anything else → English). There is no separate selector inside the plugin. The panel and host messages (account validation and vela readings) follow that language; without a stored preference the host follows the OS locale. Release **0.2.0** renames the package to `dsh-opendesign-multi-language` and redesigns the panel for legibility and responsiveness (quiet glass, a single accent, labelled groups and responsive grids). Inspired by [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
 >
 > **社区分支说明（中文）**
 >
 > 本分支基于上游最后一个版本（`0.1.25`，MIT），为设置面板和插件提示新增了 **巴西葡萄牙语（pt-BR）** 与 **英语** 界面，并跟随 DSH 当前语言（`设置 → 通用 → 语言`）。中文继续保留，并作为默认文案。
 >
-> 安装（DSH 桌面端，插件管理器）：先移除上游版本，再安装 `github:vitorhubdev/dsh-opendesign-go`（或 `github:vitorhubdev/dsh-opendesign-go#v0.1.28`）。非桌面端 profile：`dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`。由于本分支沿用包名 `dsh-opendesign-go`，宿主不允许两个版本并存。本分支的 **从 GitHub 安装** 按钮指向 `vitorhubdev/dsh-opendesign-go`；npm 路径仍指向上游包（无翻译）。
+> 安装（DSH 桌面端，插件管理器）：先移除上游版本，再安装 `github:vitorhubdev/dsh-opendesign-multi-language`（或 `github:vitorhubdev/dsh-opendesign-multi-language#v0.2.0`）。非桌面端 profile：`dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language`。本分支现已更名为 `dsh-opendesign-multi-language` 发布；由于 provider id 与 profile 条目 id 仍与上游兼容，安装前请先移除旧的 `dsh-opendesign-go`。本分支的 **从 GitHub 安装** 按钮指向 `vitorhubdev/dsh-opendesign-multi-language`；npm 路径仍指向上游包（无翻译）。
 >
-> 语言选择：面板和宿主消息（账号校验错误、`vela` 读取错误）都会自动跟随 DSH 语言（`zh` → 中文，`pt`/`pt-BR` → 葡萄牙语，其他 → 英语），插件内部没有独立选择器；未保存语言偏好时宿主保持中文。**0.1.27** 版本还带来 **Liquid Glass** 视觉改版（半透明玻璃卡片、渐变强调色、液态开关与进度条），灵感来自 [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go)。
+> 语言选择：面板和宿主消息（账号校验错误、`vela` 读取错误）都会自动跟随 DSH 语言（`zh` → 中文，`pt`/`pt-BR` → 葡萄牙语，其他 → 英语），插件内部没有独立选择器；未保存语言偏好时宿主跟随系统语言。**0.2.0** 将包名改为 `dsh-opendesign-multi-language`，并改进面板的可读性与响应式布局（克制的玻璃质感、单一强调色、带标题分组、宽屏双栏网格），灵感来自 [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go)。
 
 > **上游维护状态 / Upstream status：已停止维护（2026-12-12）。**
 >
@@ -135,7 +135,7 @@ CI 有五个作业：Windows 与 Ubuntu 各跑 Node 24 和 22.19，加一个独�
 
 这是 DSH 插件，需要 DSH 桌面端 `>= 0.2.0-rc.1`（见 `package.json` 的 `engines`）。
 
-> **本 fork 的安装方式**：npm 上的 `dsh-opendesign-go` 仍指向上游版本（不含本分支的翻译）。本 fork 沿用同名包 `dsh-opendesign-go`，宿主不允许两个版本并存：请**先移除上游副本**，再从 GitHub 安装 `github:vitorhubdev/dsh-opendesign-go`（或固定版本 `github:vitorhubdev/dsh-opendesign-go#v0.1.28`）。在 DSH 桌面端的插件管理界面中，本 fork 的 **从 GitHub 安装** 按钮已指向 `vitorhubdev/dsh-opendesign-go`；非桌面端 profile 请用 `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`。下面的 npm 安装说明为上游原文，供参考。
+> **本 fork 的安装方式**：npm 上的 `dsh-opendesign-go` 仍指向上游版本（不含本分支的翻译）。本 fork 沿用同名包 `dsh-opendesign-go`，宿主不允许两个版本并存：请**先移除上游副本**，再从 GitHub 安装 `github:vitorhubdev/dsh-opendesign-multi-language`（或固定版本 `github:vitorhubdev/dsh-opendesign-multi-language#v0.2.0`）。在 DSH 桌面端的插件管理界面中，本 fork 的 **从 GitHub 安装** 按钮已指向 `vitorhubdev/dsh-opendesign-multi-language`；非桌面端 profile 请用 `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language`。下面的 npm 安装说明为上游原文，供参考。
 
 **从 npm 安装（推荐）**，在 DSH 桌面端的插件管理界面里填包名：
 
@@ -280,7 +280,7 @@ Responses 那边有四处字段名不同，插件各自做了投影，不需要�
 dsh plugin --profile web add dsh-opendesign-go@latest
 ```
 
-> **本 fork 的更新说明**：npm 路径仍指向未含翻译的上游包；本 fork 的 **从 GitHub 安装** 按钮指向 `github:vitorhubdev/dsh-opendesign-go`，非桌面端请用 `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`（先移除上游副本，包名相同）。
+> **本 fork 的更新说明**：npm 路径仍指向未含翻译的上游包；本 fork 的 **从 GitHub 安装** 按钮指向 `github:vitorhubdev/dsh-opendesign-multi-language`，非桌面端请用 `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-multi-language`（先移除上游副本，包名相同）。
 
 ## 模型
 

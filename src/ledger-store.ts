@@ -9,7 +9,7 @@
  * home would interleave appends; each line stays intact, and totals remain a
  * correct sum of everything written.
  *
- * @module dsh-opendesign-go/ledger-store
+ * @module dsh-opendesign-multi-language/ledger-store
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

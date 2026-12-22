@@ -1,35 +1,36 @@
 /**
  * Local usage table: one line per model plus the trailing-window totals.
- * Column headers become small glass labels, rows keep hairline separators.
+ * The table scrolls horizontally inside its card if the pane gets too narrow.
  */
 
 .table {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(150px, 1fr) auto auto auto;
   gap: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
+  overflow-x: auto;
 }
 
 .headCell {
   padding: 0 0 8px;
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.05em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ods-text-3);
-  border-bottom: 1px solid var(--ods-glass-hairline);
+  border-bottom: 1px solid var(--ods-hairline);
 }
 
 .cell {
   padding: 9px 0;
-  border-bottom: 1px solid var(--ods-glass-hairline);
+  border-bottom: 1px solid var(--ods-hairline-soft);
   color: var(--ods-text-2);
 }
 
 .headCell:not(:last-child),
 .cell:not(:last-child) {
-  padding-right: 14px;
+  padding-right: 16px;
 }
 
 .model {
@@ -50,16 +51,16 @@
   gap: 2px;
   padding: 10px 12px;
   border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-glass-hairline);
-  background: color-mix(in srgb, var(--ods-surface) 42%, transparent);
-  font-size: 11px;
+  border: 1px solid var(--ods-hairline-soft);
+  background: color-mix(in srgb, var(--ods-surface-2) 46%, transparent);
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-3);
 }
 
 .foot {
   margin: 12px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-3);
 }

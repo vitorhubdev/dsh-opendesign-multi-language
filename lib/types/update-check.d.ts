@@ -11,14 +11,14 @@
  * missing — is not an error the user should see, because it says nothing about
  * whether the plugin works.
  *
- * @module dsh-opendesign-go/update-check
+ * @module dsh-opendesign-multi-language/update-check
  */
 /** Package name, as the registry, GitHub and the profile all spell it. */
-export declare const PACKAGE_NAME = "dsh-opendesign-go";
+export declare const PACKAGE_NAME = "dsh-opendesign-multi-language";
 /** GitHub owner hosting this fork's release tags and install route. */
 export declare const GITHUB_OWNER = "vitorhubdev";
 /** Registry document this plugin reads its own latest version from. */
-export declare const REGISTRY_LATEST_URL = "https://registry.npmjs.org/dsh-opendesign-go/latest";
+export declare const REGISTRY_LATEST_URL = "https://registry.npmjs.org/dsh-opendesign-multi-language/latest";
 /**
  * Tags of this plugin's own repository.
  *
@@ -26,7 +26,7 @@ export declare const REGISTRY_LATEST_URL = "https://registry.npmjs.org/dsh-opend
  * release and no GitHub Release, so the releases endpoint answers 404 while the
  * tags endpoint carries the whole history.
  */
-export declare const GITHUB_TAGS_URL = "https://api.github.com/repos/vitorhubdev/dsh-opendesign-go/tags?per_page=30";
+export declare const GITHUB_TAGS_URL = "https://api.github.com/repos/vitorhubdev/dsh-opendesign-multi-language/tags?per_page=30";
 /** One release found on the registry. */
 export interface LatestRelease {
     /** Version string as published. */

@@ -16,7 +16,7 @@
  *   already in hand. Nothing scans session history, so the numbers exist for
  *   every call regardless of whether the session was ever persisted.
  *
- * @module dsh-opendesign-go/usage-ledger
+ * @module dsh-opendesign-multi-language/usage-ledger
  */
 /** One model's price, per million tokens, in USD. */
 export interface ModelPrice {

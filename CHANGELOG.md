@@ -2,6 +2,18 @@
 
 版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
 
+## 0.2.0 — rename to dsh-opendesign-multi-language, editorial redesign, audit fixes
+
+- **Renamed** the GitHub repository and npm package to `dsh-opendesign-multi-language` (`cordis.patch.yml` bundle name, client loader id, update-check `PACKAGE_NAME`, GitHub tag/install URLs, footer links, scripts and docs). Internal identifiers are kept for compatibility with existing profiles/sessions: `PROVIDER_ID='dsh-opendesign-go'`, `PROFILE_ENTRY_ID='opendesign-go'`, settings namespace `llm-opendesign-go`, service names `openDesignGoUsage`/`openDesignGoUsageLedger`, the ledger directory `$DSH_HOME/dsh-opendesign-go` and tool `opendesign_generate_image`. Remove the old `dsh-opendesign-go` copy before installing, since both declare the same entry id.
+- **Official plugin metadata.** Added `locale/en.json`, `locale/pt.json`, `locale/zh.json` (`meta.title` / `meta.description` for the DSH plugin manager), a package `icon` (`icon.svg`) and the matching `exports`/`files` entries, following the same shape official bundles use.
+- **Audit fixes (real bugs confirmed by tests):**
+  - *Account fallback on local credential failure* — `OpenDesignAdapter.stream()` now treats a missing or malformed key of the current account like a gateway rejection and moves to the next account when `autoSwitch` is on (`src/adapter.ts`), instead of failing before any request.
+  - *Route sync with auto-switch* — `syncRoute()` now resolves **all** candidate references (not only the first) and re-checks on credential updates for any candidate (`src/index.ts`), so a ready secondary account keeps/activates the route.
+  - *Removing an account no longer changes the selected account* — `remove` keeps the current `apiKeyEnv` while it is still in the list and only falls back to the first remaining row when the selected one was removed (`src/client/accounts-controller.ts`).
+  - *Host language without a saved preference* — the host reader now falls back to the OS locale (`Intl.DateTimeFormat().resolvedOptions().locale`) instead of always Chinese, matching the client's browser/OS fallback (`src/index.ts`).
+- **Responsive, legible redesign (anti "AI slop" palette).** Replaced the blue/purple aurora and gradient-glow styling with a quiet, neutral glass system: one accent derived from the host theme, solid tinted surfaces, hairline rims, restrained shadow; larger type (14px labels, 13px supporting copy, 16px card titles), monospaced figures, clear focus rings. The page is now a size container (`container-type: inline-size`) so it adapts to the settings pane, not just the window: labelled groups (General / Accounts & models / Usage & diagnostics), two-column grids for quota/reconciliation/diagnostics and a two-column model catalog on wide panes, single column with stacked rows below 600px, full-width controls and wrapping chips. Composer pill and popover follow the same neutral material. Screenshots updated.
+- **Tests.** New `tests/accounts-controller.spec.ts`; new fallback cases in `tests/account-fallback.spec.ts`; renamed expectations updated. Full suite: 557 tests.
+
 ## 0.1.28 — fix host activation: keep React out of the host bundle
 
 - **Fix.** `lib/index.js` imported `useSyncExternalStore` from `react` and failed to activate with `ERR_MODULE_NOT_FOUND: Cannot find package 'react' imported from …/node_modules/dsh-opendesign-go/lib/index.js`. Cause: `src/usage-contract.ts` (host) re-exports `windowLabel` from `src/client/usage-format.ts`, which now imported `src/client/i18n.ts`; that module also exports the React hook `useUiLocale`, so the host bundle pulled React in. The host profile does not provide React (only the client shell does).

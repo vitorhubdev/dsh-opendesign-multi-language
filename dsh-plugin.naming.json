@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "policy": "dsh-plugin-naming/v1",
   "plugin": {
-    "namespace": "eliteotaku",
-    "name": "opendesign-go",
-    "coordinate": "eliteotaku/opendesign-go",
-    "packageName": "dsh-opendesign-go"
+    "namespace": "vitorhubdev",
+    "name": "opendesign-multi-language",
+    "coordinate": "vitorhubdev/opendesign-multi-language",
+    "packageName": "dsh-opendesign-multi-language"
   },
   "names": {
     "pluginNames": [

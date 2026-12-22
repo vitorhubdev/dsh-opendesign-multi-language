@@ -1,6 +1,6 @@
 - insert:
     - id: opendesign-go
-      name: dsh-opendesign-go
+      name: dsh-opendesign-multi-language
       # Declared so the entry carries a config document from the first boot. An
       # entry with no config has no user layer, and the settings service then has
       # nothing to project into an editable form.

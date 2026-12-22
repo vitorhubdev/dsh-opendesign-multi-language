@@ -15,7 +15,7 @@
  * This reads those logs read-only. It never writes to `~/.dsh/sessions`, and a
  * log it cannot decompress is skipped rather than failing the sweep.
  *
- * @module dsh-opendesign-go/session-usage
+ * @module dsh-opendesign-multi-language/session-usage
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'

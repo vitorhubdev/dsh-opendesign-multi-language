@@ -11,13 +11,13 @@
  * missing — is not an error the user should see, because it says nothing about
  * whether the plugin works.
  *
- * @module dsh-opendesign-go/update-check
+ * @module dsh-opendesign-multi-language/update-check
  */
 
 import { PLUGIN_VERSION } from './config-contract.ts'
 
 /** Package name, as the registry, GitHub and the profile all spell it. */
-export const PACKAGE_NAME = 'dsh-opendesign-go'
+export const PACKAGE_NAME = 'dsh-opendesign-multi-language'
 
 /** GitHub owner hosting this fork's release tags and install route. */
 export const GITHUB_OWNER = 'vitorhubdev'

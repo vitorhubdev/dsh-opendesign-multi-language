@@ -1,16 +1,17 @@
 {
-  "name": "dsh-opendesign-go",
-  "version": "0.1.28",
-  "description": "OpenDesign Go plan model provider, usage display and account management for DeepSeek Harness. Community fork with English and Brazilian Portuguese UI (vitorhubdev).",
+  "name": "dsh-opendesign-multi-language",
+  "version": "0.2.0",
+  "description": "OpenDesign Go plan model provider, usage display and account management for DeepSeek Harness, with English, Brazilian Portuguese and Chinese UI (community fork by vitorhubdev).",
   "type": "module",
   "license": "MIT",
+  "icon": "./icon.svg",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vitorhubdev/dsh-opendesign-go.git"
+    "url": "git+https://github.com/vitorhubdev/dsh-opendesign-multi-language.git"
   },
-  "homepage": "https://github.com/vitorhubdev/dsh-opendesign-go#readme",
+  "homepage": "https://github.com/vitorhubdev/dsh-opendesign-multi-language#readme",
   "bugs": {
-    "url": "https://github.com/vitorhubdev/dsh-opendesign-go/issues"
+    "url": "https://github.com/vitorhubdev/dsh-opendesign-multi-language/issues"
   },
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
@@ -27,7 +28,8 @@
       "types": "./lib/types/client/index.d.ts",
       "default": "./lib/client.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib",
@@ -35,7 +37,9 @@
     "dsh-plugin.naming.json",
     "docs",
     "examples",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "icon.svg",
+    "locale/*.json"
   ],
   "dsh": {
     "bundle": {

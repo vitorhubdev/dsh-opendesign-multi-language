@@ -16,7 +16,7 @@
  * page is running against, and the page must never show the stale number as if
  * it were current.
  *
- * @module dsh-opendesign-go/route-explanation
+ * @module dsh-opendesign-multi-language/route-explanation
  */
 
 import type { RouteDiagnostics } from '../diagnostics.ts'
@@ -73,7 +73,7 @@ export function explainRouteProblem(diagnostics: RouteDiagnostics | undefined): 
   // package update leaves behind.
   if (diagnostics.enabled && diagnostics.credentialResolved) {
     causes.push({
-      text: t('插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-go，卸载后重装一次'),
+      text: t('插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-multi-language，卸载后重装一次'),
     })
     if (diagnostics.lastError !== undefined) {
       causes.push({ text: t('宿主报告：{error}', { error: diagnostics.lastError }) })

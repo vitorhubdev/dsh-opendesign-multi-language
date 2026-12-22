@@ -15,7 +15,7 @@
  * The console identifies the tenant by workspace id, which is per account, so a
  * read is keyed by the account it was requested for.
  *
- * @module dsh-opendesign-go/usage
+ * @module dsh-opendesign-multi-language/usage
  */
 import type { Context } from '@deepseek-ai/cordis'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'

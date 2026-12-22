@@ -1,7 +1,7 @@
 /**
  * Dedicated OpenDesign Go adapter plugin.
  *
- * Registers one `dsh-opendesign-go` route whose catalog follows the Go plan's
+ * Registers one `dsh-opendesign-multi-language` route whose catalog follows the Go plan's
  * Design Plan models, and resolves the API key per request through the
  * credentials seam, falling back to the process environment. The route
  * registers only while the plugin is enabled and its credential resolves, so a
@@ -11,7 +11,7 @@
  * catalog, usage windows, accounts and the settings section arrive in later
  * milestones; nothing here is removed by them.
  *
- * @module dsh-opendesign-go
+ * @module dsh-opendesign-multi-language
  */
 import type { Context } from '@deepseek-ai/cordis'
 import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
@@ -178,7 +178,11 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
       try {
         const row = settings.describe!().find((candidate) => candidate.ns === 'locale')
         const preference = row?.value?.preference
-        return typeof preference === 'string' ? preference : undefined
+        if (typeof preference === 'string' && preference.length > 0) return preference
+        // No saved preference: the client resolves its locale from the OS /
+        // browser language, so the host follows the same source instead of
+        // staying Chinese while the panel is English or Portuguese.
+        return Intl.DateTimeFormat().resolvedOptions().locale
       } catch {
         return undefined
       }
@@ -815,31 +819,51 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     publishDiagnostics(configured, triedRef)
   }
 
+  /** Credential references that can currently serve a request, in order. */
+  const candidateRefs = (): string[] => {
+    const config = current()
+    const refs = config.autoSwitch
+      ? accountsOf(config).map((account) => account.apiKeyEnv)
+      : [config.apiKeyEnv]
+    return refs.length > 0 ? refs : [config.apiKeyEnv]
+  }
+
   const syncRoute = (
     resolve: (ref: string) => Promise<string | undefined> = resolveApiKey,
   ): void => {
     const check = ++routeCheck
     // The route's presence follows the selected account: with auto-switch on,
-    // any configured account could serve a request, so any of them counts.
-    const config = current()
-    const refs = config.autoSwitch
-      ? accountsOf(config).map((account) => account.apiKeyEnv)
-      : [config.apiKeyEnv]
-    const anyRef = refs[0] ?? config.apiKeyEnv
-    void resolve(anyRef)
-      .then((key) => {
-        if (check !== routeCheck) return
-        applyRoute(key !== undefined, anyRef)
-      })
-      .catch((error: unknown) => {
-        if (check !== routeCheck) return
-        if (error instanceof LlmError && error.code === 'INVALID_CREDENTIAL') {
-          ctx.logger.error(`llm-opendesign-go: ${error.message}`)
-          applyRoute(false, anyRef)
-          return
-        }
-        ctx.logger.error(`llm-opendesign-go: credential resolution failed; keeping the previous route state (${String(error)})`)
-      })
+    // ANY configured account can serve a request, so every reference has to be
+    // resolved — not just the first one, which may be the one whose key is
+    // missing while the next account is ready.
+    const candidates = candidateRefs()
+    void Promise.all(candidates.map(async (ref) => {
+      try {
+        return { ref, key: await resolve(ref) }
+      } catch (error: unknown) {
+        return { ref, error }
+      }
+    })).then((results) => {
+      if (check !== routeCheck) return
+      const usable = results.find((result) => 'key' in result && result.key !== undefined)
+      if (usable !== undefined) {
+        applyRoute(true, usable.ref)
+        return
+      }
+      const invalid = results.find((result) => 'error' in result
+        && result.error instanceof LlmError && result.error.code === 'INVALID_CREDENTIAL')
+      if (invalid !== undefined) {
+        ctx.logger.error(`llm-opendesign-go: ${(invalid as { error: LlmError }).error.message}`)
+        applyRoute(false, invalid.ref)
+        return
+      }
+      const failed = results.find((result) => 'error' in result)
+      if (failed !== undefined) {
+        ctx.logger.error(`llm-opendesign-go: credential resolution failed; keeping the previous route state (${String((failed as { error: unknown }).error)})`)
+        return
+      }
+      applyRoute(false, results[0]?.ref ?? candidates[0] ?? current().apiKeyEnv)
+    })
   }
 
   ctx.effect(() => () => {
@@ -859,7 +883,9 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
       return assertUsableApiKey(hit, name, ref)
     }
     credentialsCtx.on('credentials/reference-updated', (ref) => {
-      if (ref === current().apiKeyEnv) syncRoute(resolveVia)
+      // With auto-switch on, a key stored for ANY configured account can make
+      // the route usable, so every candidate reference is worth a re-check.
+      if (candidateRefs().includes(ref)) syncRoute(resolveVia)
     })
     syncRoute(resolveVia)
   })

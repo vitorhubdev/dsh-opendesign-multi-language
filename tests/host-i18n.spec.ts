@@ -164,7 +164,8 @@ describe('live host locale reader', () => {
     rows = [{ ns: 'locale', value: { preference: 'pt-BR' } }]
     expect(hostT('账号 id 无效')).toBe('ID da conta inválido')
 
-    // A missing preference falls back to the original Chinese copy.
+    // A reader that answers undefined falls back to the original Chinese copy;
+    // the OS-locale fallback belongs to the apply() wiring, tested below.
     rows = []
     expect(hostT('账号 id 无效')).toBe('账号 id 无效')
 
@@ -219,7 +220,12 @@ describe('live host locale reader', () => {
     expect(hostT('账号 id 无效')).toBe('Invalid account id')
 
     rows = []
-    expect(hostT('账号 id 无效')).toBe('账号 id 无效')
+    // No saved preference: the host follows the OS locale, the same source the
+    // client resolves from when no explicit preference is stored.
+    const system = mapHostLocale(Intl.DateTimeFormat().resolvedOptions().locale)
+    expect(hostT('账号 id 无效')).toBe(
+      system === 'zh' ? '账号 id 无效' : system === 'pt' ? 'ID da conta inválido' : 'Invalid account id',
+    )
 
     rows = [{ ns: 'locale', value: { preference: 'pt' } }]
     expect(hostT('账号 id 无效')).toBe('ID da conta inválido')

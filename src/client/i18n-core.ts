@@ -13,7 +13,7 @@
  * imports `t` from here; keeping React out of this module keeps the host
  * process from importing a package that only the client shell provides.
  *
- * @module dsh-opendesign-go/client/i18n-core
+ * @module dsh-opendesign-multi-language/client/i18n-core
  */
 /** Languages this plugin ships copy for. */
 export type UiLocale = 'zh' | 'en' | 'pt'
@@ -30,6 +30,10 @@ export const en: Record<string, string> = {
   // ── Section ────────────────────────────────────────────────────────────
   '选择会话中显示的 OpenDesign Go 模型，并调整其设置。':
     'Choose which OpenDesign Go models appear in conversations, and adjust their settings.',
+  'Geral': 'General',
+  'Contas e modelos': 'Accounts & models',
+  'Consumo': 'Usage & quota',
+  'Diagnóstico': 'Diagnostics',
   '本机 {version}': 'Local {version}',
   '未知': 'unknown',
   '有新版本': 'Update available',
@@ -263,8 +267,8 @@ export const en: Record<string, string> = {
   '凭据 {ref} 没有解析到，检查 API Key 是否已保存':
     'Credentials {ref} did not resolve; check that the API key was saved',
   '（未配置）': '(not configured)',
-  '插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-go，卸载后重装一次':
-    "The plugin entry may not be fully registered: the profile's dsh.profile.bundles is missing dsh-opendesign-go; uninstall and reinstall once",
+  '插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-multi-language，卸载后重装一次':
+    "The plugin entry may not be fully registered: the profile's dsh.profile.bundles is missing dsh-opendesign-multi-language; uninstall and reinstall once",
   '宿主报告：{error}': 'Host reports: {error}',
   '模型没有注册，会话的模型选择器里看不到它们':
     "Models are not registered, so they don't appear in the conversation model picker",
@@ -326,6 +330,10 @@ export const pt: Record<string, string> = {
   // ── Section ────────────────────────────────────────────────────────────
   '选择会话中显示的 OpenDesign Go 模型，并调整其设置。':
     'Escolha os modelos OpenDesign Go exibidos nas conversas e ajuste suas configurações.',
+  'Geral': 'Geral',
+  'Contas e modelos': 'Contas e modelos',
+  'Consumo': 'Consumo',
+  'Diagnóstico': 'Diagnóstico',
   '本机 {version}': 'Local {version}',
   '未知': 'desconhecido',
   '有新版本': 'Nova versão disponível',
@@ -562,8 +570,8 @@ export const pt: Record<string, string> = {
   '凭据 {ref} 没有解析到，检查 API Key 是否已保存':
     'As credenciais {ref} não foram resolvidas; verifique se a API Key foi salva',
   '（未配置）': '(não configurado)',
-  '插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-go，卸载后重装一次':
-    'A entrada do plugin pode não estar totalmente registrada: o dsh.profile.bundles do profile não tem dsh-opendesign-go; desinstale e reinstale uma vez',
+  '插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-multi-language，卸载后重装一次':
+    'A entrada do plugin pode não estar totalmente registrada: o dsh.profile.bundles do profile não tem dsh-opendesign-multi-language; desinstale e reinstale uma vez',
   '宿主报告：{error}': 'O host informa: {error}',
   '模型没有注册，会话的模型选择器里看不到它们':
     'Os modelos não estão registrados e não aparecem no seletor de modelos das conversas',

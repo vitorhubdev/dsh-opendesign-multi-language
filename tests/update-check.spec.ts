@@ -125,7 +125,7 @@ describe('fetchLatestTag', () => {
 
     expect(calls[0]?.url).toContain('/tags')
     const headers = calls[0]?.init?.headers as Record<string, string>
-    expect(headers['user-agent']).toBe('dsh-opendesign-go')
+    expect(headers['user-agent']).toBe('dsh-opendesign-multi-language')
     expect(headers.accept).toBe('application/vnd.github+json')
   })
 

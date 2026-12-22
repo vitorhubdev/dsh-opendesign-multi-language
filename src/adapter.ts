@@ -12,7 +12,7 @@
  * read per request, so a user switching it does not need a restart. Chat is the
  * default because it is the only one that returns the model's own reasoning.
  *
- * @module dsh-opendesign-go/adapter
+ * @module dsh-opendesign-multi-language/adapter
  */
 import {
   ACCOUNT_QUOTA_EXCEEDED_CODE,
@@ -77,7 +77,7 @@ import {
 const MISSING_CREDENTIAL = 'MISSING_CREDENTIAL'
 
 /** Package name prefixed to credential diagnostics. */
-const PACKAGE_NAME = 'dsh-opendesign-go'
+const PACKAGE_NAME = 'dsh-opendesign-multi-language'
 
 /** What one adapter instance reads from the plugin. */
 export interface OpenDesignAdapterOptions {
@@ -475,7 +475,18 @@ export class OpenDesignAdapter extends LlmAdapter {
     }
     let lastFailure: unknown
     for (const ref of candidates) {
-      const apiKey = await this.#apiKey(ref)
+      let apiKey: string
+      try {
+        apiKey = await this.#apiKey(ref)
+      } catch (error: unknown) {
+        // A missing or malformed local credential belongs to this account only,
+        // like a key the gateway rejects: with auto-switch on, the next
+        // configured account may still serve the request.
+        lastFailure = error
+        if (config.autoSwitch && isRetryableKeyResolutionFailure(error)
+          && candidates.indexOf(ref) < candidates.length - 1) continue
+        throw error
+      }
       const response = await dispatch(options, config, apiKey, resolver, prepared)
       if (!response.ok) {
         lastFailure = classifyGatewayFailure(await readFailure(response))
@@ -523,6 +534,17 @@ export class OpenDesignAdapter extends LlmAdapter {
   }
 }
 
+
+/**
+ * Whether a failure while resolving one account's own key justifies trying the
+ * next account: the credential is absent or cannot be a header value.
+ * @param failure - error thrown by the key resolver or the key check.
+ * @returns true for a missing or invalid local credential.
+ */
+function isRetryableKeyResolutionFailure(failure: unknown): boolean {
+  if (!(failure instanceof LlmError)) return false
+  return failure.code === MISSING_CREDENTIAL || failure.code === INVALID_CREDENTIAL
+}
 
 /**
  * Whether a failure justifies trying the next account.

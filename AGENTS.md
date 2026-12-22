@@ -1,4 +1,4 @@
-# dsh-opendesign-go
+# dsh-opendesign-multi-language
 
 OpenDesign Go 套餐的 DeepSeek Harness 插件（纯 TypeScript）。`go` 指订阅套餐，不是 Go 语言。
 
