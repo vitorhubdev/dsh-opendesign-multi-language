@@ -45,6 +45,7 @@ import type { TokenUsage } from '@deepseek-ai/dsh-llm'
 import { retainedReading } from './usage-contract.ts'
 import type { UsageSnapshot } from './usage-contract.ts'
 import { hostT, setLocaleReader } from './host-i18n.ts'
+import { PROFILE_ENTRY_ID } from './config-contract.ts'
 
 /** Failed attempts at the steady interval before the reads back off.
  *
@@ -663,6 +664,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
 
   let registration: AdapterRegistrationHandle | undefined
   let routeCheck = 0
+  let promotedRef: string | undefined
 
   /**
    * The attachment store, resolved through its own injection scope.
@@ -736,12 +738,34 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     imageDataUrl,
     attachments: () => attachments,
     onAccountSettled: (ref) => {
-      // Promote a fallback account only after it produced output. The write goes
-      // through the same config field the page edits, so the ordering the user
-      // sees always matches what the next request resolves.
+      // Promote a fallback account only after it produced output. Persist the
+      // reference through the same settings field the page edits (fenced on the
+      // current revision); without the write, `apiKeyEnv` never moved and every
+      // new request still started with the dead account.
       const config = current()
-      if (config.apiKeyEnv === ref) return
-      ctx.logger.info(`llm-opendesign-go: account settled on ${ref}`)
+      if (config.apiKeyEnv === ref || promotedRef === ref) return
+      promotedRef = ref
+      const write = fieldWriterOf(ctx)
+      if (write === undefined) {
+        ctx.logger.info(`llm-opendesign-go: account settled on ${ref} (in-memory only)`)
+        return
+      }
+      // fieldWriterOf skips unchanged values; for apiKeyEnv it tracks per ctx
+      // instance, so call settings.update directly with the live revision.
+      void (async () => {
+        const settings = ctx.get('settings') as { describe?: (o?: unknown) => { ns: string, revision: number }[], update?: (ns: string, patch: object, rev?: number) => Promise<void> } | undefined
+        if (settings?.describe === undefined || settings.update === undefined) return
+        const row = settings.describe().find((candidate) => candidate.ns === PROFILE_ENTRY_ID)
+        if (row === undefined) return
+        try {
+          await settings.update(PROFILE_ENTRY_ID, { apiKeyEnv: ref }, row.revision)
+          ctx.logger.info(`llm-opendesign-go: promoted account ${ref} to the front`)
+        } catch (error: unknown) {
+          ctx.logger.warn(`llm-opendesign-go: could not persist promoted account ${ref} (${String(error)})`)
+        } finally {
+          promotedRef = undefined
+        }
+      })()
     },
     onUsage: recordUsage,
   })
@@ -882,6 +906,18 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
       if (hit === undefined || hit.length === 0) return undefined
       return assertUsableApiKey(hit, name, ref)
     }
+    // Volatile field edits (`enabled`, `autoSwitch`, model lists) commit into
+    // the running fiber without reloading the plugin. Re-sync the route on
+    // that event so flipping the main switch immediately registers or
+    // withdraws the adapter instead of leaving stale state behind.
+    const onVolatileUpdate = ctx.on as unknown as (event: string, listener: (paths: readonly (readonly string[])[]) => void) => void
+    onVolatileUpdate('loader/volatile-update', (paths) => {
+      if (paths.some((path) => path[0] !== 'usageJson' && path[0] !== 'reportJson'
+        && path[0] !== 'diagnosticsJson' && path[0] !== 'updateJson'
+        && path[0] !== 'refreshNonce' && path[0] !== 'catalogJson')) {
+        syncRoute(resolveVia)
+      }
+    })
     credentialsCtx.on('credentials/reference-updated', (ref) => {
       // With auto-switch on, a key stored for ANY configured account can make
       // the route usable, so every candidate reference is worth a re-check.

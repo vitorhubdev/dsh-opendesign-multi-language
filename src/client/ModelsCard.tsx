@@ -1,22 +1,17 @@
 /**
  * Model list with editable request parameters.
  *
- * Every row shows the parameters the gateway reports and lets a user replace
- * them. Defaults are shown as placeholders rather than forced into the config,
- * so an untouched model keeps tracking the gateway: if the published window
- * changes, the page follows it without anyone re-saving.
- *
- * The parameters are not cosmetic. `contextWindow` drives truncation warnings
- * and `maxTokens` becomes the request's `max_tokens`, so a wrong number changes
- * behaviour — which is why an out-of-range edit is refused instead of clamped
- * silently.
- *
- * @module dsh-opendesign-go/client/ModelsCard
+ * Layout is a fixed two-column row per model — [switch + name/id] on the left,
+ * [meta pill + edit button] on the right — never a flex-wrap that can squeeze
+ * the title into a 2-character column or overlap the switch. Meta wraps onto a
+ * second line only when the row container is narrow (< 560px via container
+ * query). All cards share one flat background so the list scans like a table.
  */
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { catalogRowsOf, parseCatalog } from '../catalog.ts'
+import type { CatalogModel } from '../catalog.ts'
 import type { OpenDesignConfig } from '../config-contract.ts'
 import {
   GENERIC_DEFAULTS,
@@ -29,10 +24,11 @@ import {
   parseEnabledModels,
   parseModelParams,
 } from '../model-params.ts'
+import type { ModelParamOverride } from '../model-params.ts'
 import { usableInputTokens } from '../output-budget.ts'
-import { Button, Card, Field, Input, Switch, cx } from './ui/primitives.tsx'
+import { Button, Card, Field, Input, Switch } from './ui/primitives.tsx'
+import { t } from './i18n.ts'
 import styles from './ModelsCard.module.css'
-import { t, useUiLocale } from './i18n.ts'
 
 /** Compact token count, e.g. 1048000 → 1.05M. */
 function tokens(value: number): string {
@@ -41,33 +37,141 @@ function tokens(value: number): string {
   return String(value)
 }
 
+/** Props for one memoized model row so toggling model A never re-renders B. */
+interface ModelRowProps {
+  readonly model: CatalogModel
+  readonly on: boolean
+  readonly override: ModelParamOverride | undefined
+  readonly isEditing: boolean
+  readonly editable: boolean
+  readonly draftContext: string
+  readonly draftMax: string
+  readonly onToggle: (id: string) => void
+  readonly onEditStart: (id: string) => void
+  readonly onCancelEdit: () => void
+  readonly onDraftContext: (next: string) => void
+  readonly onDraftMax: (next: string) => void
+  readonly onSave: (id: string) => void
+}
+
+const ModelRow = memo(function ModelRow({
+  model,
+  on,
+  override,
+  isEditing,
+  editable,
+  draftContext,
+  draftMax,
+  onToggle,
+  onEditStart,
+  onCancelEdit,
+  onDraftContext,
+  onDraftMax,
+  onSave,
+}: ModelRowProps): ReactElement {
+  const base = MODEL_DEFAULTS[model.id]
+  const undocumented = base === undefined
+  const effective = base ?? GENERIC_DEFAULTS
+  const context = override?.contextWindow ?? effective.contextWindow
+  const max = override?.maxTokens ?? effective.maxTokens
+
+  return (
+    <div className={on ? styles.model : `${styles.model} ${styles.modelOff}`}>
+      <div className={styles.modelTop}>
+        <div className={styles.modelMain}>
+          <Switch
+            checked={on}
+            disabled={!editable}
+            onChange={() => { onToggle(model.id) }}
+            label={on ? t('在模型列表中停用 {model}', { model: model.name }) : t('在模型列表中启用 {model}', { model: model.name })}
+          />
+          <div className={styles.modelText}>
+            <span className={styles.modelName} title={model.name}>{model.name}</span>
+            <span className={styles.modelId} title={model.id}>{model.id}</span>
+          </div>
+        </div>
+
+        {model.imageGeneration !== true && (
+          <div className={styles.modelSide}>
+            <span className={styles.modelMeta}>
+              <span>{t('上下文 {value}', { value: context === undefined ? t('未知') : tokens(context) })}</span>
+              {context !== undefined && max !== undefined
+                ? <span className={styles.metaSub}> ({tokens(usableInputTokens(context, max))})</span>
+                : null}
+              <span className={styles.metaSep}>·</span>
+              <span>{max === undefined ? t('未知') : tokens(max)}</span>
+              {override !== undefined && <span className={styles.edited}>{t('（已改）')}</span>}
+              {undocumented && <span className={styles.generic}>{t('参数未收录')}</span>}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!editable}
+              onClick={() => {
+                if (isEditing) {
+                  onCancelEdit()
+                  return
+                }
+                onEditStart(model.id)
+              }}
+            >
+              {isEditing ? t('取消') : t('改参数')}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {model.imageGeneration !== true && undocumented && (
+        <p className={styles.hint}>
+          {t('插件未收录该模型的官方规格，上面是通用默认值（上下文 1M、输出 128K、全部思考档位）。请按厂商文档核对后点「改参数」修改；改过的值不再显示此提示。')}
+        </p>
+      )}
+
+      {model.imageGeneration !== true && isEditing && (
+        <div className={styles.editor}>
+          <div className={styles.editorRow}>
+            <Field label={t('上下文窗口')}>
+              <Input
+                type="number"
+                value={draftContext}
+                placeholder={String(effective.contextWindow)}
+                onChange={onDraftContext}
+              />
+            </Field>
+            <Field label={t('输出上限 max_tokens')}>
+              <Input
+                type="number"
+                value={draftMax}
+                placeholder={String(effective.maxTokens)}
+                onChange={onDraftMax}
+              />
+            </Field>
+          </div>
+          <div className={styles.editorFoot}>
+            <Button variant="primary" size="sm" onClick={() => { onSave(model.id) }}>{t('保存')}</Button>
+            <span className={styles.cap}>{t('两项都留空 = 恢复官方值')}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+})
+
 /**
  * Render the model list with editable parameters.
- * @param props - config form and current configuration.
- * @returns the card.
  */
 export function ModelsCard({ form, config, editable }: {
   readonly form: ConfigForm<OpenDesignConfig>
   readonly config: OpenDesignConfig | undefined
   readonly editable: boolean
 }): ReactElement {
-  useUiLocale()
-  const overrides = useMemo(
-    () => parseModelParams(config?.modelParamsJson),
-    [config?.modelParamsJson],
-  )
-  // The catalog is what the gateway granted this account, so a Plus or Pro
-  // subscriber sees their tier's models. An unwritten snapshot falls back to the
-  // bundled Go list, which is also what a first start shows before the read lands.
+  const overrides = useMemo(() => parseModelParams(config?.modelParamsJson), [config?.modelParamsJson])
   const catalog = useMemo(() => parseCatalog(config?.catalogJson), [config?.catalogJson])
   const rows = useMemo(() => catalogRowsOf(catalog), [catalog])
   const stored = useMemo(() => parseEnabledModels(config?.enabledModelsJson), [config?.enabledModelsJson])
-  // Overlay shown while a write is in flight.
-  //
-  // It is released only when the Host reports the write settled, never on a
-  // timer: a timeout fires while the round-trip is still open, which repaints the
-  // old state and reads as the checkbox undoing itself. `pending === undefined`
-  // means the stored value is the truth.
+  // Overlay shown while a write is in flight: keeps the clicked switch crisp
+  // and immediate, then yields to the host-confirmed list (or reverts if the
+  // host refuses the write).
   const [pending, setPending] = useState<readonly string[] | undefined>(undefined)
   const enabled = pending ?? stored
   const [editing, setEditing] = useState<string | undefined>(undefined)
@@ -76,33 +180,15 @@ export function ModelsCard({ form, config, editable }: {
   const [error, setError] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState<string | undefined>(undefined)
 
-  /**
-   * Turn one model on or off in the picker.
-   *
-   * The stored list is materialized on first toggle: an empty field means "all",
-   * so flipping one model off has to write every other id explicitly, or the
-   * empty-means-all rule would turn the change into a no-op.
-   */
   const toggle = (model: string): void => {
     setError(undefined)
     setNotice(undefined)
-    const current = enabled.length === 0
-      ? rows.map((row) => row.id)
-      : [...enabled]
-    const next = current.includes(model)
-      ? current.filter((id) => id !== model)
-      : [...current, model]
-    // Writing the full catalog back means "all enabled" again; store empty so a
-    // future model added to the seed is picked up without re-saving.
+    const current = enabled.length === 0 ? rows.map((row) => row.id) : [...enabled]
+    const next = current.includes(model) ? current.filter((id) => id !== model) : [...current, model]
     const allOn = next.length === rows.length
-    // Paint first: a checkbox that stays still while the write is in flight
-    // reads as a broken control even when the write succeeds.
     setPending(next)
     void form.mutate([{ op: 'set', path: ['enabledModelsJson'], value: allOn ? '' : JSON.stringify(next) }])
       .then((accepted) => {
-        // The overlay is dropped only here. On success the stored value already
-        // says the same thing, so the swap is invisible; on refusal the stored
-        // value is what the user must see, so it is released too.
         setPending(undefined)
         if (accepted === false) {
           setError(t('宿主拒绝了这次修改'))
@@ -116,7 +202,18 @@ export function ModelsCard({ form, config, editable }: {
       })
   }
 
-  /** Persist one model's overrides, or clear them when both are blank. */
+  const startEdit = (model: string): void => {
+    const base = MODEL_DEFAULTS[model] ?? GENERIC_DEFAULTS
+    const override = overrides[model]
+    setDraftContext(String(override?.contextWindow ?? base.contextWindow))
+    setDraftMax(String(override?.maxTokens ?? base.maxTokens))
+    setError(undefined)
+    setNotice(undefined)
+    setEditing(model)
+  }
+
+  const cancelEdit = (): void => { setEditing(undefined) }
+
   const save = (model: string): void => {
     setError(undefined)
     setNotice(undefined)
@@ -162,114 +259,34 @@ export function ModelsCard({ form, config, editable }: {
       actions={<span className={styles.cap}>{t('{count} 个', { count: rows.length })}</span>}
       description={(
         <>
-          <span>
-            {t('关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。')}
-          </span>
-          <span>
-            {t('可用输入 = 上下文 − min(输出上限, 上下文/4)。网关按「输入 + max_tokens ≤ 上下文」判超限，而会话界面只量输入，把这个差额算进去才不会在长对话里突然被拒。')}
-          </span>
+          <span>{t('关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。')}</span>
+          <span>{t('可用输入 = 上下文 − min(输出上限, 上下文/4)。网关按「输入 + max_tokens ≤ 上下文」判超限，而会话界面只量输入，把这个差额算进去才不会在长对话里突然被拒。')}</span>
         </>
       )}
     >
       <div className={styles.list}>
-        {rows.map((model) => {
-          const base = MODEL_DEFAULTS[model.id]
-          // A model the gateway grants but this build has no documentation for:
-          // its numbers below are estimates, and the row says so.
-          const undocumented = base === undefined
-          // Shown numbers follow the same fallback the request path uses, so the
-          // page cannot claim "unknown" for a model that is actually callable
-          // with the generic defaults.
-          const effective = base ?? GENERIC_DEFAULTS
-          const override = overrides[model.id]
-          const context = override?.contextWindow ?? effective.contextWindow
-          const max = override?.maxTokens ?? effective.maxTokens
-          const isEditing = editing === model.id
-          const on = isModelEnabled(model.id, enabled)
-          return (
-            <div key={model.id} className={cx(styles.model, !on && styles.modelOff)}>
-              <div className={styles.modelTop}>
-                <div className={styles.modelMain}>
-                  <Switch checked={on} disabled={!editable} onChange={() => { toggle(model.id) }} label={on ? t('在模型列表中停用 {model}', { model: model.name }) : t('在模型列表中启用 {model}', { model: model.name })} />
-                  <div className={styles.modelText}>
-                    <span className={styles.modelName}>{model.name}</span>
-                    <span className={styles.modelId}>{model.id}</span>
-                  </div>
-                </div>
-                {/* A generation model has no context window, no max_tokens and
-                    no parameter editor, so the whole side column is absent
-                    rather than showing a row of placeholders. */}
-                {model.imageGeneration !== true && (
-                  <div className={styles.modelSide}>
-                    <span className={styles.modelMeta}>
-                      {t('上下文 {value}', { value: context === undefined ? t('未知') : tokens(context) })}
-                      {context !== undefined && max !== undefined ? t('（可用输入 {value}）', { value: tokens(usableInputTokens(context, max)) }) : ''}
-                      {' · '}{t('输出 {value}', { value: max === undefined ? t('未知') : tokens(max) })}
-                      {override !== undefined && <span className={styles.edited}>{t('（已改）')}</span>}
-                      {undocumented && <span className={styles.generic}>{t('参数未收录')}</span>}
-                    </span>
-                    <Button
-                      disabled={!editable}
-                      onClick={() => {
-                        if (isEditing) {
-                          setEditing(undefined)
-                          return
-                        }
-                        // Prefill the effective value so the box shows what is
-                        // actually in use; leaving the fallback in the
-                        // placeholder made an empty box look like "unset" even
-                        // when a default applied.
-                        setDraftContext(String(override?.contextWindow ?? effective.contextWindow))
-                        setDraftMax(String(override?.maxTokens ?? effective.maxTokens))
-                        setError(undefined)
-                        setNotice(undefined)
-                        setEditing(model.id)
-                      }}
-                    >
-                      {isEditing ? t('取消') : t('改参数')}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {model.imageGeneration !== true && undocumented && (
-                <p className={styles.hint}>
-                  {t('插件未收录该模型的官方规格，上面是通用默认值（上下文 1M、输出 128K、全部思考档位）。请按厂商文档核对后点「改参数」修改；改过的值不再显示此提示。')}
-                </p>
-              )}
-              {model.imageGeneration !== true && isEditing && (
-                <div className={styles.editor}>
-                  <div className={styles.editorRow}>
-                    <Field label={t('上下文窗口')}>
-                      <Input
-                        type="number"
-                        value={draftContext}
-                        placeholder={String(effective.contextWindow)}
-                        onChange={setDraftContext}
-                      />
-                    </Field>
-                    <Field label={t('输出上限 max_tokens')}>
-                      <Input
-                        type="number"
-                        value={draftMax}
-                        placeholder={String(effective.maxTokens)}
-                        onChange={setDraftMax}
-                      />
-                    </Field>
-                  </div>
-                  <div className={styles.editorFoot}>
-                    <Button variant="primary" onClick={() => { save(model.id) }}>{t('保存')}</Button>
-                    <span className={styles.cap}>{t('两项都留空 = 恢复官方值')}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          )
-        })}
+        {rows.map((model) => (
+          <ModelRow
+            key={model.id}
+            model={model}
+            on={isModelEnabled(model.id, enabled)}
+            override={overrides[model.id]}
+            isEditing={editing === model.id}
+            editable={editable}
+            draftContext={editing === model.id ? draftContext : ''}
+            draftMax={editing === model.id ? draftMax : ''}
+            onToggle={toggle}
+            onEditStart={startEdit}
+            onCancelEdit={cancelEdit}
+            onDraftContext={setDraftContext}
+            onDraftMax={setDraftMax}
+            onSave={save}
+          />
+        ))}
       </div>
 
-      {error !== undefined && <p className={styles.error}>{error}</p>}
-      {notice !== undefined && <p className={styles.notice}>{notice}</p>}
+      {error !== undefined && <p className={styles.error} role="alert">{error}</p>}
+      {notice !== undefined && <p className={styles.notice} role="status">{notice}</p>}
     </Card>
   )
 }

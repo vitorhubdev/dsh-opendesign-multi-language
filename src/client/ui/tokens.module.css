@@ -1,68 +1,41 @@
 /**
- * Theme bridge for the OpenDesign Go surfaces.
+ * Theme bridge: maps this plugin's variables onto the Host's alias tokens.
  *
  * Applied to the outermost element of each surface (the settings page and the
  * composer pill), so every descendant inherits one palette and both surfaces
- * follow the user's light / dark / accent choice from the Host.
- *
- * Visual language (0.2.x): "quiet glass" — mostly solid, warm-neutral surfaces
- * with a single accent colour, hairline rims and restrained depth. No
- * multi-hue gradients, no purple auroras: the Host accent is the only colour
- * that carries meaning (active, primary, focus), and the glass effect is kept
- * to a soft translucency plus a thin specular rim.
+ * follow the user's light / dark / theme choice from the Host. No backdrop
+ * filters or multi-hue gradients — cards use the Host's own settings-card
+ * surface and border tokens directly.
  */
 .scope {
-  --ods-surface: var(--dsw-alias-bg-layer-2, #ffffff);
+  --ods-surface: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2, #ffffff));
   --ods-surface-2: var(--dsw-alias-bg-layer-3, #f1f3f6);
   --ods-surface-3: var(--dsw-alias-bg-layer-4, #e8ebef);
   --ods-sunken: var(--dsw-alias-bg-layer-1, #f6f7f9);
-  --ods-border: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
+  --ods-border: var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1)));
   --ods-border-strong: var(--dsw-alias-border-l4, rgba(0, 0, 0, 0.2));
   --ods-text: var(--dsw-alias-label-primary, #1f2328);
   --ods-text-2: var(--dsw-alias-label-secondary, #5c6570);
   --ods-text-3: var(--dsw-alias-label-tertiary, #7d8791);
-  --ods-accent: var(--dsw-alias-brand-primary, #3f5bd9);
-  --ods-on-accent: var(--dsw-alias-label-primary-inverted, #ffffff);
+  /* Accent for bars/links: the host's blue business token. Controls themselves
+     (Switch, primary Button) use --dsw-alias-brand-primary, which in DSH is the
+     black/white contrast fill — matching the native settings UI. */
+  --ods-accent: var(--dsw-alias-state-business-primary, #4176e6);
+  --ods-on-accent: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-label-primary-inverted, #ffffff));
   --ods-hover: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.1));
   --ods-ok: var(--dsw-alias-state-success-primary, #1a7f37);
   --ods-warn: var(--dsw-alias-state-warn-primary, #9a6700);
   --ods-stop: var(--dsw-alias-state-error-primary, #cf222e);
   --ods-link: var(--dsw-alias-link, #0969da);
+  --ods-mono: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
 
-  /* Type: the system UI face for prose, a monospaced face for figures and ids. */
-  --ods-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", system-ui, sans-serif;
-  --ods-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* Shape scale. */
-  --ods-radius: 18px;
-  --ods-radius-md: 14px;
-  --ods-radius-sm: 10px;
+  --ods-radius: 20px;
+  --ods-radius-md: 16px;
+  --ods-radius-sm: 12px;
   --ods-radius-pill: 999px;
+  --ods-hairline-soft: var(--dsw-alias-border-l2, rgba(127, 130, 135, 0.16));
+  --ods-inset-bg: var(--dsw-alias-bg-module-platform, rgba(127, 130, 135, 0.08));
 
-  /* Neutral material. */
-  --ods-card-bg: color-mix(in srgb, var(--ods-surface) 90%, transparent);
-  --ods-card-bg-solid: var(--ods-surface);
-  --ods-inset-bg: color-mix(in srgb, var(--ods-surface-2) 62%, transparent);
-  --ods-hairline: color-mix(in srgb, var(--ods-text) 10%, transparent);
-  --ods-hairline-soft: color-mix(in srgb, var(--ods-text) 7%, transparent);
-  --ods-rim: rgba(255, 255, 255, 0.5);
-  --ods-rim-soft: rgba(255, 255, 255, 0.24);
-  --ods-shadow-card:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 14px 34px -26px rgba(0, 0, 0, 0.3);
-  --ods-shadow-float:
-    0 2px 6px rgba(0, 0, 0, 0.06),
-    0 24px 56px -20px rgba(0, 0, 0, 0.32);
-  --ods-card-inset:
-    inset 0 1px 0 var(--ods-rim-soft);
-
-  /* Single accent, same hue: a slightly deeper shade for the primary press. */
-  --ods-accent-strong: color-mix(in srgb, var(--ods-accent) 84%, #000000);
-  --ods-accent-soft: color-mix(in srgb, var(--ods-accent) 11%, transparent);
-  --ods-accent-tint: color-mix(in srgb, var(--ods-accent) 6%, transparent);
-  --ods-accent-ring: color-mix(in srgb, var(--ods-accent) 26%, transparent);
-
-  font-family: var(--ods-font);
   color: var(--ods-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

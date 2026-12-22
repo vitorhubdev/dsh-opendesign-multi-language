@@ -65,6 +65,7 @@ if (existsSync(clientEntry)) {
   // `require`, so this bundle is CJS wrapped in the module-loader envelope.
   // An ESM client fails the whole web boot with "Cannot use import statement
   // outside a module".
+  const stylesheets = new Map()
   const cjs = await build({
     entryPoints: [clientEntry],
     bundle: true,
@@ -78,11 +79,14 @@ if (existsSync(clientEntry)) {
     write: false,
     // Stylesheets compile into the bundle as injected <style> tags; a plugin
     // cannot link a separate CSS file from the module loader envelope.
-    plugins: [cssModulesPlugin({ root, pkg: pkg.name })],
+    plugins: [cssModulesPlugin({ root, pkg: pkg.name, collectStylesheets: stylesheets })],
   })
   const body = cjs.outputFiles[0]?.text
   if (body === undefined) throw new Error('client bundle produced no output')
-  writeFileSync(join(outDir, 'client.js'), wrapClientModule(pkg.name, body))
+  // Sort stylesheet keys so esbuild's async onLoad completion order never
+  // changes the emitted bundle byte-for-byte (required by `check:dist`).
+  const orderedStyles = Object.fromEntries([...stylesheets.entries()].sort(([x], [y]) => x.localeCompare(y)))
+  writeFileSync(join(outDir, 'client.js'), wrapClientModule(pkg.name, body, orderedStyles))
 }
 
 execFileSync(

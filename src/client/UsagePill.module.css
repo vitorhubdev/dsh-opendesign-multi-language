@@ -17,11 +17,11 @@
   gap: 7px;
   height: 30px;
   padding: 0 12px;
-  border: 1px solid var(--ods-hairline);
+  border: 1px solid var(--ods-border);
   border-radius: var(--ods-radius-pill);
-  background: color-mix(in srgb, var(--ods-surface-2) 62%, transparent);
+  background: var(--dsw-alias-bg-module-platform, rgba(127,130,135,0.12));
   color: var(--ods-text-2);
-  font-family: var(--ods-font);
+  font-family: inherit;
   font-size: 12.5px;
   font-weight: 550;
   line-height: 1;
@@ -33,7 +33,7 @@
 .pill:hover,
 .pill[aria-expanded='true'] {
   color: var(--ods-text);
-  background: color-mix(in srgb, var(--ods-surface-2) 88%, transparent);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127,130,135,0.2));
   border-color: color-mix(in srgb, var(--ods-text) 22%, transparent);
 }
 
@@ -75,10 +75,10 @@
   gap: 12px;
   width: min(340px, calc(100vw - 32px));
   padding: 16px 18px 14px;
-  border: 1px solid var(--ods-hairline);
+  border: 1px solid var(--ods-border);
   border-radius: var(--ods-radius);
-  background: var(--ods-card-bg-solid);
-  box-shadow: var(--ods-shadow-float);
+  background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-2, #ffffff));
+  box-shadow: var(--dsw-shadow-lv3, 0 12px 32px rgba(0,0,0,0.16));
   color: var(--ods-text);
   text-align: left;
 }
@@ -147,7 +147,7 @@
   justify-content: space-between;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid var(--ods-hairline-soft);
+  border-top: 1px solid var(--ods-border);
 }
 
 /* The shared bar is 8px; inside the panel it sits between two text lines, so

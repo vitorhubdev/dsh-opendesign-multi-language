@@ -1,13 +1,22 @@
 /**
- * Model list: compact tiles. On a wide pane the list flows into two columns so
- * the whole catalog is scannable in half the height; on a narrow pane every
- * tile stacks and the meta chip wraps below the name.
+ * Model list: clean two-column rows with a hard grid contract so the name
+ * column can NEVER collapse or slide underneath the switch.
+ *
+ * Row structure:
+ *   [ left: switch(36px) + name/id (minmax(0,1fr)) ]   [ right: meta + Edit ]
+ *
+ * The right column is capped at 52% of the row and left-aligned text; the
+ * left column always gets at least 46% of the row on wide panes. When the
+ * container is narrower than 560px, meta drops below the name cleanly.
  */
 
 .list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  border: 0.5px solid var(--ods-border);
+  border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2));
+  overflow: hidden;
 }
 
 .model {
@@ -15,49 +24,49 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 12px 14px;
-  border-radius: var(--ods-radius-md);
-  border: 1px solid var(--ods-hairline-soft);
-  background: color-mix(in srgb, var(--ods-surface-2) 44%, transparent);
-  transition: border-color 140ms ease, background 140ms ease;
+  padding: 10px 14px;
+  border-top: 0.5px solid var(--ods-hairline-soft);
 }
 
-.model:hover {
-  border-color: var(--ods-hairline);
-  background: color-mix(in srgb, var(--ods-surface-2) 62%, transparent);
+.model:first-child {
+  border-top: 0;
 }
 
 .modelTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
 .modelMain {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  flex: 1 1 150px;
+  flex: none;
 }
 
 .modelText {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
 .modelName {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
   color: var(--ods-text);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  word-break: normal;
 }
 
 /* A model nobody can select in the composer is dimmed, not hidden. */
@@ -65,57 +74,74 @@
   color: var(--ods-text-3);
 }
 
-.modelId {
-  font-family: var(--ods-mono);
-  font-size: 11.5px;
-  line-height: 1.4;
+.modelOff .modelId {
   color: var(--ods-text-3);
+  opacity: 0.75;
+}
+
+.modelId {
+  display: block;
+  font-family: var(--ods-mono);
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--ods-text-3);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  word-break: normal;
 }
 
 .modelSide {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  flex: 1 1 100%;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: none;
   min-width: 0;
+  max-width: 100%;
 }
 
 .modelMeta {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 2px 5px;
-  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 0;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 18px;
   color: var(--ods-text-2);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metaSub {
+  color: var(--ods-text-3);
+}
+
+.metaSep {
+  margin: 0 7px;
+  color: var(--ods-text-3);
 }
 
 .edited {
+  margin-left: 6px;
   color: var(--ods-warn);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .editor {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-hairline-soft);
-  background: color-mix(in srgb, var(--ods-surface) 56%, transparent);
+  padding: 12px 14px;
+  margin-left: 48px;
+  border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-bg-module-platform, rgba(127, 130, 135, 0.08));
 }
 
 .editorRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
 }
 
 .editorFoot {
@@ -128,28 +154,27 @@
 .cap {
   font-size: 12px;
   color: var(--ods-text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .error {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ods-stop);
 }
 
 .notice {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ods-text-2);
 }
 
-/* Marks a row whose numbers this build guessed. Filled tint + border so it is
-   distinct from documented rows (a wrong context window changes truncation). */
 .generic {
+  margin-left: 6px;
   padding: 0 6px;
-  border-radius: 5px;
-  border: 1px solid color-mix(in srgb, var(--ods-warn) 45%, transparent);
-  background: color-mix(in srgb, var(--ods-warn) 10%, transparent);
-  font-size: 11.5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ods-warn) 14%, transparent);
+  font-size: 11px;
   color: var(--ods-warn);
   white-space: nowrap;
 }
@@ -159,4 +184,37 @@
   font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-3);
+}
+
+/* Container queries: measured against the settings pane, never the window. */
+@container (max-width: 680px) {
+  .modelMeta {
+    font-size: 11.5px;
+  }
+}
+
+@container (max-width: 560px) {
+  .modelTop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .modelMain {
+    width: 100%;
+  }
+
+  .modelSide {
+    justify-content: flex-start;
+    margin-left: 48px;
+    flex-wrap: wrap;
+  }
+
+  .modelMeta {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .editor {
+    margin-left: 0;
+  }
 }

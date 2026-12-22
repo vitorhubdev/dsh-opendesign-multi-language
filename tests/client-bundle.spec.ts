@@ -19,7 +19,18 @@ const body = source.replace(/^[\s\S]*?factory: \(require\) => \{/, '')
 describe('shipped client bundle', () => {
   it('registers through the host module loader instead of being an ES module', () => {
     expect(source.startsWith('window.__ModuleLoader__.load({ id: "dsh-opendesign-multi-language"')).toBe(true)
-    expect(source.trimEnd().endsWith('return module.exports; } });')).toBe(true)
+    expect(source.trimEnd().endsWith('});')).toBe(true)
+    expect(source).toContain('meta: () => ({ stylesheets:')
+  })
+
+  it('delivers CSS only via meta().stylesheets, never via side-effect <style> tags', () => {
+    // Side-effect style injection skips the shell's DocumentStyles manager:
+    // tags stay in <head> after unload/reload and stack stale rules, and when
+    // CSS Modules rules for two cards land in separate tags with equal
+    // specificity, ordering becomes non-deterministic.
+    expect(source).not.toContain('document.createElement("style")')
+    expect(source).not.toContain('data-plugin-css')
+    expect(source).toContain('meta: () => ({ stylesheets:')
   })
 
   it('carries no top-level import or export statement', () => {

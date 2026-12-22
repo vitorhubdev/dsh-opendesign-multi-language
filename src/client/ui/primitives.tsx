@@ -11,6 +11,7 @@
  */
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import styles from './primitives.module.css'
+import { Button as ControlButton, Switch as ControlSwitch, Tag } from '../controls.tsx'
 
 /** Join class names, dropping the falsy ones. */
 export function cx(...names: (string | false | undefined)[]): string {
@@ -44,11 +45,13 @@ export function Card({ title, description, badge, actions, children, columns }: 
   return (
     <section className={styles.card}>
       <header className={styles.cardHead}>
-        <div className={styles.cardHeading}>
-          <h2 className={styles.cardTitle}>{title}</h2>
-          {badge !== undefined && <span className={styles.cardBadge}>{badge}</span>}
+        <div className={styles.cardTopLine}>
+          <div className={styles.cardHeading}>
+            <h2 className={styles.cardTitle}>{title}</h2>
+            {badge !== undefined && <span className={styles.cardBadge}>{badge}</span>}
+          </div>
+          {actions !== undefined && <div className={styles.cardActions}>{actions}</div>}
         </div>
-        {actions !== undefined && <div className={styles.cardActions}>{actions}</div>}
         {description !== undefined && <p className={styles.cardDesc}>{description}</p>}
       </header>
       {children !== undefined && (
@@ -94,7 +97,7 @@ export function Badge({ tone = 'neutral', children }: {
   readonly tone?: Tone | undefined
   readonly children: ReactNode
 }): ReactElement {
-  return <span className={cx(styles.badge, badgeTone[tone])}>{children}</span>
+  return <Tag tone={tone}>{children}</Tag>
 }
 
 /**
@@ -129,48 +132,23 @@ export function Switch({ checked, onChange, label, disabled }: {
   readonly label: string
   readonly disabled?: boolean | undefined
 }): ReactElement {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      title={label}
-      disabled={disabled === true}
-      className={cx(styles.switch, checked && styles.switchOn)}
-      onClick={() => { onChange(!checked) }}
-    >
-      <span className={styles.switchThumb} />
-    </button>
-  )
+  return <ControlSwitch checked={checked} onChange={onChange} label={label} disabled={disabled} />
 }
 
-/**
- * A button in one of the two weights the page uses.
- * @param props - text, handler and weight.
- * @returns the button.
- */
-export function Button({ children, onClick, variant = 'ghost', disabled, title, type = 'button' }: {
+export function Button({ children, onClick, variant = 'ghost', disabled, title, type = 'button', size = 'sm', className }: {
   readonly children: ReactNode
   readonly onClick?: (() => void) | undefined
-  readonly variant?: 'ghost' | 'primary' | 'danger' | undefined
+  readonly variant?: 'ghost' | 'primary' | 'danger' | 'outline' | undefined
   readonly disabled?: boolean | undefined
   readonly title?: string | undefined
   readonly type?: 'button' | 'submit' | undefined
+  readonly size?: 'sm' | 'md' | undefined
+  readonly className?: string | undefined
 }): ReactElement {
-  const weight = variant === 'primary'
-    ? styles.btnPrimary
-    : variant === 'danger' ? styles.btnDanger : styles.btnGhost
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled === true}
-      title={title}
-      className={cx(styles.btn, weight)}
-    >
+    <ControlButton onClick={onClick} variant={variant} size={size} disabled={disabled} title={title} type={type} className={className}>
       {children}
-    </button>
+    </ControlButton>
   )
 }
 

@@ -10,24 +10,25 @@
 }
 
 .account {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--ods-hairline-soft);
-  border-radius: var(--ods-radius-md);
-  background: var(--ods-inset-bg);
+  border: 1px solid var(--ods-border);
+  border-radius: var(--dsw-radius-lg, 16px);
+  background: var(--dsw-alias-bg-module-platform, rgba(127,130,135,0.08));
   transition: border-color 140ms ease, background 140ms ease;
 }
 
 .account:hover {
-  border-color: var(--ods-hairline);
+  border-color: var(--ods-border);
 }
 
 /* The active account is the one every request uses, so it reads as selected. */
 .accountActive {
   border-color: color-mix(in srgb, var(--ods-accent) 46%, transparent);
-  background: linear-gradient(180deg, var(--ods-accent-soft), var(--ods-accent-tint));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ods-accent) 10%, transparent), color-mix(in srgb, var(--ods-accent) 5%, transparent));
   box-shadow: inset 3px 0 0 var(--ods-accent);
 }
 
@@ -86,8 +87,8 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border-radius: var(--ods-radius-md);
-  border: 1px solid var(--ods-hairline-soft);
+  border-radius: var(--dsw-radius-lg, 16px);
+  border: 1px solid var(--ods-border);
   background: color-mix(in srgb, var(--ods-surface) 55%, transparent);
 }
 

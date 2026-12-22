@@ -1,49 +1,40 @@
 /**
- * Page frame for the settings surface (0.2.x).
+ * Page frame for the settings surface (0.2.1 — native shell material).
  *
- * Editorial layout: a slim header band with the brand mark and live status
- * chips, then labelled groups (General, Accounts & models, Usage, Diagnostics)
- * on a responsive grid. The page is a size container so cards, rows and grids
- * adapt to the width the host actually gives the settings pane — not only to
- * the window width.
+ * Matches the host's own settings sections: a compact title, group labels in
+ * 13px medium text, and cards using the host's `--dsw-alias-settings-card-fill`
+ * and `--dsw-alias-settings-card-stroke` tokens with `--dsw-radius-xl`. No
+ * glass blur filters on the page cards — they cost GPU compositing time on
+ * every scroll and are unnecessary on the shell's opaque settings background.
+ * Container queries adapt every card to the settings pane width, and
+ * `.section` / `.card` / `.row` force `flex-shrink: 0` so flex ancestors in the
+ * settings modal never compress cards into overlapping text.
  */
 
 .page {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 6px 2px 36px;
-  font-family: var(--ods-font);
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0 24px;
+  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--ods-text);
 }
 
-/* ── Header band ──────────────────────────────────────────────────────── */
+.page > * {
+  flex-shrink: 0;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────── */
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 14px 16px;
-  padding: 6px 2px 16px;
-  border-bottom: 1px solid var(--ods-hairline);
-}
-
-.brandMark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  color: var(--ods-surface);
-  background: var(--ods-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.brandMark svg {
-  width: 26px;
-  height: 26px;
-  display: block;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 4px 0 14px;
 }
 
 .heroText {
@@ -51,105 +42,79 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .title {
   margin: 0;
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: -0.01em;
   color: var(--ods-text);
 }
 
 .subtitle {
   margin: 0;
-  max-width: 62ch;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--ods-text-2);
 }
 
 .heroChips {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
+  gap: 6px;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 11px;
-  border-radius: var(--ods-radius-pill);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.55;
-  white-space: nowrap;
-  color: var(--ods-text-2);
-  background: color-mix(in srgb, var(--ods-surface-2) 66%, transparent);
-  border: 1px solid var(--ods-hairline);
-}
-
-.chipDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ods-text-3);
-}
-
-.chipOk .chipDot {
-  background: var(--ods-ok);
-}
-
-.chipWarn .chipDot {
-  background: var(--ods-warn);
-}
-
-/* ── Group headings ───────────────────────────────────────────────────── */
+/* ── Groups ───────────────────────────────────────────────────────────── */
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 14px;
+  flex-shrink: 0;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.group:first-of-type {
+  margin-top: 4px;
 }
 
 .groupTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin: 0;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ods-text-3);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ods-text);
 }
 
-.groupTitle::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--ods-hairline);
-}
-
-/* Responsive grid: one column when the pane is narrow, two when it fits. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   align-items: start;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.grid > * {
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
+}
+
+.stack > * {
+  flex-shrink: 0;
 }
 
 /* ── Notices ──────────────────────────────────────────────────────────── */
@@ -157,34 +122,34 @@
 .notice {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 6px;
-  padding: 14px 16px;
   margin-top: 10px;
-  border-radius: var(--ods-radius-md);
+  padding: 12px 14px;
+  border-radius: var(--dsw-radius-lg, 16px);
   font-size: 13px;
-  line-height: 1.6;
-  box-shadow: var(--ods-card-inset);
+  line-height: 1.55;
 }
 
 .noticeWarn {
-  border: 1px solid color-mix(in srgb, var(--ods-warn) 42%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--ods-warn) 40%, transparent);
   background: color-mix(in srgb, var(--ods-warn) 8%, transparent);
 }
 
 .noticeInfo {
-  border: 1px solid color-mix(in srgb, var(--ods-accent) 36%, transparent);
-  background: var(--ods-accent-tint);
+  border: 0.5px solid color-mix(in srgb, var(--ods-accent) 36%, transparent);
+  background: color-mix(in srgb, var(--ods-accent) 8%, transparent);
 }
 
 .noticeTitle {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .noticeList {
   margin: 0;
   padding-left: 18px;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--ods-text-2);
 }
 
@@ -196,28 +161,34 @@
 .inlineActions {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
 }
 
-/* Segmented control: one inset track, the chosen segment in the accent. */
+/* Segmented protocol control: a single compact segmented group, like the
+   shell's SegmentedControl, instead of three disconnected buttons. */
 .protocolPicker {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
+  flex-wrap: nowrap;
   max-width: 100%;
-  border-radius: var(--ods-radius-sm);
-  background: color-mix(in srgb, var(--ods-text) 7%, transparent);
-  border: 1px solid var(--ods-hairline-soft);
+  padding: 2px;
+  border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-bg-module-platform, rgba(127, 130, 135, 0.12));
+  border: 0.5px solid var(--ods-border);
+}
+
+.protocolPicker > * {
+  border-radius: 10px;
 }
 
 .routeLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.6;
   color: var(--ods-text-2);
 }
@@ -228,35 +199,32 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  flex-shrink: 0;
   gap: 4px 6px;
-  margin-top: 4px;
   padding: 10px 14px;
-  border-radius: var(--ods-radius-md);
-  border: 1px solid var(--ods-hairline);
-  background: color-mix(in srgb, var(--ods-surface) 60%, transparent);
-  font-size: 12.5px;
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--ods-border));
+  border-radius: var(--dsw-radius-xl, 20px);
+  background: var(--dsw-alias-settings-card-fill, var(--ods-surface));
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-2);
 }
 
 .versionBarAlert {
   border-color: color-mix(in srgb, var(--ods-warn) 45%, transparent);
-  background: color-mix(in srgb, var(--ods-warn) 8%, transparent);
 }
 
 .versionBarQuiet {
-  opacity: 0.86;
+  opacity: 0.9;
 }
 
 .versionNumber {
-  font-family: var(--ods-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
   color: var(--ods-text);
 }
 
 .versionState {
-  font-weight: 650;
+  font-weight: 500;
   color: var(--ods-text);
 }
 
@@ -285,18 +253,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px 12px;
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--ods-hairline);
-  font-size: 13px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--ods-border);
+  font-size: 12px;
   color: var(--ods-text-3);
 }
 
 .link {
   color: var(--ods-link);
   text-decoration: none;
-  font-weight: 550;
 }
 
 .link:hover {
@@ -308,32 +276,7 @@
   opacity: 0.35;
 }
 
-/* ── Container-driven responsive rules ────────────────────────────────── */
-
-@container (max-width: 640px) {
-  .title {
-    font-size: 23px;
-  }
-
-  .subtitle {
-    font-size: 13.5px;
-  }
-
-  .heroChips {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .group {
-    margin-top: 10px;
-  }
-}
-
-@container (max-width: 460px) {
-  .header {
-    padding-bottom: 14px;
-  }
-
+@media (max-width: 460px) {
   .protocolPicker {
     flex-wrap: wrap;
   }

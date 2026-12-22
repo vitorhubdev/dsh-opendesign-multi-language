@@ -22,7 +22,7 @@ import { transform } from 'lightningcss'
  * @param options - `root` anchors the injected ids, `pkg` labels the style tag.
  * @returns an esbuild plugin object.
  */
-export function cssModulesPlugin({ root, pkg }) {
+export function cssModulesPlugin({ root, pkg: _pkg, collectStylesheets }) {
   return {
     name: 'css-modules',
     setup(build) {
@@ -60,20 +60,17 @@ export function cssModulesPlugin({ root, pkg }) {
           const value = compiled.exports[local]
           classes[local] = [value.name, ...value.composes].join(' ')
         }
-        // The style tag is addressed by the same relative id rather than by
-        // content: two files with identical rules must still be injected once
-        // each, because their class names are what the components hold.
+        // Styles are NOT injected at module import time. Official DSH client
+        // modules publish compiled CSS through `meta().stylesheets` so the
+        // shell's DocumentStyles manager installs, orders, scopes and removes
+        // them cleanly. Side-effect <style> tags survive HMR/unload and can
+        // stack up across reloads, slowing the settings page and applying
+        // stale rules. The build script collects `stylesheets` from a sidecar
+        // manifest and emits `meta()` in the envelope.
+        if (collectStylesheets !== undefined) {
+          collectStylesheets.set(id, compiled.code.toString())
+        }
         const contents = [
-          `const css = ${JSON.stringify(compiled.code.toString())}`,
-          `const id = ${JSON.stringify(id)}`,
-          `const attr = 'data-plugin-css'`,
-          `if (typeof document !== 'undefined' && document.querySelector('style[' + attr + '="' + id + '"]') === null) {`,
-          `  const tag = document.createElement('style')`,
-          `  tag.setAttribute('data-plugin', ${JSON.stringify(pkg)})`,
-          `  tag.setAttribute(attr, id)`,
-          `  tag.textContent = css`,
-          `  ;(document.head || document.documentElement).appendChild(tag)`,
-          `}`,
           `export default ${JSON.stringify(classes)}`,
         ].join('\n')
         // `resolveDir` and `watchFiles` still need the real location; only the

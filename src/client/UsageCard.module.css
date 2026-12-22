@@ -19,12 +19,12 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ods-text-3);
-  border-bottom: 1px solid var(--ods-hairline);
+  border-bottom: 1px solid var(--ods-border);
 }
 
 .cell {
   padding: 9px 0;
-  border-bottom: 1px solid var(--ods-hairline-soft);
+  border-bottom: 1px solid var(--ods-border);
   color: var(--ods-text-2);
 }
 
@@ -50,8 +50,8 @@
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-hairline-soft);
+  border-radius: var(--dsw-radius-sm, 8px);
+  border: 1px solid var(--ods-border);
   background: color-mix(in srgb, var(--ods-surface-2) 46%, transparent);
   font-size: 12px;
   line-height: 1.6;

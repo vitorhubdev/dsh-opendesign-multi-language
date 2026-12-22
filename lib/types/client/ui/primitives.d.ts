@@ -78,18 +78,15 @@ export declare function Switch({ checked, onChange, label, disabled }: {
     readonly label: string;
     readonly disabled?: boolean | undefined;
 }): ReactElement;
-/**
- * A button in one of the two weights the page uses.
- * @param props - text, handler and weight.
- * @returns the button.
- */
-export declare function Button({ children, onClick, variant, disabled, title, type }: {
+export declare function Button({ children, onClick, variant, disabled, title, type, size, className }: {
     readonly children: ReactNode;
     readonly onClick?: (() => void) | undefined;
-    readonly variant?: 'ghost' | 'primary' | 'danger' | undefined;
+    readonly variant?: 'ghost' | 'primary' | 'danger' | 'outline' | undefined;
     readonly disabled?: boolean | undefined;
     readonly title?: string | undefined;
     readonly type?: 'button' | 'submit' | undefined;
+    readonly size?: 'sm' | 'md' | undefined;
+    readonly className?: string | undefined;
 }): ReactElement;
 /**
  * A quota bar, filled with what is left.

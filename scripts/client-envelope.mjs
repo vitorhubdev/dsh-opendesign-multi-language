@@ -16,11 +16,17 @@
  * Build the envelope around a CJS body.
  * @param id - module id the loader registers, matching the package name.
  * @param cjs - CommonJS source produced by esbuild.
+ * @param [stylesheets] - optional map of stylesheet path to compiled CSS, delivered via `meta()`.
  * @returns a self-contained script that registers the module.
  */
-export function wrapClientModule(id, cjs) {
+export function wrapClientModule(id, cjs, stylesheets) {
+  const entries = stylesheets === undefined
+    ? '{}'
+    : '{ ' + Object.entries(stylesheets)
+      .map(([path, css]) => `${JSON.stringify(path)}: { text: () => ${JSON.stringify(css)} }`)
+      .join(', ') + ' }'
   return `window.__ModuleLoader__.load({ id: ${JSON.stringify(id)}, factory: (require) => {\n`
     + 'var module = { exports: {} }; var exports = module.exports;\n'
     + `${cjs}\n`
-    + 'return module.exports; } });\n'
+    + `return module.exports; }, meta: () => ({ stylesheets: ${entries} }) });\n`
 }
