@@ -1,147 +1,150 @@
 /**
- * Model list: clean two-column rows with a hard grid contract so the name
- * column can NEVER collapse or slide underneath the switch.
+ * Model list: zero-overlap two-line row layout, compact type, deep dark surface.
  *
- * Row structure:
- *   [ left: switch(36px) + name/id (minmax(0,1fr)) ]   [ right: meta + Edit ]
- *
- * The right column is capped at 52% of the row and left-aligned text; the
- * left column always gets at least 46% of the row on wide panes. When the
- * container is narrower than 560px, meta drops below the name cleanly.
+ * Every row is a normal block (`display: block`) containing two block lines:
+ *   .rowHead -> flex line: [ switch slot ] [ model name ... ellipsis ] [ edited tag ]
+ *   .rowFoot -> flex line: [ model id ] [ specs ] ... [ Edit button ]
+ * Both lines are independent block children of `.model`, so one line's height
+ * is ALWAYS reserved before the next line starts. Overlap is structurally
+ * impossible — even if container queries, flex or grid were disabled.
  */
 
 .list {
-  display: flex;
-  flex-direction: column;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   border: 0.5px solid var(--ods-border);
   border-radius: var(--dsw-radius-md, 12px);
-  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2));
+  background: var(--ods-panel-bg, #121214);
   overflow: hidden;
 }
 
 .model {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   min-width: 0;
-  padding: 10px 14px;
-  border-top: 0.5px solid var(--ods-hairline-soft);
+  padding: 9px 12px;
+  border-top: 0.5px solid var(--ods-border);
+  background: transparent;
 }
 
 .model:first-child {
   border-top: 0;
 }
 
-.modelTop {
-  display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(0, auto);
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
-}
-
-.modelMain {
+/* Line 1 */
+.rowHead {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
   min-width: 0;
-  flex: none;
+  line-height: 18px;
 }
 
-.modelText {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
+.switchSlot {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  line-height: 0;
+  width: 36px;
+  height: 20px;
 }
 
 .modelName {
   display: block;
-  font-size: 13px;
-  font-weight: 500;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
   line-height: 18px;
-  color: var(--ods-text);
+  letter-spacing: -0.005em;
+  color: var(--ods-bright-text, #fafafa);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  word-break: normal;
+  word-break: keep-all;
 }
 
-/* A model nobody can select in the composer is dimmed, not hidden. */
 .modelOff .modelName {
-  color: var(--ods-text-3);
+  color: var(--ods-muted-text, #8f96a3);
+  font-weight: 500;
 }
 
-.modelOff .modelId {
-  color: var(--ods-text-3);
-  opacity: 0.75;
+.editedBadge {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--ods-warn);
+  white-space: nowrap;
+}
+
+/* Line 2 */
+.rowFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding-left: 44px;
+  box-sizing: border-box;
+  line-height: 16px;
 }
 
 .modelId {
-  display: block;
-  font-family: var(--ods-mono);
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  font-family: var(--ods-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
-  line-height: 15px;
-  color: var(--ods-text-3);
+  line-height: 16px;
+  color: var(--ods-muted-text, #9aa1ad);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   word-break: normal;
 }
 
-.modelSide {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex: none;
+.specs {
+  display: inline-block;
+  flex: 1 1 auto;
   min-width: 0;
-  max-width: 100%;
-}
-
-.modelMeta {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ods-text-2);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ods-soft-text, #c9ced7);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.metaSub {
-  color: var(--ods-text-3);
-}
-
-.metaSep {
-  margin: 0 7px;
-  color: var(--ods-text-3);
-}
-
-.edited {
-  margin-left: 6px;
-  color: var(--ods-warn);
-  font-weight: 500;
+.actionSlot {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .editor {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  margin-left: 48px;
+  display: block;
+  margin-top: 8px;
+  margin-left: 44px;
+  padding: 10px 12px;
   border-radius: var(--dsw-radius-md, 12px);
-  background: var(--dsw-alias-bg-module-platform, rgba(127, 130, 135, 0.08));
+  background: var(--ods-subpanel-bg, rgba(255, 255, 255, 0.045));
+  border: 0.5px solid var(--ods-border);
 }
 
 .editorRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
 }
 
 .editorFoot {
@@ -149,72 +152,58 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  margin-top: 10px;
 }
 
 .cap {
-  font-size: 12px;
-  color: var(--ods-text-3);
+  font-size: 11.5px;
+  color: var(--ods-muted-text, #9aa1ad);
   font-variant-numeric: tabular-nums;
 }
 
 .error {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 12px;
   color: var(--ods-stop);
 }
 
 .notice {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 12px;
-  color: var(--ods-text-2);
+  color: var(--ods-soft-text, #c9ced7);
 }
 
 .generic {
-  margin-left: 6px;
+  display: inline-block;
   padding: 0 6px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--ods-warn) 14%, transparent);
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 16px;
   color: var(--ods-warn);
   white-space: nowrap;
 }
 
 .hint {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ods-text-3);
-}
-
-/* Container queries: measured against the settings pane, never the window. */
-@container (max-width: 680px) {
-  .modelMeta {
-    font-size: 11.5px;
-  }
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ods-muted-text, #9aa1ad);
 }
 
 @container (max-width: 560px) {
-  .modelTop {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .modelMain {
-    width: 100%;
-  }
-
-  .modelSide {
-    justify-content: flex-start;
-    margin-left: 48px;
-    flex-wrap: wrap;
-  }
-
-  .modelMeta {
-    flex-wrap: wrap;
-    white-space: normal;
-  }
-
-  .editor {
+  .actionSlot {
+    flex-basis: 100%;
     margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .specs {
+    flex-basis: 100%;
+  }
+
+  .modelId {
+    max-width: 100%;
+    flex-basis: 100%;
   }
 }

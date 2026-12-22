@@ -1,11 +1,13 @@
 /**
  * Model list with editable request parameters.
  *
- * Layout is a fixed two-column row per model — [switch + name/id] on the left,
- * [meta pill + edit button] on the right — never a flex-wrap that can squeeze
- * the title into a 2-character column or overlap the switch. Meta wraps onto a
- * second line only when the row container is narrow (< 560px via container
- * query). All cards share one flat background so the list scans like a table.
+ * Layout rule: every row is a strict vertical stack of independent blocks —
+ *   1. header line: switch + model name (one line, truncated with ellipsis)
+ *   2. meta line:   model id  +  compact specs text  +  Edit button (right)
+ * No element ever shares a line box with another except inline siblings with
+ * `display: inline-block` and explicit vertical-align. Model name can NEVER
+ * overlap specs or switch at ANY width. Compact typography (12.5px / 11px) and
+ * a deeper dark surface with brighter text for legibility.
  */
 import { memo, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
@@ -26,7 +28,8 @@ import {
 } from '../model-params.ts'
 import type { ModelParamOverride } from '../model-params.ts'
 import { usableInputTokens } from '../output-budget.ts'
-import { Button, Card, Field, Input, Switch } from './ui/primitives.tsx'
+import { Button, Card, Field, Input } from './ui/primitives.tsx'
+import { Switch } from './controls.tsx'
 import { t } from './i18n.ts'
 import styles from './ModelsCard.module.css'
 
@@ -37,7 +40,6 @@ function tokens(value: number): string {
   return String(value)
 }
 
-/** Props for one memoized model row so toggling model A never re-renders B. */
 interface ModelRowProps {
   readonly model: CatalogModel
   readonly on: boolean
@@ -75,34 +77,37 @@ const ModelRow = memo(function ModelRow({
   const context = override?.contextWindow ?? effective.contextWindow
   const max = override?.maxTokens ?? effective.maxTokens
 
+  const ctxText = context === undefined ? t('未知') : tokens(context)
+  const maxText = max === undefined ? t('未知') : tokens(max)
+  const usableText = context !== undefined && max !== undefined ? tokens(usableInputTokens(context, max)) : undefined
+
   return (
     <div className={on ? styles.model : `${styles.model} ${styles.modelOff}`}>
-      <div className={styles.modelTop}>
-        <div className={styles.modelMain}>
+      {/* Line 1: switch + model display name (dedicated flex row, no other content) */}
+      <div className={styles.rowHead}>
+        <span className={styles.switchSlot}>
           <Switch
             checked={on}
             disabled={!editable}
             onChange={() => { onToggle(model.id) }}
             label={on ? t('在模型列表中停用 {model}', { model: model.name }) : t('在模型列表中启用 {model}', { model: model.name })}
           />
-          <div className={styles.modelText}>
-            <span className={styles.modelName} title={model.name}>{model.name}</span>
-            <span className={styles.modelId} title={model.id}>{model.id}</span>
-          </div>
-        </div>
+        </span>
+        <span className={styles.modelName} title={model.name}>{model.name}</span>
+        {override !== undefined && <span className={styles.editedBadge}>{t('（已改）')}</span>}
+      </div>
 
+      {/* Line 2: model id on the left, specs text right after, Edit button on far right */}
+      <div className={styles.rowFoot}>
+        <span className={styles.modelId} title={model.id}>{model.id}</span>
         {model.imageGeneration !== true && (
-          <div className={styles.modelSide}>
-            <span className={styles.modelMeta}>
-              <span>{t('上下文 {value}', { value: context === undefined ? t('未知') : tokens(context) })}</span>
-              {context !== undefined && max !== undefined
-                ? <span className={styles.metaSub}> ({tokens(usableInputTokens(context, max))})</span>
-                : null}
-              <span className={styles.metaSep}>·</span>
-              <span>{max === undefined ? t('未知') : tokens(max)}</span>
-              {override !== undefined && <span className={styles.edited}>{t('（已改）')}</span>}
-              {undocumented && <span className={styles.generic}>{t('参数未收录')}</span>}
-            </span>
+          <span className={styles.specs}>
+            {ctxText}{usableText !== undefined ? ` (in ${usableText})` : ''} · {maxText} out
+          </span>
+        )}
+        {undocumented && <span className={styles.generic}>{t('参数未收录')}</span>}
+        {model.imageGeneration !== true && (
+          <span className={styles.actionSlot}>
             <Button
               size="sm"
               variant="ghost"
@@ -117,7 +122,7 @@ const ModelRow = memo(function ModelRow({
             >
               {isEditing ? t('取消') : t('改参数')}
             </Button>
-          </div>
+          </span>
         )}
       </div>
 
@@ -169,9 +174,6 @@ export function ModelsCard({ form, config, editable }: {
   const catalog = useMemo(() => parseCatalog(config?.catalogJson), [config?.catalogJson])
   const rows = useMemo(() => catalogRowsOf(catalog), [catalog])
   const stored = useMemo(() => parseEnabledModels(config?.enabledModelsJson), [config?.enabledModelsJson])
-  // Overlay shown while a write is in flight: keeps the clicked switch crisp
-  // and immediate, then yields to the host-confirmed list (or reverts if the
-  // host refuses the write).
   const [pending, setPending] = useState<readonly string[] | undefined>(undefined)
   const enabled = pending ?? stored
   const [editing, setEditing] = useState<string | undefined>(undefined)

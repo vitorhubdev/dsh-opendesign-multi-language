@@ -40,3 +40,23 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Deeper dark surfaces and brighter text when the shell is in dark theme. */
+:global(html[data-ds-dark-theme]) .scope,
+:global(body[data-ds-dark-theme]) .scope {
+  --ods-surface: #141416;
+  --ods-surface-2: #1c1c1f;
+  --ods-sunken: #0e0e10;
+  --ods-panel-bg: #101012;
+  --ods-subpanel-bg: #1b1b1f;
+  --ods-border: rgba(255, 255, 255, 0.13);
+  --ods-border-strong: rgba(255, 255, 255, 0.22);
+  --ods-text: #fafafa;
+  --ods-bright-text: #ffffff;
+  --ods-soft-text: #d4d8e0;
+  --ods-text-2: #d4d8e0;
+  --ods-muted-text: #9ea5b1;
+  --ods-text-3: #9ea5b1;
+  --dsw-alias-settings-card-fill: #141416;
+  --dsw-alias-settings-card-stroke: rgba(255, 255, 255, 0.13);
+}

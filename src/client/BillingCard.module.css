@@ -10,7 +10,7 @@
   padding: 13px 15px;
   border-radius: var(--dsw-radius-lg, 16px);
   border: 1px solid var(--ods-border);
-  background: var(--dsw-alias-bg-module-platform, rgba(127,130,135,0.08));
+  background: var(--ods-surface-2, var(--dsw-alias-bg-layer-3));
 }
 
 .divider {
