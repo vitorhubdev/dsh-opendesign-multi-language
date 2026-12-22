@@ -26,6 +26,7 @@ import { OpenDesignSection } from './Section.tsx'
 import type { OpenDesignSectionInjected } from './Section.tsx'
 import { ComposerUsagePill } from './UsagePill.tsx'
 import type { ComposerUsageInjected } from './UsagePill.tsx'
+import { bindUiLocale } from './i18n.ts'
 
 /**
  * Session identity as the model directory resolver expects it.
@@ -54,6 +55,8 @@ export const inject = ['slots', 'remote']
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
+  // Follow the shell language: pt → Portuguese, zh → Chinese source, else English.
+  bindUiLocale(ctx)
   // Account mutations reach the host through one mounted Remote namespace; the
   // page never touches a credential itself.
   const commands = accountCommands(ctx)

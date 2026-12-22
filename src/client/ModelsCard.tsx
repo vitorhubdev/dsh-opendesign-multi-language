@@ -32,6 +32,7 @@ import {
 import { usableInputTokens } from '../output-budget.ts'
 import { Button, Card, Field, Input, Switch, cx } from './ui/primitives.tsx'
 import styles from './ModelsCard.module.css'
+import { t, useUiLocale } from './i18n.ts'
 
 /** Compact token count, e.g. 1048000 → 1.05M. */
 function tokens(value: number): string {
@@ -50,6 +51,7 @@ export function ModelsCard({ form, config, editable }: {
   readonly config: OpenDesignConfig | undefined
   readonly editable: boolean
 }): ReactElement {
+  useUiLocale()
   const overrides = useMemo(
     () => parseModelParams(config?.modelParamsJson),
     [config?.modelParamsJson],
@@ -103,10 +105,10 @@ export function ModelsCard({ form, config, editable }: {
         // value is what the user must see, so it is released too.
         setPending(undefined)
         if (accepted === false) {
-          setError('宿主拒绝了这次修改')
+          setError(t('宿主拒绝了这次修改'))
           return
         }
-        setNotice(next.includes(model) ? `已启用 ${model}` : `已停用 ${model}`)
+        setNotice(next.includes(model) ? t('已启用 {model}', { model }) : t('已停用 {model}', { model }))
       })
       .catch((reason: unknown) => {
         setPending(undefined)
@@ -124,7 +126,7 @@ export function ModelsCard({ form, config, editable }: {
     if (context.length > 0) {
       const parsed = Number(context)
       if (!Number.isInteger(parsed) || parsed < MIN_CONTEXT_WINDOW || parsed > MAX_CONTEXT_WINDOW) {
-        setError(`上下文窗口需为 ${MIN_CONTEXT_WINDOW}–${MAX_CONTEXT_WINDOW} 之间的整数`)
+        setError(t('上下文窗口需为 {min}–{max} 之间的整数', { min: MIN_CONTEXT_WINDOW, max: MAX_CONTEXT_WINDOW }))
         return
       }
       entry.contextWindow = parsed
@@ -132,7 +134,7 @@ export function ModelsCard({ form, config, editable }: {
     if (max.length > 0) {
       const parsed = Number(max)
       if (!Number.isInteger(parsed) || parsed < MIN_MAX_TOKENS || parsed > MAX_MAX_TOKENS) {
-        setError(`输出上限需为 ${MIN_MAX_TOKENS}–${MAX_MAX_TOKENS} 之间的整数`)
+        setError(t('输出上限需为 {min}–{max} 之间的整数', { min: MIN_MAX_TOKENS, max: MAX_MAX_TOKENS }))
         return
       }
       entry.maxTokens = parsed
@@ -143,29 +145,28 @@ export function ModelsCard({ form, config, editable }: {
     void form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
       .then((accepted) => {
         if (accepted === false) {
-          setError('宿主拒绝了这次修改')
+          setError(t('宿主拒绝了这次修改'))
           return
         }
         setEditing(undefined)
         setNotice(entry.contextWindow === undefined && entry.maxTokens === undefined
-          ? `已恢复 ${model} 的官方参数`
-          : `已保存 ${model} 的参数`)
+          ? t('已恢复 {model} 的官方参数', { model })
+          : t('已保存 {model} 的参数', { model }))
       })
       .catch((reason: unknown) => { setError(String(reason)) })
   }
 
   return (
     <Card
-      title="可用模型"
-      actions={<span className={styles.cap}>{rows.length} 个</span>}
+      title={t('可用模型')}
+      actions={<span className={styles.cap}>{t('{count} 个', { count: rows.length })}</span>}
       description={(
         <>
           <span>
-            关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。
+            {t('关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。')}
           </span>
           <span>
-            可用输入 = 上下文 − min(输出上限, 上下文/4)。网关按「输入 + max_tokens ≤ 上下文」判超限，
-            而会话界面只量输入，把这个差额算进去才不会在长对话里突然被拒。
+            {t('可用输入 = 上下文 − min(输出上限, 上下文/4)。网关按「输入 + max_tokens ≤ 上下文」判超限，而会话界面只量输入，把这个差额算进去才不会在长对话里突然被拒。')}
           </span>
         </>
       )}
@@ -189,7 +190,7 @@ export function ModelsCard({ form, config, editable }: {
             <div key={model.id} className={cx(styles.model, !on && styles.modelOff)}>
               <div className={styles.modelTop}>
                 <div className={styles.modelMain}>
-                  <Switch checked={on} disabled={!editable} onChange={() => { toggle(model.id) }} label={`在模型列表中${on ? '停用' : '启用'} ${model.name}`} />
+                  <Switch checked={on} disabled={!editable} onChange={() => { toggle(model.id) }} label={on ? t('在模型列表中停用 {model}', { model: model.name }) : t('在模型列表中启用 {model}', { model: model.name })} />
                   <div className={styles.modelText}>
                     <span className={styles.modelName}>{model.name}</span>
                     <span className={styles.modelId}>{model.id}</span>
@@ -201,11 +202,11 @@ export function ModelsCard({ form, config, editable }: {
                 {model.imageGeneration !== true && (
                   <div className={styles.modelSide}>
                     <span className={styles.modelMeta}>
-                      上下文 {context === undefined ? '未知' : tokens(context)}
-                      {context !== undefined && max !== undefined ? `（可用输入 ${tokens(usableInputTokens(context, max))}）` : ''}
-                      {' · '}输出 {max === undefined ? '未知' : tokens(max)}
-                      {override !== undefined && <span className={styles.edited}>（已改）</span>}
-                      {undocumented && <span className={styles.generic}>参数未收录</span>}
+                      {t('上下文 {value}', { value: context === undefined ? t('未知') : tokens(context) })}
+                      {context !== undefined && max !== undefined ? t('（可用输入 {value}）', { value: tokens(usableInputTokens(context, max)) }) : ''}
+                      {' · '}{t('输出 {value}', { value: max === undefined ? t('未知') : tokens(max) })}
+                      {override !== undefined && <span className={styles.edited}>{t('（已改）')}</span>}
+                      {undocumented && <span className={styles.generic}>{t('参数未收录')}</span>}
                     </span>
                     <Button
                       disabled={!editable}
@@ -225,7 +226,7 @@ export function ModelsCard({ form, config, editable }: {
                         setEditing(model.id)
                       }}
                     >
-                      {isEditing ? '取消' : '改参数'}
+                      {isEditing ? t('取消') : t('改参数')}
                     </Button>
                   </div>
                 )}
@@ -233,14 +234,13 @@ export function ModelsCard({ form, config, editable }: {
 
               {model.imageGeneration !== true && undocumented && (
                 <p className={styles.hint}>
-                  插件未收录该模型的官方规格，上面是通用默认值（上下文 1M、输出 128K、全部思考档位）。
-                  请按厂商文档核对后点「改参数」修改；改过的值不再显示此提示。
+                  {t('插件未收录该模型的官方规格，上面是通用默认值（上下文 1M、输出 128K、全部思考档位）。请按厂商文档核对后点「改参数」修改；改过的值不再显示此提示。')}
                 </p>
               )}
               {model.imageGeneration !== true && isEditing && (
                 <div className={styles.editor}>
                   <div className={styles.editorRow}>
-                    <Field label="上下文窗口">
+                    <Field label={t('上下文窗口')}>
                       <Input
                         type="number"
                         value={draftContext}
@@ -248,7 +248,7 @@ export function ModelsCard({ form, config, editable }: {
                         onChange={setDraftContext}
                       />
                     </Field>
-                    <Field label="输出上限 max_tokens">
+                    <Field label={t('输出上限 max_tokens')}>
                       <Input
                         type="number"
                         value={draftMax}
@@ -258,8 +258,8 @@ export function ModelsCard({ form, config, editable }: {
                     </Field>
                   </div>
                   <div className={styles.editorFoot}>
-                    <Button variant="primary" onClick={() => { save(model.id) }}>保存</Button>
-                    <span className={styles.cap}>两项都留空 = 恢复官方值</span>
+                    <Button variant="primary" onClick={() => { save(model.id) }}>{t('保存')}</Button>
+                    <span className={styles.cap}>{t('两项都留空 = 恢复官方值')}</span>
                   </div>
                 </div>
               )}

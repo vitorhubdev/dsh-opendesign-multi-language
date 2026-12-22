@@ -1,14 +1,4 @@
 /**
- * Formatting shared by every quota surface.
- *
- * These helpers live apart from `QuotaCard` because more than one panel renders
- * the same windows: the quota card and the billed-versus-measured view read one
- * snapshot, so two copies of the thresholds or the labels could disagree on
- * screen while rendering the same numbers.
- *
- * @module dsh-opendesign-go/client/usage-format
- */
-/**
  * Remaining percentage at which a window starts to deserve the user's attention.
  *
  * Expressed as remaining, not consumed, to match the bar it paints.

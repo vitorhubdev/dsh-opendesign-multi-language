@@ -2,6 +2,16 @@
 
 版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
 
+## 0.1.26 — fork vitorhubdev: English & Brazilian Portuguese UI
+
+- **Settings panel localization.** The whole client surface (settings page, accounts, models, quota, billing, local usage, composer quota pill, route explanation and update messages) now renders in English or Brazilian Portuguese when the DSH locale is not Chinese. The Chinese source strings remain the dictionary keys, so `zh` output is byte-identical to 0.1.25.
+- **Language follows DSH.** `src/client/i18n.ts` mirrors `ctx.locale`: `zh*` → Chinese, `pt*` → Portuguese, everything else → English. Without a locale service it falls back to the browser language; without a browser (tests) it stays Chinese.
+- **Fork update channel.** GitHub tag checks, the "Install from GitHub" route and the footer links now point at `vitorhubdev/dsh-opendesign-go`. The npm check/update route is left as upstream (the fork is not published to npm).
+- **Tests.** New `tests/i18n.spec.ts` checks dictionary key parity, placeholder parity, absence of CJK in `en`/`pt`, locale mapping and a localized render.
+- **Known limit.** Host-side diagnostic strings (`src/accounts.ts`, `src/account-command.ts`, `src/vela-billing.ts`, `src/index.ts`) are not localized yet; they surface only on validation/quota errors.
+
+版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
+
 ## 0.1.25
 
 最后一个版本。让插件在 DSH 0.3.0 上重新加载起来：`@deepseek-ai/dsh-llm` 在 0.3.0 移除了 `assertUsableApiKey`（[PR #11](https://github.com/EliteOtaku/dsh-opendesign-go/pull/11)，作者 StillMi）。

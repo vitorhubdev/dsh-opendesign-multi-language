@@ -20,12 +20,13 @@ import type { OpenDesignConfig } from '../config-contract.ts'
 import type { ChannelState, ExecuteAccountCommand } from './accounts-controller.ts'
 import { Badge, Button, Card, Field, Input, cx } from './ui/primitives.tsx'
 import styles from './AccountsCard.module.css'
+import { t, useUiLocale } from './i18n.ts'
 
 /** Turn one command outcome into what the card says. */
 function outcomeMessage(result: 'applied' | 'rejected' | 'unknown'): string | undefined {
   if (result === 'applied') return undefined
-  if (result === 'rejected') return '宿主拒绝了这次修改，请检查填写内容'
-  return '未能确认写入结果：通道可能未就绪，请刷新后核对账号列表'
+  if (result === 'rejected') return t('宿主拒绝了这次修改，请检查填写内容')
+  return t('未能确认写入结果：通道可能未就绪，请刷新后核对账号列表')
 }
 
 /**
@@ -42,6 +43,7 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
   /** Reads which step the command channel reached, for diagnostics. */
   readonly channelState: ChannelState
 }): ReactElement {
+  useUiLocale()
   const [adding, setAdding] = useState(false)
   const [replacing, setReplacing] = useState<string | undefined>(undefined)
   const [draftName, setDraftName] = useState('')
@@ -75,7 +77,7 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
         }
         // Name the stage the channel reached: "未就绪" alone cannot distinguish a
         // failed mount from a namespace that never appeared.
-        setError(result === 'unknown' ? `${message}（通道状态：${channelState()}）` : message)
+        setError(result === 'unknown' ? t('{message}（通道状态：{state}）', { message, state: channelState() }) : message)
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason))
@@ -93,11 +95,11 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
     const name = draftName.trim()
     const key = draftKey.trim()
     if (name.length === 0) {
-      setError('请输入账号名称')
+      setError(t('请输入账号名称'))
       return
     }
     if (key.length === 0) {
-      setError('请输入 API Key')
+      setError(t('请输入 API Key'))
       return
     }
     const workspace = draftWorkspace.trim()
@@ -113,7 +115,7 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
       setDraftKey('')
       setDraftWorkspace('')
       setAdding(false)
-      setNotice('已添加账号，请确认已保存')
+      setNotice(t('已添加账号，请确认已保存'))
     })
   }
 
@@ -124,13 +126,13 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
   const replaceKey = (ref: string): void => {
     const key = draftKey.trim()
     if (key.length === 0) {
-      setError('请输入新的 API Key')
+      setError(t('请输入新的 API Key'))
       return
     }
     run({ kind: 'replace-key', ref, key }, () => {
       setDraftKey('')
       setReplacing(undefined)
-      setNotice('已更新 Key')
+      setNotice(t('已更新 Key'))
     })
   }
 
@@ -153,11 +155,11 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
 
   return (
     <Card
-      title="账号"
-      description="每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。"
+      title={t('账号')}
+      description={t('每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。')}
       actions={(
         <span className={styles.accountEnv}>
-          {accounts.length} 个 · 当前 {accounts[0]?.name || accounts[0]?.apiKeyEnv || '未配置'}
+          {t('{count} 个 · 当前 {name}', { count: accounts.length, name: accounts[0]?.name || accounts[0]?.apiKeyEnv || t('未配置') })}
         </span>
       )}
     >
@@ -170,12 +172,12 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
                   <span className={styles.accountName}>{account.name || account.apiKeyEnv}</span>
                   <span className={styles.accountEnv}>{account.apiKeyEnv}</span>
                 </div>
-                {index === 0 && <Badge tone="ok">当前</Badge>}
+                {index === 0 && <Badge tone="ok">{t('当前')}</Badge>}
               </div>
               <div className={styles.accountActions}>
                 {index !== 0 && (
                   <Button disabled={!editable || busy} onClick={() => { select(account.apiKeyEnv) }}>
-                    设为当前
+                    {t('设为当前')}
                   </Button>
                 )}
                 <Button
@@ -186,21 +188,21 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
                     setError(undefined)
                   }}
                 >
-                  {replacing === account.apiKeyEnv ? '取消' : '更换 Key'}
+                  {replacing === account.apiKeyEnv ? t('取消') : t('更换 Key')}
                 </Button>
                 <Button variant="danger" disabled={!editable || busy} onClick={() => { remove(account.apiKeyEnv) }}>
-                  移除
+                  {t('移除')}
                 </Button>
               </div>
             </div>
             {replacing === account.apiKeyEnv && (
               <div className={styles.form}>
-                <Field label="新的 API Key">
+                <Field label={t('新的 API Key')}>
                   <Input type="password" value={draftKey} onChange={setDraftKey} placeholder="sk-..." />
                 </Field>
                 <div className={styles.formActions}>
                   <Button variant="primary" disabled={busy} onClick={() => { replaceKey(account.apiKeyEnv) }}>
-                    保存 Key
+                    {t('保存 Key')}
                   </Button>
                 </div>
               </div>
@@ -211,31 +213,31 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
 
       {adding ? (
         <div className={styles.form}>
-          <Field label="账号名称">
-            <Input value={draftName} onChange={setDraftName} placeholder="例如：主账号" />
+          <Field label={t('账号名称')}>
+            <Input value={draftName} onChange={setDraftName} placeholder={t('例如：主账号')} />
           </Field>
           <Field label="API Key">
             <Input type="password" value={draftKey} onChange={setDraftKey} placeholder="sk-..." />
           </Field>
-          <Field label="工作空间 ID（可选，仅用于以后读取额度）">
+          <Field label={t('工作空间 ID（可选，仅用于以后读取额度）')}>
             <Input value={draftWorkspace} onChange={setDraftWorkspace} placeholder="workspaceId" />
           </Field>
-          <p className={styles.cap}>Key 由宿主凭据服务保存，页面不会回显已保存的密钥；引用名由插件自动分配。</p>
+          <p className={styles.cap}>{t('Key 由宿主凭据服务保存，页面不会回显已保存的密钥；引用名由插件自动分配。')}</p>
           <div className={styles.formActions}>
             <Button variant="primary" disabled={busy} onClick={add}>
-              {busy ? '保存中…' : '确认'}
+              {busy ? t('保存中…') : t('确认')}
             </Button>
             <Button onClick={() => { setAdding(false); setDraftKey(''); setError(undefined) }}>
-              取消
+              {t('取消')}
             </Button>
           </div>
         </div>
       ) : (
         <div>
           <Button disabled={!editable || atCap} onClick={() => { setAdding(true); setNotice(undefined) }}>
-            添加账号
+            {t('添加账号')}
           </Button>
-          {atCap && <p className={styles.cap}>已达 {MAX_ACCOUNTS} 个账号上限</p>}
+          {atCap && <p className={styles.cap}>{t('已达 {max} 个账号上限', { max: MAX_ACCOUNTS })}</p>}
         </div>
       )}
 

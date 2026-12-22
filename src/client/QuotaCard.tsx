@@ -14,6 +14,7 @@ import type { QuotaWindow, UsageSnapshot } from '../usage-contract.ts'
 import { barColor, daysToExhaust, resetCountdown, windowLabel } from './usage-format.ts'
 import { Badge, Bar, Button, Card } from './ui/primitives.tsx'
 import styles from './QuotaCard.module.css'
+import { t, useUiLocale } from './i18n.ts'
 
 // Re-exported so the format helpers stay reachable from the card that first
 // published them; existing importers must not need a path change for a move.
@@ -24,6 +25,7 @@ function WindowRow({ window, creditsPerUsd }: {
   readonly window: QuotaWindow
   readonly creditsPerUsd?: number | undefined
 }): ReactElement {
+  useUiLocale()
   const used = window.percentUsed
   // Remaining, not consumed: the OpenDesign dashboard reports "剩余 88%" and a
   // bar that fills as quota is left, so showing consumed share here would mean
@@ -51,25 +53,25 @@ function WindowRow({ window, creditsPerUsd }: {
   return (
     <div className={styles.window}>
       <div className={styles.windowHead}>
-        <span className={styles.windowName}>{label}额度</span>
+        <span className={styles.windowName}>{t('{label}额度', { label })}</span>
         <span className={styles.windowMeta}>{resetCountdown(window.resetsAt)}</span>
       </div>
       {remaining === null ? (
         <p className={styles.missing}>
-          此窗口未返回可用限额（已用 {window.usedCredits} / 限额 {window.limitCredits}）
+          {t('此窗口未返回可用限额（已用 {used} / 限额 {limit}）', { used: window.usedCredits, limit: window.limitCredits })}
         </p>
       ) : (
         <>
           <div className={styles.barLine}>
-            <Bar percent={remaining} color={barColor(remaining)} label={`${label}额度剩余百分比`} />
-            <span className={styles.windowPercent}>剩余 {remaining}%</span>
+            <Bar percent={remaining} color={barColor(remaining)} label={t('{label}额度剩余百分比', { label })} />
+            <span className={styles.windowPercent}>{t('剩余 {percent}%', { percent: remaining })}</span>
           </div>
           {remainingUsd !== undefined && limitUsd !== undefined && (
             <div className={styles.windowFoot}>
-              <span>剩余 {remainingUsd} / {limitUsd}</span>
-              {usedUsd !== undefined && <span>（已用 {usedUsd}）</span>}
+              <span>{t('剩余 {left} / {limit}', { left: remainingUsd, limit: limitUsd })}</span>
+              {usedUsd !== undefined && <span>{t('（已用 {used}）', { used: usedUsd })}</span>}
               {exhaust !== undefined && (
-                <span>· 照此速率约 {exhaust < 1 ? '不足 1' : exhaust.toFixed(1)} 天用完</span>
+                <span>{t('· 照此速率约 {days} 天用完', { days: exhaust < 1 ? t('不足 1') : exhaust.toFixed(1) })}</span>
               )}
             </div>
           )}
@@ -98,25 +100,26 @@ export function QuotaCard({ snapshot, loading, ledgerCostUsd, onRefresh, refresh
   /** True while a requested reading has not landed yet. */
   readonly refreshing?: boolean | undefined
 }): ReactElement {
+  useUiLocale()
   if (loading && snapshot === undefined) {
     return (
-      <Card title="订阅额度">
-        <p className={styles.missing}>正在读取额度…</p>
+      <Card title={t('订阅额度')}>
+        <p className={styles.missing}>{t('正在读取额度…')}</p>
       </Card>
     )
   }
 
   if (snapshot === undefined) {
     return (
-      <Card title="订阅额度" description="勾选下方「使用本机 OpenDesign 的登录凭证」后即可显示真实的 5 小时 / 7 天额度。">
-        <p className={styles.missing}>尚未读取。</p>
+      <Card title={t('订阅额度')} description={t('勾选下方「使用本机 OpenDesign 的登录凭证」后即可显示真实的 5 小时 / 7 天额度。')}>
+        <p className={styles.missing}>{t('尚未读取。')}</p>
       </Card>
     )
   }
 
   if (snapshot.error !== undefined && snapshot.windows.length === 0) {
     return (
-      <Card title="订阅额度" badge={<Badge tone="stop">读取失败</Badge>}>
+      <Card title={t('订阅额度')} badge={<Badge tone="stop">{t('读取失败')}</Badge>}>
         <p className={styles.missing}>{snapshot.error}</p>
       </Card>
     )
@@ -125,25 +128,25 @@ export function QuotaCard({ snapshot, loading, ledgerCostUsd, onRefresh, refresh
   const period = snapshot.wallet === undefined
     ? ''
     : snapshot.wallet.subscriptionPeriodEnd === undefined
-      ? ' · 额度用尽后按量付费'
-      : ` · 周期至 ${new Date(snapshot.wallet.subscriptionPeriodEnd).toLocaleDateString()}`
+      ? t(' · 额度用尽后按量付费')
+      : t(' · 周期至 {date}', { date: new Date(snapshot.wallet.subscriptionPeriodEnd).toLocaleDateString() })
 
   return (
     <Card
-      title="订阅额度"
-      description={snapshot.error === undefined ? undefined : `部分数据缺失：${snapshot.error}`}
+      title={t('订阅额度')}
+      description={snapshot.error === undefined ? undefined : t('部分数据缺失：{error}', { error: snapshot.error })}
       actions={(
         <span className={styles.actions}>
-          <span className={styles.stamp}>读取于 {new Date(snapshot.asOf).toLocaleTimeString()}</span>
+          <span className={styles.stamp}>{t('读取于 {time}', { time: new Date(snapshot.asOf).toLocaleTimeString() })}</span>
           {onRefresh !== undefined && (
             <Button
               onClick={onRefresh}
               disabled={refreshing === true}
               // A read spawns the CLI twice and takes about two seconds, so the
               // button reports the wait rather than looking unresponsive.
-              title="立即读取一次额度（约需 2 秒）"
+              title={t('立即读取一次额度（约需 2 秒）')}
             >
-              {refreshing === true ? '读取中…' : '刷新'}
+              {refreshing === true ? t('读取中…') : t('刷新')}
             </Button>
           )}
         </span>
@@ -156,10 +159,10 @@ export function QuotaCard({ snapshot, loading, ledgerCostUsd, onRefresh, refresh
         {snapshot.wallet !== undefined && (
           <div className={styles.wallet}>
             <span>
-              钱包余额 <span className={styles.walletValue}>${snapshot.wallet.balanceUsd}</span>
+              {t('钱包余额')} <span className={styles.walletValue}>${snapshot.wallet.balanceUsd}</span>
               {period}
             </span>
-            <span className={styles.windowMeta}>并发 10（按 2026-10-19 官方口径）</span>
+            <span className={styles.windowMeta}>{t('并发 10（按 2026-10-19 官方口径）')}</span>
           </div>
         )}
         <PlanSpendComparison snapshot={snapshot} ledgerCostUsd={ledgerCostUsd} />
@@ -186,6 +189,7 @@ function PlanSpendComparison({ snapshot, ledgerCostUsd }: {
   readonly snapshot: UsageSnapshot
   readonly ledgerCostUsd?: number | undefined
 }): ReactElement | undefined {
+  useUiLocale()
   const rate = snapshot.creditsPerUsd
   if (rate === undefined || rate <= 0) return undefined
   // The 7-day window is the widest and matches the 30-day report closely enough
@@ -202,9 +206,9 @@ function PlanSpendComparison({ snapshot, ledgerCostUsd }: {
 
   return (
     <div className={styles.spend}>
-      <span>本周期已扣 {planSpent.toFixed(2)} 美元（按 {rate} credits = $1 折算）</span>
+      <span>{t('本周期已扣 {usd} 美元（按 {rate} credits = $1 折算）', { usd: planSpent.toFixed(2), rate })}</span>
       {measured !== undefined && (
-        <span>经本插件 {measured.toFixed(4)} 美元（按厂商单价估算，不含官方客户端与其他工具）</span>
+        <span>{t('经本插件 {usd} 美元（按厂商单价估算，不含官方客户端与其他工具）', { usd: measured.toFixed(4) })}</span>
       )}
     </div>
   )

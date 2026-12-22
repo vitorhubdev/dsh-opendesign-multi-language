@@ -8,6 +8,7 @@
  *
  * @module dsh-opendesign-go/client/usage-format
  */
+import { t } from './i18n.ts'
 
 /**
  * Remaining percentage at which a window starts to deserve the user's attention.
@@ -35,10 +36,10 @@ export const STOP_AT: number = 5
 export function windowLabel(durationSeconds: number): string {
   // Largest whole unit first: 604800 s is "7 天", not "168 小时".
   const days = durationSeconds / 86400
-  if (Number.isInteger(days) && days >= 1) return `${days} 天`
+  if (Number.isInteger(days) && days >= 1) return t('{days} 天', { days })
   const hours = durationSeconds / 3600
-  if (Number.isInteger(hours) && hours >= 1) return `${hours} 小时`
-  return `${Math.round(durationSeconds / 60)} 分钟`
+  if (Number.isInteger(hours) && hours >= 1) return t('{hours} 小时', { hours })
+  return t('{minutes} 分钟', { minutes: Math.round(durationSeconds / 60) })
 }
 
 /**
@@ -67,16 +68,16 @@ export function compactWindowLabel(durationSeconds: number): string {
  */
 export function resetCountdown(resetsAt: string, now: number = Date.now()): string {
   const target = Date.parse(resetsAt)
-  if (!Number.isFinite(target)) return '重置时间未知'
+  if (!Number.isFinite(target)) return t('重置时间未知')
   const delta = target - now
-  if (delta <= 0) return '即将重置'
+  if (delta <= 0) return t('即将重置')
   const minutes = Math.floor(delta / 60_000)
   const days = Math.floor(minutes / 1440)
   const hours = Math.floor((minutes % 1440) / 60)
   const rest = minutes % 60
-  if (days > 0) return `${days}天 ${hours}小时后重置`
-  if (hours > 0) return `${hours}小时 ${rest}分后重置`
-  return `${rest}分钟后重置`
+  if (days > 0) return t('{days}天 {hours}小时后重置', { days, hours })
+  if (hours > 0) return t('{hours}小时 {rest}分后重置', { hours, rest })
+  return t('{rest}分钟后重置', { rest })
 }
 
 /**
@@ -152,9 +153,9 @@ export function relativeTime(iso: string | undefined, now: number = Date.now()):
   const at = Date.parse(iso)
   if (!Number.isFinite(at)) return undefined
   const minutes = Math.floor((now - at) / 60_000)
-  if (minutes < 1) return '刚刚'
-  if (minutes < 60) return `${minutes} 分钟前`
+  if (minutes < 1) return t('刚刚')
+  if (minutes < 60) return t('{minutes} 分钟前', { minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours} 小时前`
-  return `${Math.floor(hours / 24)} 天前`
+  if (hours < 24) return t('{hours} 小时前', { hours })
+  return t('{days} 天前', { days: Math.floor(hours / 24) })
 }

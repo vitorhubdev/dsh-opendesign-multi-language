@@ -1,6 +1,20 @@
 # OpenDesign Go for DSH
 
-> **维护状态：已停止维护（2026-12-12）。**
+> **社区分支 / Community fork / Fork comunitário — vitorhubdev**
+>
+> Este fork parte da última versão do upstream (`0.1.25`, MIT) e adiciona interface em **português (pt-BR)** e **inglês** ao painel de configurações e aos avisos do plugin, seguindo o idioma ativo do DSH (`Configurações → Geral → Idioma`). O chinês continua disponível e é o texto padrão.
+>
+> This fork builds on the last upstream release (`0.1.25`, MIT) and adds **Brazilian Portuguese** and **English** to the settings panel and the plugin's messages, following the active DSH locale (`Settings → General → Language`). Chinese stays available as the source copy.
+>
+> Instalação (DSH desktop, gerenciador de plugins): remova a versão do upstream e instale `github:vitorhubdev/dsh-opendesign-go` (ou `github:vitorhubdev/dsh-opendesign-go#v0.1.26`). Perfis não-desktop: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Como o fork mantém o nome de pacote `dsh-opendesign-go`, o host não permite as duas versões juntas. Neste fork, o botão **Instalar do GitHub** aponta para `vitorhubdev/dsh-opendesign-go`; o caminho npm continua apontando para o pacote do upstream (sem traduções).
+>
+> Install (DSH desktop plugin manager): remove the upstream copy, then install `github:vitorhubdev/dsh-opendesign-go` (or `github:vitorhubdev/dsh-opendesign-go#v0.1.26`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. The fork keeps the package name `dsh-opendesign-go`, so the host will not hold both copies at once. In this fork **Install from GitHub** targets `vitorhubdev/dsh-opendesign-go`; the npm route still points at the upstream package (untranslated).
+>
+> Escolha de idioma / Language switch: o painel segue o idioma do DSH automaticamente (`zh` → chinês, `pt`/`pt-BR` → português, qualquer outro → inglês). Não há seletor próprio dentro do plugin. As mensagens vindas do host (erros de validação de conta e leituras do vela) continuam em chinês nesta versão.
+>
+> The panel follows the DSH language automatically (`zh` → Chinese, `pt`/`pt-BR` → Portuguese, anything else → English). There is no separate selector inside the plugin. Messages produced by the host (account validation errors and vela readings) remain in Chinese in this release.
+
+> **上游维护状态 / Upstream status：已停止维护（2026-12-12）。**
 >
 > 我最近比较忙，没有精力继续维护和开发这个插件。之后的宿主版本适配、缺陷修复和新功能都不会再跟进，`0.1.25` 是最后一个版本。
 >

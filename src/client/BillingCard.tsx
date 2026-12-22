@@ -17,6 +17,7 @@ import { creditsToNumber } from '../usage-contract.ts'
 import type { QuotaWindow, UsageSnapshot } from '../usage-contract.ts'
 import { Button, Card } from './ui/primitives.tsx'
 import styles from './BillingCard.module.css'
+import { t, useUiLocale } from './i18n.ts'
 
 /**
  * Length of the allowance window a monthly figure is comparable to.
@@ -78,7 +79,7 @@ function alignedAtText(at: number): string {
   const day = date.getDate()
   const hour = String(date.getHours()).padStart(2, '0')
   const minute = String(date.getMinutes()).padStart(2, '0')
-  return `${month}月${day}日 ${hour}:${minute}`
+  return t('{month}月{day}日 {hour}:{minute}', { month, day, hour, minute })
 }
 
 /**
@@ -93,14 +94,15 @@ function alignedAtText(at: number): string {
  * @returns the billing card.
  */
 export function BillingCard({ snapshot, plan, measuredUsd, baseline, onAlign, editable }: BillingCardProps): ReactElement {
+  useUiLocale()
   // Collapsed by default: the vendor-priced figure is a reference, and leading
   // with it would invite reading it as the bill.
   const [costOpen, setCostOpen] = useState(false)
 
   if (snapshot === undefined) {
     return (
-      <Card title="套餐对账">
-        <p className={styles.note}>尚未读取额度，无法对账。</p>
+      <Card title={t('套餐对账')}>
+        <p className={styles.note}>{t('尚未读取额度，无法对账。')}</p>
       </Card>
     )
   }
@@ -127,26 +129,25 @@ export function BillingCard({ snapshot, plan, measuredUsd, baseline, onAlign, ed
 
   return (
     <Card
-      title="套餐对账"
-      description="官方宣传额度与插件实测成本分开列，二者口径不同。"
+      title={t('套餐对账')}
+      description={t('官方宣传额度与插件实测成本分开列，二者口径不同。')}
     >
       <div className={styles.block}>
         {plan !== undefined && monthly !== undefined && (
           <>
             <span className={styles.allowance}>
-              月总额度 {usd(monthlySpent)} / {usd(plan.monthlyCapUsd)}
-              {percent !== undefined && `（${percent}%）`}
+              {t('月总额度 {spent} / {cap}', { spent: usd(monthlySpent), cap: usd(plan.monthlyCapUsd) })}
+              {percent !== undefined && t('（{percent}%）', { percent })}
             </span>
             {projected !== undefined && (
               <span className={styles.note}>
-                按当前速率外推，整月约 {usd(projected)}
-                {plan.monthlyCapUsd > 0 && `（相当于月额度的 ${Math.round(projected / plan.monthlyCapUsd * 100)}%）`}
-                <span style={{ opacity: 0.85 }}>{' '}— 外推值，仅作参考</span>
+                {t('按当前速率外推，整月约 {usd}', { usd: usd(projected) })}
+                {plan.monthlyCapUsd > 0 && t('（相当于月额度的 {percent}%）', { percent: Math.round(projected / plan.monthlyCapUsd * 100) })}
+                <span style={{ opacity: 0.85 }}>{' '}{t('— 外推值，仅作参考')}</span>
               </span>
             )}
             <span className={styles.note}>
-              月总额度取官方页的宣传值；窗口读数按 10,000 credits/美元折算，
-              两者相差约 3.7 倍，口径以窗口为准（见 docs/quota.md）
+              {t('月总额度取官方页的宣传值；窗口读数按 10,000 credits/美元折算，两者相差约 3.7 倍，口径以窗口为准（见 docs/quota.md）')}
             </span>
           </>
         )}
@@ -160,7 +161,7 @@ export function BillingCard({ snapshot, plan, measuredUsd, baseline, onAlign, ed
             disabled={onAlign === undefined || !editable}
             onClick={onAlign === undefined ? undefined : () => onAlign()}
           >
-            对齐当前周期
+            {t('对齐当前周期')}
           </Button>
         ) : (
           <AlignmentSummary baseline={baseline} monthly={monthly} snapshot={snapshot} measuredUsd={measuredUsd} />
@@ -170,13 +171,13 @@ export function BillingCard({ snapshot, plan, measuredUsd, baseline, onAlign, ed
       <div className={styles.divider}>
         <button type="button" className={styles.disclosure} onClick={() => setCostOpen((open) => !open)} aria-expanded={costOpen}>
           <span className={styles.chevron}>{costOpen ? '▾' : '▸'}</span>
-          <span>等价 API 成本（仅供参考）</span>
+          <span>{t('等价 API 成本（仅供参考）')}</span>
         </button>
         {costOpen && (
           <div className={styles.cost}>
-            <span>实测 {measuredUsd === undefined ? '暂无数据' : `$${measuredUsd.toFixed(4)}`}</span>
+            <span>{t('实测 {value}', { value: measuredUsd === undefined ? t('暂无数据') : `$${measuredUsd.toFixed(4)}` })}</span>
             <span className={styles.note}>
-              按各厂商公开单价估算；套餐按 credits 计费且缓存输入占比不同，此值仅供参考，不代表账单。
+              {t('按各厂商公开单价估算；套餐按 credits 计费且缓存输入占比不同，此值仅供参考，不代表账单。')}
             </span>
           </div>
         )}
@@ -198,6 +199,7 @@ function AlignmentSummary({ baseline, monthly, snapshot, measuredUsd }: {
   readonly snapshot: UsageSnapshot
   readonly measuredUsd: number | undefined
 }): ReactElement {
+  useUiLocale()
   const usedNow = monthly === undefined ? null : creditsToNumber(monthly.usedCredits)
   const rate = snapshot.creditsPerUsd
   const planUsd = usedNow === null || rate === undefined || rate <= 0
@@ -211,10 +213,10 @@ function AlignmentSummary({ baseline, monthly, snapshot, measuredUsd }: {
     : undefined
   return (
     <div className={styles.aligned}>
-      <span className={styles.alignedAt}>自 {alignedAtText(baseline.at)} 起的增量</span>
+      <span className={styles.alignedAt}>{t('自 {at} 起的增量', { at: alignedAtText(baseline.at) })}</span>
       <span>
-        套餐 {usd(planUsd)} · 实测 {usd(measuredDelta)}
-        {ratio !== undefined && <span className={styles.alignedAt}>{` · 比值 ${ratio.toFixed(1)}`}</span>}
+        {t('套餐 {plan} · 实测 {measured}', { plan: usd(planUsd), measured: usd(measuredDelta) })}
+        {ratio !== undefined && <span className={styles.alignedAt}>{t(' · 比值 {ratio}', { ratio: ratio.toFixed(1) })}</span>}
       </span>
     </div>
   )

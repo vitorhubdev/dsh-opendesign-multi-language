@@ -19,6 +19,9 @@ import { PLUGIN_VERSION } from './config-contract.ts'
 /** Package name, as the registry, GitHub and the profile all spell it. */
 export const PACKAGE_NAME = 'dsh-opendesign-go'
 
+/** GitHub owner hosting this fork's release tags and install route. */
+export const GITHUB_OWNER = 'vitorhubdev'
+
 /** Registry document this plugin reads its own latest version from. */
 export const REGISTRY_LATEST_URL = `https://registry.npmjs.org/${PACKAGE_NAME}/latest`
 
@@ -29,7 +32,7 @@ export const REGISTRY_LATEST_URL = `https://registry.npmjs.org/${PACKAGE_NAME}/l
  * release and no GitHub Release, so the releases endpoint answers 404 while the
  * tags endpoint carries the whole history.
  */
-export const GITHUB_TAGS_URL = `https://api.github.com/repos/EliteOtaku/${PACKAGE_NAME}/tags?per_page=30`
+export const GITHUB_TAGS_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${PACKAGE_NAME}/tags?per_page=30`
 
 /** One release found on the registry. */
 export interface LatestRelease {

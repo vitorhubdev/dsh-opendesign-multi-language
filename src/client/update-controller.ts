@@ -28,7 +28,8 @@
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 // Type-only: pulls the client Remote Context merge (ctx.remote).
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import { PACKAGE_NAME } from '../update-check.ts'
+import { GITHUB_OWNER, PACKAGE_NAME } from '../update-check.ts'
+import { t } from './i18n.ts'
 
 /** One sentence describing what happened, plus whether it succeeded. */
 export type UpdateOutcome =
@@ -140,26 +141,26 @@ function refusalText(change: ChangeResult): string {
   const detail = change.error?.diagnostic
   if (detail !== undefined && detail.length > 0) return detail
   const code = change.error?.code
-  if (code === 'incompatible-version') return '该版本要求的 DSH 版本高于当前运行版本'
-  if (code === 'management-required') return '宿主不允许本页面管理这个包'
-  if (code === 'not-removable') return '宿主认为这个包不能移除'
+  if (code === 'incompatible-version') return t('该版本要求的 DSH 版本高于当前运行版本')
+  if (code === 'management-required') return t('宿主不允许本页面管理这个包')
+  if (code === 'not-removable') return t('宿主认为这个包不能移除')
   // pnpm's own refusal lands here: the supply-chain gate rejects a release
   // published inside the minimum-release-age window, and its message is the only
   // place that says so.
   const output = change.packageResult?.output
   const gate = output?.includes('ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION') === true
-  if (gate) return '这个版本刚发布，尚未通过 pnpm 的最短发布时长检查；等几小时后再试'
-  if (code !== undefined) return `宿主拒绝：${code}`
-  return '宿主未说明原因'
+  if (gate) return t('这个版本刚发布，尚未通过 pnpm 的最短发布时长检查；等几小时后再试')
+  if (code !== undefined) return t('宿主拒绝：{code}', { code })
+  return t('宿主未说明原因')
 }
 
 /** Describe one applied change. */
 function appliedText(change: ChangeResult, version: string | undefined): UpdateOutcome {
   const landed = version ?? change.version
   if (change.application === 'restart-required') {
-    return { ok: true, message: `已装好 ${landed ?? ''}，重启 DSH 后生效`.replace('  ', ' ') }
+    return { ok: true, message: t('已装好 {version}，重启 DSH 后生效', { version: landed ?? '' }) }
   }
-  return { ok: true, message: `已更新到 ${landed ?? ''}`.replace('  ', ' ') }
+  return { ok: true, message: t('已更新到 {version}', { version: landed ?? '' }) }
 }
 
 /**
@@ -190,9 +191,9 @@ export function updateBundleOutcome(update: UpdateResult): UpdateOutcome {
     return appliedText(change, update.to)
   }
   const reason = refusalText(change)
-  if (update.step === 'check') return { ok: false, message: `装不上 ${update.to}：${reason}` }
-  if (update.step === 'remove') return { ok: false, message: `卸载 ${update.from} 失败，未做改动：${reason}` }
-  return { ok: false, message: `更新到 ${update.to} 失败，已恢复 ${update.from}：${reason}` }
+  if (update.step === 'check') return { ok: false, message: t('装不上 {to}：{reason}', { to: update.to, reason }) }
+  if (update.step === 'remove') return { ok: false, message: t('卸载 {from} 失败，未做改动：{reason}', { from: update.from, reason }) }
+  return { ok: false, message: t('更新到 {to} 失败，已恢复 {from}：{reason}', { to: update.to, from: update.from, reason }) }
 }
 
 /**
@@ -222,7 +223,7 @@ export function updateCommands(ctx: ClientContext): {
 
   /** The manager, or the reason there is none. */
   const require = (): PluginManagerRemote => {
-    if (manager === undefined) throw new Error('宿主未提供插件管理器（remote.pluginManager）')
+    if (manager === undefined) throw new Error(t('宿主未提供插件管理器（remote.pluginManager）'))
     return manager
   }
 
@@ -243,14 +244,14 @@ export function updateCommands(ctx: ClientContext): {
       // ever validated. `undefined` means "no registry preference".
       const listing = unwrap(await pluginManager.listVersions(PACKAGE_NAME, undefined))
       if (listing.status === 'refused') {
-        return { ok: false, message: `读不到可用版本（${listing.problem}）：${listing.reason}` }
+        return { ok: false, message: t('读不到可用版本（{problem}）：{reason}', { problem: listing.problem, reason: listing.reason }) }
       }
       const row = listing.versions.find((item) => item.version === version)
       if (row === undefined) {
-        return { ok: false, message: `registry 上没有比 ${listing.installed} 更新的 ${version}` }
+        return { ok: false, message: t('registry 上没有比 {installed} 更新的 {version}', { installed: listing.installed, version }) }
       }
       if (row.incompatible !== undefined) {
-        return { ok: false, message: `${version} 要求的 DSH 版本高于当前运行版本` }
+        return { ok: false, message: t('{version} 要求的 DSH 版本高于当前运行版本', { version }) }
       }
       const answer = unwrap(await pluginManager.updateBundle(PACKAGE_NAME, version, {
         registry: listing.registry,
@@ -258,7 +259,7 @@ export function updateCommands(ctx: ClientContext): {
       }))
       return updateBundleOutcome(answer)
     } catch (error: unknown) {
-      return { ok: false, message: `更新失败：${error instanceof Error ? error.message : String(error)}` }
+      return { ok: false, message: t('更新失败：{error}', { error: error instanceof Error ? error.message : String(error) }) }
     }
   }
 
@@ -277,10 +278,10 @@ export function updateCommands(ctx: ClientContext): {
       const pluginManager = require()
       const removal = unwrap(await pluginManager.removeBundle(PACKAGE_NAME))
       if (removal.application === 'failed' || removal.application === 'cancelled') {
-        return { ok: false, message: `卸载当前版本失败，未做改动：${refusalText(removal)}` }
+        return { ok: false, message: t('卸载当前版本失败，未做改动：{reason}', { reason: refusalText(removal) }) }
       }
       removed = removal.version
-      const spec = `github:EliteOtaku/${PACKAGE_NAME}#v${version}`
+      const spec = `github:${GITHUB_OWNER}/${PACKAGE_NAME}#v${version}`
       const install = unwrap(await pluginManager.installBundle(spec, {
         enabled: true,
         requestId: crypto.randomUUID(),
@@ -291,7 +292,7 @@ export function updateCommands(ctx: ClientContext): {
       return appliedText(install, version)
     } catch (error: unknown) {
       const reason = error instanceof Error ? error.message : String(error)
-      if (removed === undefined) return { ok: false, message: `从 GitHub 安装失败：${reason}` }
+      if (removed === undefined) return { ok: false, message: t('从 GitHub 安装失败：{reason}', { reason }) }
       // The old version is already gone; saying so without trying to put it back
       // would leave the user with a missing plugin and no way to know why.
       try {
@@ -303,14 +304,14 @@ export function updateCommands(ctx: ClientContext): {
         return {
           ok: false,
           message: restored
-            ? `从 GitHub 安装失败，已恢复 ${removed}：${reason}`
-            : `从 GitHub 安装失败，且恢复 ${removed} 也失败（${refusalText(restore)}）——请在插件管理里重装`,
+            ? t('从 GitHub 安装失败，已恢复 {removed}：{reason}', { removed, reason })
+            : t('从 GitHub 安装失败，且恢复 {removed} 也失败（{restore}）——请在插件管理里重装', { removed, restore: refusalText(restore) }),
         }
       } catch (restoreError: unknown) {
         const detail = restoreError instanceof Error ? restoreError.message : String(restoreError)
         return {
           ok: false,
-          message: `从 GitHub 安装失败（${reason}），且无法恢复 ${removed}（${detail}）——请在插件管理里重装`,
+          message: t('从 GitHub 安装失败（{reason}），且无法恢复 {removed}（{detail}）——请在插件管理里重装', { reason, removed, detail }),
         }
       }
     }

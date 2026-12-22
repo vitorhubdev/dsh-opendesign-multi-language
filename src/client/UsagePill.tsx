@@ -30,6 +30,7 @@ import { barColor, compactWindowLabel, resetCountdown, windowLabel } from './usa
 import { Bar, Button, cx } from './ui/primitives.tsx'
 import tokens from './ui/tokens.module.css'
 import styles from './UsagePill.module.css'
+import { t, useUiLocale } from './i18n.ts'
 
 /** Props injected into the pill by the registering plugin. */
 export interface ComposerUsageInjected {
@@ -129,6 +130,7 @@ function money(credits: string, creditsPerUsd: number | undefined): string | und
 
 /** Render the collapsed pill and, when open, its panel. */
 export function ComposerUsagePill({ form, directory }: ComposerUsageInjected): ReactElement | null {
+  useUiLocale()
   const selection = useSyncExternalStore(
     (listener) => directory.subscribe(listener),
     () => directory.getSnapshot(),
@@ -220,17 +222,17 @@ export function ComposerUsagePill({ form, directory }: ComposerUsageInjected): R
         className={styles.pill}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title={`${DISPLAY_NAME} 额度`}
+        title={t('{name} 额度', { name: DISPLAY_NAME })}
         onClick={() => { setOpen((was) => !was) }}
       >
         <span className={styles.dot} style={{ background: barColor(worst) }} aria-hidden="true" />
         <span className={styles.text}>{pillLabel(windows)}</span>
       </button>
       {open && usage !== undefined && (
-        <div className={styles.panel} role="dialog" aria-label={`${DISPLAY_NAME} 额度`}>
+        <div className={styles.panel} role="dialog" aria-label={t('{name} 额度', { name: DISPLAY_NAME })}>
           <div className={styles.panelHead}>
-            <span className={styles.panelTitle}>{DISPLAY_NAME} 额度</span>
-            <span className={styles.panelStamp}>更新于 {new Date(usage.asOf).toLocaleTimeString()}</span>
+            <span className={styles.panelTitle}>{t('{name} 额度', { name: DISPLAY_NAME })}</span>
+            <span className={styles.panelStamp}>{t('更新于 {time}', { time: new Date(usage.asOf).toLocaleTimeString() })}</span>
           </div>
           <div className={styles.rows}>
             {windows.map((row) => {
@@ -241,13 +243,13 @@ export function ComposerUsagePill({ form, directory }: ComposerUsageInjected): R
                 <div key={row.durationSeconds}>
                   <div className={styles.rowHead}>
                     <span className={styles.rowName}>{name}</span>
-                    <span className={styles.rowValue}>剩余 {row.remaining}%</span>
+                    <span className={styles.rowValue}>{t('剩余 {percent}%', { percent: row.remaining })}</span>
                   </div>
                   <div className={styles.rowBar}>
-                    <Bar percent={row.remaining} color={barColor(row.remaining)} label={`${name}额度剩余百分比`} />
+                    <Bar percent={row.remaining} color={barColor(row.remaining)} label={t('{label}额度剩余百分比', { label: name })} />
                   </div>
                   <div className={styles.rowMeta}>
-                    <span>{left !== undefined && limit !== undefined ? `剩余 ${left} / ${limit}` : ''}</span>
+                    <span>{left !== undefined && limit !== undefined ? t('剩余 {left} / {limit}', { left, limit }) : ''}</span>
                     <span>{resetCountdown(row.window.resetsAt)}</span>
                   </div>
                 </div>
@@ -256,15 +258,15 @@ export function ComposerUsagePill({ form, directory }: ComposerUsageInjected): R
           </div>
           {walletBalance !== undefined && (
             <div className={styles.rowMeta}>
-              <span>钱包余额</span>
+              <span>{t('钱包余额')}</span>
               <span>${walletBalance}</span>
             </div>
           )}
-          {stale && <div className={styles.notice}>上次读取失败，显示的是更早的读数</div>}
+          {stale && <div className={styles.notice}>{t('上次读取失败，显示的是更早的读数')}</div>}
           <div className={styles.panelFoot}>
-            <span className={styles.panelStamp}>每 5 分钟自动读取</span>
+            <span className={styles.panelStamp}>{t('每 5 分钟自动读取')}</span>
             <Button onClick={refresh} disabled={refreshing}>
-              {refreshing ? '读取中…' : '刷新额度'}
+              {refreshing ? t('读取中…') : t('刷新额度')}
             </Button>
           </div>
         </div>

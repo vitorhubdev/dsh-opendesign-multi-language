@@ -25,7 +25,7 @@ import { GO_DESIGN_PLAN_MODELS } from '../catalog.ts'
 import { QuotaCard } from './QuotaCard.tsx'
 import { BillingCard } from './BillingCard.tsx'
 import { parseBaseline, parsePlanOverrides, planOf } from '../plans.ts'
-import { parseVersionLine, versionStateOf } from '../update-check.ts'
+import { GITHUB_OWNER, parseVersionLine, versionStateOf } from '../update-check.ts'
 import { relativeTime } from './usage-format.ts'
 import { explainRouteProblem, modelCountOf } from './route-explanation.ts'
 import { UsageCard } from './UsageCard.tsx'
@@ -36,6 +36,7 @@ import type { RunUpdate, UpdateChannelState, UpdateOutcome } from './update-cont
 import { Badge, Button, Card, Row, Switch, cx } from './ui/primitives.tsx'
 import tokens from './ui/tokens.module.css'
 import styles from './Section.module.css'
+import { t, useUiLocale } from './i18n.ts'
 
 /** Props injected into the section by the registering plugin. */
 export interface OpenDesignSectionInjected {
@@ -66,6 +67,7 @@ export function OpenDesignSection({
   installFromGithub,
   updateState,
 }: OpenDesignSectionInjected): ReactElement {
+  useUiLocale()
   const snapshot = useSyncExternalStore(
     (listener) => form.subscribe(listener),
     () => form.getSnapshot(),
@@ -241,7 +243,7 @@ export function OpenDesignSection({
     <div className={cx(tokens.scope, styles.page)}>
       <header className={styles.header}>
         <h1 className={styles.title}>OpenDesign Go</h1>
-        <p className={styles.subtitle}>选择会话中显示的 OpenDesign Go 模型，并调整其设置。</p>
+        <p className={styles.subtitle}>{t('选择会话中显示的 OpenDesign Go 模型，并调整其设置。')}</p>
       </header>
 
       <div className={cx(
@@ -249,16 +251,16 @@ export function OpenDesignSection({
         versionState === 'outdated' && styles.versionBarAlert,
         versionState === 'unknown' && styles.versionBarQuiet,
       )}>
-        <span className={styles.versionNumber}>本机 {versionLine.current}</span>
+        <span className={styles.versionNumber}>{t('本机 {version}', { version: versionLine.current })}</span>
         <span className={styles.footerSep}>·</span>
-        <span>GitHub {versionLine.github === undefined ? '未知' : `v${versionLine.github}`}</span>
+        <span>GitHub {versionLine.github === undefined ? t('未知') : `v${versionLine.github}`}</span>
         <span className={styles.footerSep}>·</span>
-        <span>npm {versionLine.npm ?? '未知'}</span>
+        <span>npm {versionLine.npm ?? t('未知')}</span>
         <span className={styles.footerSep}>·</span>
         <span className={styles.versionState}>
           {versionState === 'outdated'
-            ? '有新版本'
-            : versionState === 'current' ? '已是最新' : '无法检查更新'}
+            ? t('有新版本')
+            : versionState === 'current' ? t('已是最新') : t('无法检查更新')}
         </span>
         {versionState === 'outdated' && (
           <span className={styles.versionActions}>
@@ -268,7 +270,7 @@ export function OpenDesignSection({
                 disabled={updating !== undefined}
                 onClick={() => { runUpdate('npm', updateFromNpm, versionLine.npm ?? versionLine.current) }}
               >
-                {updating === 'npm' ? '更新中…' : '一键更新'}
+                {updating === 'npm' ? t('更新中…') : t('一键更新')}
               </Button>
             )}
             {versionLine.aheadOf.includes('github') && (
@@ -277,7 +279,7 @@ export function OpenDesignSection({
                 disabled={updating !== undefined}
                 onClick={() => { runUpdate('github', installFromGithub, versionLine.github ?? versionLine.current) }}
               >
-                {updating === 'github' ? '安装中…' : '从 GitHub 装'}
+                {updating === 'github' ? t('安装中…') : t('从 GitHub 装')}
               </Button>
             )}
           </span>
@@ -285,43 +287,42 @@ export function OpenDesignSection({
         {outcome !== undefined && <span className={styles.versionFoot}>{outcome.message}</span>}
         {versionLine.stale && versionLine.writtenBy !== undefined && (
           <span className={styles.versionFoot}>
-            快照由 {versionLine.writtenBy} 写入，远端数字暂不可用
+            {t('快照由 {by} 写入，远端数字暂不可用', { by: versionLine.writtenBy })}
           </span>
         )}
         {checkedAgo !== undefined && (
           <span className={checkedStale ? styles.versionFootWarn : styles.versionFoot}>
-            上次检查：{checkedAgo}
+            {t('上次检查：{ago}', { ago: checkedAgo })}
           </span>
         )}
-        <span className={styles.versionFoot}>更新通道：{updateState()}</span>
+        <span className={styles.versionFoot}>{t('更新通道：{state}', { state: updateState() })}</span>
       </div>
 
       {snapshot.status === 'loading' && (
         <div className={styles.inlineActions}>
-          <span className={styles.subtitle}>正在读取配置…</span>
-          <Button onClick={retry}>重新加载</Button>
+          <span className={styles.subtitle}>{t('正在读取配置…')}</span>
+          <Button onClick={retry}>{t('重新加载')}</Button>
         </div>
       )}
 
       {snapshot.status === 'unavailable' && (
         <div className={cx(styles.notice, styles.noticeWarn)}>
-          <div className={styles.noticeTitle}>⚠ 宿主没有注册本插件的配置项</div>
+          <div className={styles.noticeTitle}>{t('⚠ 宿主没有注册本插件的配置项')}</div>
           <ul className={styles.noticeList}>
             <li>
-              最可能是<b>插件没有激活</b>：配置值与已装版本不匹配时，宿主会拒绝加载整条配置，
-              并在日志留下 <code>ValidationError: invalid config</code>。
-              本版本支持的协议值是 <code>{PROTOCOL_IDS.join(' / ')}</code>，可与 profile 里的
-              <code>protocol</code> 比对。
+              {t('最可能是')}<b>{t('插件没有激活')}</b>{t('：配置值与已装版本不匹配时，宿主会拒绝加载整条配置，并在日志留下 ')}
+              <code>ValidationError: invalid config</code>{t('。')}
+              {t('本版本支持的协议值是 ')}<code>{PROTOCOL_IDS.join(' / ')}</code>{t('，可与 profile 里的 ')}
+              <code>protocol</code>{t(' 比对。')}
             </li>
-            <li>插件刚装完还没重启桌面端——刷新界面不生效。</li>
-            <li>profile 的 <code>dsh.profile.bundles</code> 缺少 <code>dsh-opendesign-go</code>，或该条目被禁用。</li>
+            <li>{t('插件刚装完还没重启桌面端——刷新界面不生效。')}</li>
+            <li>{t('profile 的')} <code>dsh.profile.bundles</code> {t('缺少')} <code>dsh-opendesign-go</code>{t('，或该条目被禁用。')}</li>
           </ul>
           <span className={styles.noticeFoot}>
-            确认方法：在宿主日志（<code>~/.dsh/logs/desktop-next.log</code>）里搜
-            <code>opendesign-go</code> 与 <code>invalid config</code>。
-            诊断：{snapshot.status} / namespace={PROFILE_ENTRY_ID} / revision={String(snapshot.revision)} / writable={String(snapshot.writable)}
+            {t('确认方法：在宿主日志（')}<code>~/.dsh/logs/desktop-next.log</code>{t('）里搜')}
+            <code>opendesign-go</code> {t('与')} <code>invalid config</code>{t('。诊断：')}{snapshot.status} / namespace={PROFILE_ENTRY_ID} / revision={String(snapshot.revision)} / writable={String(snapshot.writable)}
           </span>
-          <div className={styles.inlineActions}><Button onClick={retry}>重新加载</Button></div>
+          <div className={styles.inlineActions}><Button onClick={retry}>{t('重新加载')}</Button></div>
         </div>
       )}
 
@@ -331,36 +332,36 @@ export function OpenDesignSection({
           <ul className={styles.noticeList}>
             {routeProblem.causes.map((cause) => <li key={cause.text}>{cause.text}</li>)}
           </ul>
-          <div className={styles.noticeFoot}>最新状态见页面下方的「路由状态」。</div>
+          <div className={styles.noticeFoot}>{t('最新状态见页面下方的「路由状态」。')}</div>
         </div>
       )}
 
       <Card
-        title="启用 OpenDesign Go"
-        description="关闭后，本插件提供的模型会从会话选择器中移除。"
+        title={t('启用 OpenDesign Go')}
+        description={t('关闭后，本插件提供的模型会从会话选择器中移除。')}
         actions={(
           <Switch
             checked={enabled}
             disabled={!editable}
-            label="启用 OpenDesign Go"
+            label={t('启用 OpenDesign Go')}
             onChange={toggle}
           />
         )}
       >
         <Row
-          label="在输入框旁显示额度"
-          hint="始终显示 5 小时与 7 天的剩余额度，点开可看每条窗口的明细与钱包余额。"
+          label={t('在输入框旁显示额度')}
+          hint={t('始终显示 5 小时与 7 天的剩余额度，点开可看每条窗口的明细与钱包余额。')}
         >
           <Switch
             checked={value?.composerUsage ?? true}
             disabled={!editable}
-            label="在输入框旁显示额度"
+            label={t('在输入框旁显示额度')}
             onChange={(next) => { void form.set('composerUsage', next) }}
           />
         </Row>
         <Row
-          label="接口协议"
-          hint="三条协议由同一网关提供、计费相同。Chat Completions 与 Anthropic 都返回模型自己的完整思维链；Responses 只返回被改写的摘要，且预算紧张时空回答略多。"
+          label={t('接口协议')}
+          hint={t('三条协议由同一网关提供、计费相同。Chat Completions 与 Anthropic 都返回模型自己的完整思维链；Responses 只返回被改写的摘要，且预算紧张时空回答略多。')}
         >
           <div className={styles.protocolPicker}>
             {PROTOCOL_IDS.map((id) => (
@@ -401,57 +402,55 @@ export function OpenDesignSection({
       <UsageCard report={report} />
 
       <Card
-        title="额度来源"
-        description="决定 5 小时 / 7 天额度从哪里读取。"
-        badge={useVela ? <Badge tone="ok">本机登录</Badge> : <Badge>会话凭据</Badge>}
+        title={t('额度来源')}
+        description={t('决定 5 小时 / 7 天额度从哪里读取。')}
+        badge={useVela ? <Badge tone="ok">{t('本机登录')}</Badge> : <Badge>{t('会话凭据')}</Badge>}
       >
         <Row
-          label="使用本机 OpenDesign 的登录凭证"
-          hint="装过并登录过 OpenDesign 桌面端时，勾选即可读到真实额度，无需再填凭据。只用 API Key 就保持关闭。"
+          label={t('使用本机 OpenDesign 的登录凭证')}
+          hint={t('装过并登录过 OpenDesign 桌面端时，勾选即可读到真实额度，无需再填凭据。只用 API Key 就保持关闭。')}
         >
           <Switch
             checked={useVela}
             disabled={!editable}
-            label="使用本机 OpenDesign 的登录凭证"
+            label={t('使用本机 OpenDesign 的登录凭证')}
             onChange={(next) => { void form.set('useVelaCredential', next) }}
           />
         </Row>
         {useVela && (
           <p className={styles.routeLine}>
-            读取方式：调用 OpenDesign 桌面端自带的 vela 命令行。该命令是官方私有接口，
-            若 OpenDesign 升级后格式变化，这里会显示失败原因而不是给出错误数字。
+            {t('读取方式：调用 OpenDesign 桌面端自带的 vela 命令行。该命令是官方私有接口，若 OpenDesign 升级后格式变化，这里会显示失败原因而不是给出错误数字。')}
           </p>
         )}
       </Card>
 
       <Card
-        title="路由状态"
-        description="本插件在宿主里的注册结果，与额度无关。"
+        title={t('路由状态')}
+        description={t('本插件在宿主里的注册结果，与额度无关。')}
         badge={routeState === undefined
-          ? <Badge>未知</Badge>
-          : routeState.registered ? <Badge tone="ok">已注册</Badge> : <Badge tone="warn">未注册</Badge>}
+          ? <Badge>{t('未知')}</Badge>
+          : routeState.registered ? <Badge tone="ok">{t('已注册')}</Badge> : <Badge tone="warn">{t('未注册')}</Badge>}
       >
         {routeState === undefined ? (
-          <p className={styles.routeLine}>宿主尚未上报路由状态。重启后若仍为空，说明插件未完成激活。</p>
+          <p className={styles.routeLine}>{t('宿主尚未上报路由状态。重启后若仍为空，说明插件未完成激活。')}</p>
         ) : (
           <>
             <p className={styles.routeLine}>
-              <span>启用={String(routeState.enabled)}</span>
+              <span>{t('启用={value}', { value: String(routeState.enabled) })}</span>
               <span className={styles.footerSep}>·</span>
-              <span>凭据={routeState.credentialResolved ? '已解析' : '未解析'}（{routeState.triedRef || '无'}）</span>
+              <span>{t('凭据={state}（{ref}）', { state: routeState.credentialResolved ? t('已解析') : t('未解析'), ref: routeState.triedRef || t('无') })}</span>
               <span className={styles.footerSep}>·</span>
-              <span>声明模型 {modelCount.count} 个</span>
+              <span>{t('声明模型 {count} 个', { count: modelCount.count })}</span>
               {routeState.lastError !== undefined && (
                 <>
                   <span className={styles.footerSep}>·</span>
-                  <span>失败：{routeState.lastError}</span>
+                  <span>{t('失败：{error}', { error: routeState.lastError })}</span>
                 </>
               )}
             </p>
             {modelCount.stale && (
               <p className={styles.routeLine}>
-                宿主缓存的是 {routeState.modelCount} 个，与本版本的 {modelCount.count} 个不一致。
-                缓存只在写回成功时刷新，而写回要抢 profile 的写锁；上面的数字以本版本目录为准。
+                {t('宿主缓存的是 {cached} 个，与本版本的 {live} 个不一致。缓存只在写回成功时刷新，而写回要抢 profile 的写锁；上面的数字以本版本目录为准。', { cached: routeState.modelCount, live: modelCount.count })}
               </p>
             )}
           </>
@@ -459,16 +458,16 @@ export function OpenDesignSection({
       </Card>
 
       <div className={styles.footer}>
-        <a className={styles.link} href="https://github.com/EliteOtaku/dsh-opendesign-go" target="_blank" rel="noreferrer noopener">
-          GitHub 仓库 · 欢迎 Star ★
+        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/dsh-opendesign-go`} target="_blank" rel="noreferrer noopener">
+          {t('GitHub 仓库 · 欢迎 Star ★')}
         </a>
         <span className={styles.footerSep}>|</span>
-        <a className={styles.link} href="https://github.com/EliteOtaku/dsh-opendesign-go#readme" target="_blank" rel="noreferrer noopener">
-          文档
+        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/dsh-opendesign-go#readme`} target="_blank" rel="noreferrer noopener">
+          {t('文档')}
         </a>
         <span className={styles.footerSep}>|</span>
-        <a className={styles.link} href="https://github.com/EliteOtaku/dsh-opendesign-go/issues" target="_blank" rel="noreferrer noopener">
-          反馈问题
+        <a className={styles.link} href={`https://github.com/${GITHUB_OWNER}/dsh-opendesign-go/issues`} target="_blank" rel="noreferrer noopener">
+          {t('反馈问题')}
         </a>
       </div>
     </div>

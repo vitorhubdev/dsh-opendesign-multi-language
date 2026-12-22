@@ -20,6 +20,7 @@
  */
 
 import type { RouteDiagnostics } from '../diagnostics.ts'
+import { t } from './i18n.ts'
 
 /** One thing the user should look at, ordered most likely first. */
 export interface RouteCause {
@@ -54,14 +55,16 @@ export function explainRouteProblem(diagnostics: RouteDiagnostics | undefined): 
   // The switch is the first thing to check because it is the cheapest to fix and
   // the most common way to arrive here on purpose.
   if (!diagnostics.enabled) {
-    causes.push({ text: '「启用 OpenDesign Go」开关是关的，打开它即可' })
+    causes.push({ text: t('「启用 OpenDesign Go」开关是关的，打开它即可') })
   }
 
   // Next: a credential that did not resolve. Without it the route is withheld by
   // design, so this is the expected state until a key is stored.
   if (!diagnostics.credentialResolved) {
     causes.push({
-      text: `凭据 ${diagnostics.triedRef || '（未配置）'} 没有解析到，检查 API Key 是否已保存`,
+      text: t('凭据 {ref} 没有解析到，检查 API Key 是否已保存', {
+        ref: diagnostics.triedRef || t('（未配置）'),
+      }),
     })
   }
 
@@ -70,15 +73,15 @@ export function explainRouteProblem(diagnostics: RouteDiagnostics | undefined): 
   // package update leaves behind.
   if (diagnostics.enabled && diagnostics.credentialResolved) {
     causes.push({
-      text: '插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-go，卸载后重装一次',
+      text: t('插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-go，卸载后重装一次'),
     })
     if (diagnostics.lastError !== undefined) {
-      causes.push({ text: `宿主报告：${diagnostics.lastError}` })
+      causes.push({ text: t('宿主报告：{error}', { error: diagnostics.lastError }) })
     }
   }
 
   return {
-    title: '模型没有注册，会话的模型选择器里看不到它们',
+    title: t('模型没有注册，会话的模型选择器里看不到它们'),
     causes,
   }
 }
