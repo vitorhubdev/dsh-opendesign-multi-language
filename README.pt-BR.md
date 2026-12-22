@@ -6,7 +6,7 @@
 >
 > Este fork parte da última versão do upstream (`0.1.25`, MIT) e adiciona interface em **português (pt-BR)** e **inglês** ao painel de configurações e aos avisos do plugin, seguindo o idioma ativo do DSH (`Configurações → Geral → Idioma`). O chinês continua disponível e é o texto padrão.
 >
-> Instalação (DSH desktop, gerenciador de plugins): remova a versão do upstream e instale `github:vitorhubdev/dsh-opendesign-go` (ou `github:vitorhubdev/dsh-opendesign-go#v0.1.27`). Perfis não-desktop: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Como o fork mantém o nome de pacote `dsh-opendesign-go`, o host não permite as duas versões juntas. Neste fork, o botão **Instalar do GitHub** aponta para `vitorhubdev/dsh-opendesign-go`; o caminho npm continua apontando para o pacote do upstream (sem traduções).
+> Instalação (DSH desktop, gerenciador de plugins): remova a versão do upstream e instale `github:vitorhubdev/dsh-opendesign-go` (ou `github:vitorhubdev/dsh-opendesign-go#v0.1.28`). Perfis não-desktop: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Como o fork mantém o nome de pacote `dsh-opendesign-go`, o host não permite as duas versões juntas. Neste fork, o botão **Instalar do GitHub** aponta para `vitorhubdev/dsh-opendesign-go`; o caminho npm continua apontando para o pacote do upstream (sem traduções).
 >
 > Escolha de idioma: o painel segue o idioma do DSH automaticamente (`zh` → chinês, `pt`/`pt-BR` → português, qualquer outro → inglês). Não há seletor próprio dentro do plugin. Tanto o painel quanto as mensagens produzidas pelo host (validação de conta e leituras do vela) seguem esse idioma. Sem preferência de idioma salva, o host mantém o chinês. A versão **0.1.27** traz também o visual **Liquid Glass** (cartões de vidro translúcido, destaque em gradiente, interruptores e barras líquidos) inspirado em [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
 
@@ -121,7 +121,7 @@ Lista de modelos disponíveis: depois de desativado, o modelo não aparece mais 
 
 Este é um plugin do DSH e exige o DSH desktop `>= 0.2.0-rc.1` (veja `engines` no `package.json`).
 
-> **Instalação do fork:** o pacote npm continua apontando para a versão do upstream (sem as traduções). Este fork mantém o mesmo nome de pacote, `dsh-opendesign-go`, então o host não permite as duas versões juntas: **remova primeiro a cópia do upstream** e depois instale pelo GitHub: `github:vitorhubdev/dsh-opendesign-go` (ou fixe uma release com `github:vitorhubdev/dsh-opendesign-go#v0.1.27`).
+> **Instalação do fork:** o pacote npm continua apontando para a versão do upstream (sem as traduções). Este fork mantém o mesmo nome de pacote, `dsh-opendesign-go`, então o host não permite as duas versões juntas: **remova primeiro a cópia do upstream** e depois instale pelo GitHub: `github:vitorhubdev/dsh-opendesign-go` (ou fixe uma release com `github:vitorhubdev/dsh-opendesign-go#v0.1.28`).
 
 **Instale pelo GitHub no gerenciador de plugins do DSH desktop** (neste fork, o botão **Instalar do GitHub** já aponta para `vitorhubdev/dsh-opendesign-go`):
 
@@ -268,7 +268,7 @@ Perfis não-desktop (como `web`) continuam só com linha de comando (para o fork
 dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go
 ```
 
-> **Nota do fork:** o pacote npm continua apontando para a release do upstream (sem as traduções pt-BR/inglês); neste fork, use a rota do GitHub (`github:vitorhubdev/dsh-opendesign-go`, ou fixe uma release com `#v0.1.27`) e remova antes a cópia do upstream, já que o nome do pacote `dsh-opendesign-go` é o mesmo.
+> **Nota do fork:** o pacote npm continua apontando para a release do upstream (sem as traduções pt-BR/inglês); neste fork, use a rota do GitHub (`github:vitorhubdev/dsh-opendesign-go`, ou fixe uma release com `#v0.1.28`) e remova antes a cópia do upstream, já que o nome do pacote `dsh-opendesign-go` é o mesmo.
 
 ## Modelos
 

@@ -8,7 +8,7 @@
  *
  * @module dsh-opendesign-go/client/usage-format
  */
-import { t } from './i18n.ts'
+import { t } from './i18n-core.ts'
 
 /**
  * Remaining percentage at which a window starts to deserve the user's attention.

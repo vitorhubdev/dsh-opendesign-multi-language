@@ -6,7 +6,7 @@
 >
 > This fork builds on the last upstream release (`0.1.25`, MIT) and adds **Brazilian Portuguese (pt-BR)** and **English** to the settings panel and the plugin's messages, following the active DSH language (`Settings → General → Language`). Chinese stays available and is the default/source copy.
 >
-> Installation (DSH desktop, plugin manager): remove the upstream version and install `github:vitorhubdev/dsh-opendesign-go` (or `github:vitorhubdev/dsh-opendesign-go#v0.1.27`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Because the fork keeps the package name `dsh-opendesign-go`, the host does not allow both versions side by side. In this fork, the **Install from GitHub** button points to `vitorhubdev/dsh-opendesign-go`; the npm route still points to the upstream package (untranslated).
+> Installation (DSH desktop, plugin manager): remove the upstream version and install `github:vitorhubdev/dsh-opendesign-go` (or `github:vitorhubdev/dsh-opendesign-go#v0.1.28`). Non-desktop profiles: `dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go`. Because the fork keeps the package name `dsh-opendesign-go`, the host does not allow both versions side by side. In this fork, the **Install from GitHub** button points to `vitorhubdev/dsh-opendesign-go`; the npm route still points to the upstream package (untranslated).
 >
 > Language selection: the panel follows the DSH language automatically (`zh` → Chinese, `pt`/`pt-BR` → Portuguese, anything else → English). There is no separate selector inside the plugin. Both the settings panel and the messages produced by the host (account validation and vela readings) follow that language. Without a stored language preference the host keeps Chinese. The **0.1.27** release also brings the **Liquid Glass** visual redesign (translucent glass cards, gradient accent, liquid switches and bars) inspired by [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go).
 
@@ -121,7 +121,7 @@ Available model list: once disabled, a model no longer appears in the chat model
 
 This is a DSH plugin and requires DSH desktop `>= 0.2.0-rc.1` (see `engines` in `package.json`).
 
-> **Fork installation:** the npm package still points to the upstream release (without the translations). This fork keeps the same package name, `dsh-opendesign-go`, so the host will not hold both versions at once: **remove the upstream copy first**, then install from GitHub: `github:vitorhubdev/dsh-opendesign-go` (or pin a release with `github:vitorhubdev/dsh-opendesign-go#v0.1.27`).
+> **Fork installation:** the npm package still points to the upstream release (without the translations). This fork keeps the same package name, `dsh-opendesign-go`, so the host will not hold both versions at once: **remove the upstream copy first**, then install from GitHub: `github:vitorhubdev/dsh-opendesign-go` (or pin a release with `github:vitorhubdev/dsh-opendesign-go#v0.1.28`).
 
 **Install from GitHub in the DSH desktop plugin manager** (in this fork, the **Install from GitHub** button already targets `vitorhubdev/dsh-opendesign-go`):
 
@@ -268,7 +268,7 @@ Non-desktop profiles (such as `web`) still only have the command line (for the f
 dsh plugin --profile web add github:vitorhubdev/dsh-opendesign-go
 ```
 
-> **Fork note:** the npm package still points to the upstream release (without the pt-BR/English translations); in this fork, use the GitHub route (`github:vitorhubdev/dsh-opendesign-go`, or pin a release with `#v0.1.27`) and remove the upstream copy first, since the package name `dsh-opendesign-go` is the same.
+> **Fork note:** the npm package still points to the upstream release (without the pt-BR/English translations); in this fork, use the GitHub route (`github:vitorhubdev/dsh-opendesign-go`, or pin a release with `#v0.1.28`) and remove the upstream copy first, since the package name `dsh-opendesign-go` is the same.
 
 ## Models
 

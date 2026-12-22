@@ -2,6 +2,13 @@
 
 版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
 
+## 0.1.28 — fix host activation: keep React out of the host bundle
+
+- **Fix.** `lib/index.js` imported `useSyncExternalStore` from `react` and failed to activate with `ERR_MODULE_NOT_FOUND: Cannot find package 'react' imported from …/node_modules/dsh-opendesign-go/lib/index.js`. Cause: `src/usage-contract.ts` (host) re-exports `windowLabel` from `src/client/usage-format.ts`, which now imported `src/client/i18n.ts`; that module also exports the React hook `useUiLocale`, so the host bundle pulled React in. The host profile does not provide React (only the client shell does).
+- **Fix.** Split the pure dictionaries/lookup into `src/client/i18n-core.ts` (no React); `src/client/i18n.ts` keeps the React hook and `bindUiLocale` and re-exports the core; `usage-format.ts` imports `t` from the core. `lib/index.js` now only imports `@deepseek-ai/*` host packages and `node:*` built-ins.
+- **Test.** New `tests/host-bundle.spec.ts` asserts the shipped host bundle never imports `react`/`react-dom`, only statically imports host packages or Node built-ins, and keeps the pure i18n core.
+- **Version intended for install:** `0.1.28` (both `package.json` and `PLUGIN_VERSION`).
+
 ## 0.1.27 — Liquid Glass redesign, host messages & trilingual docs
 
 - **Liquid Glass visual redesign.** The settings page and the composer quota pill now use translucent glass surfaces (`backdrop-filter` blur + saturation over the host theme tokens), hairline specular rims, soft depth shadows, a gradient-accent material for primary controls, liquid switches, glossy quota bars and an ambient colour field behind the cards. The hero header gained a brand mark and live status chips (route state + model count). Light and dark themes come from the existing `--dsw-alias-*` tokens, with `prefers-reduced-motion` respected. Visual inspiration: [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go) (MIT) and Apple's "Liquid Glass" design language.
