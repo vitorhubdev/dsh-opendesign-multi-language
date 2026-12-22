@@ -1,22 +1,29 @@
 /**
  * Reconciliation blocks: monthly allowance, alignment, and the collapsible
- * vendor-priced aside.
+ * vendor-priced aside, separated by hairline glass rules.
  */
 
 .block {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: var(--ods-radius-md);
+  border: 1px solid var(--ods-glass-hairline);
+  background: var(--ods-glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .divider {
   padding-top: 12px;
-  border-top: 1px solid var(--ods-border);
+  margin-top: 12px;
+  border-top: 1px solid var(--ods-glass-hairline);
 }
 
 .allowance {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
   color: var(--ods-text);
 }
@@ -43,22 +50,27 @@
 }
 
 .disclosure {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: transparent;
+  padding: 5px 12px;
+  border: 1px solid var(--ods-glass-hairline);
+  border-radius: var(--ods-radius-pill);
+  background: color-mix(in srgb, var(--ods-surface) 46%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: var(--ods-text-2);
   font: inherit;
   font-size: 12px;
+  font-weight: 550;
   text-align: left;
   cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .disclosure:hover {
   color: var(--ods-text);
+  background: color-mix(in srgb, var(--ods-surface-2) 60%, transparent);
+  border-color: var(--ods-glass-border);
 }
 
 .chevron {
@@ -72,6 +84,10 @@
   flex-direction: column;
   gap: 4px;
   margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--ods-radius-sm);
+  border: 1px solid var(--ods-glass-hairline);
+  background: color-mix(in srgb, var(--ods-surface) 40%, transparent);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ods-text-2);

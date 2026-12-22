@@ -1,18 +1,27 @@
 /**
- * Model list: one row per model, with an optional inline parameter editor.
+ * Model list: one glass row per model, with an optional inline parameter
+ * editor. Rows lift on hover and dim when the model is switched off.
  */
 
 .list {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
 .model {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 9px 0;
-  border-top: 1px solid var(--ods-border);
+  padding: 11px 12px;
+  border-radius: var(--ods-radius-sm);
+  border: 1px solid transparent;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.model:hover {
+  background: color-mix(in srgb, var(--ods-surface-2) 52%, transparent);
+  border-color: var(--ods-glass-hairline);
 }
 
 .modelTop {
@@ -38,6 +47,8 @@
 
 .modelName {
   font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ods-text);
 }
 
@@ -57,24 +68,40 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .modelMeta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--ods-radius-pill);
+  border: 1px solid var(--ods-glass-hairline);
+  background: color-mix(in srgb, var(--ods-surface) 45%, transparent);
   font-size: 11px;
-  color: var(--ods-text-3);
+  color: var(--ods-text-2);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .edited {
   color: var(--ods-warn);
+  font-weight: 600;
 }
 
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 0 2px 34px;
+  gap: 10px;
+  margin: 2px 0 2px 0;
+  padding: 12px 14px;
+  border-radius: var(--ods-radius-sm);
+  border: 1px solid var(--ods-glass-hairline);
+  background: color-mix(in srgb, var(--ods-surface) 42%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .editorRow {
@@ -87,6 +114,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .cap {
@@ -110,8 +138,8 @@
    rather than muted text: a wrong context window changes truncation, so the row
    has to look different from one backed by documentation. */
 .generic {
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 1px 7px;
+  border-radius: var(--ods-radius-pill);
   border: 1px solid color-mix(in srgb, var(--ods-warn) 50%, transparent);
   background: color-mix(in srgb, var(--ods-warn) 12%, transparent);
   font-size: 11px;
@@ -120,7 +148,7 @@
 }
 
 .hint {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 11px;
   line-height: 1.6;
   color: var(--ods-text-3);

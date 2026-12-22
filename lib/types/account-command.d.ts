@@ -1,17 +1,3 @@
-/**
- * Account command contract shared by the page and the host.
- *
- * The page cannot write credentials itself: the value must reach the host's
- * credentials service, which owns storage and never returns the secret. So a
- * command is sent as data, and the host performs the write and answers with one
- * of three outcomes.
- *
- * The key travels **only** inside an `add`/`replace-key` command. It is never
- * read back, never echoed in a result, and never stored in the config document —
- * a reference plus a display name is all the config keeps.
- *
- * @module dsh-opendesign-go/account-command
- */
 /** Add an account and store its key under a derived reference. */
 export interface AddAccountCommand {
     readonly kind: 'add';

@@ -9,6 +9,7 @@
  * @module dsh-opendesign-go/usage-contract
  */
 import type { ModelTotals, UsageReport } from './usage-ledger.ts'
+import { hostT } from './host-i18n.ts'
 
 // The label is shared with the page's billing view, which renders the same
 // windows; keeping one implementation keeps both panels describing a window
@@ -235,5 +236,5 @@ export function parseUsage(raw: string | undefined): UsageSnapshot | undefined {
 export function retainedReading(lastGood: UsageSnapshot, failed: UsageSnapshot): UsageSnapshot {
   // A failure without a message would be the worst outcome: stale figures with
   // no sign that they are stale, so the fallback keeps the page honest.
-  return { ...lastGood, error: failed.error ?? '额度读取失败' }
+  return { ...lastGood, error: failed.error ?? hostT('额度读取失败') }
 }

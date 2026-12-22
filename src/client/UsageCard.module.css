@@ -1,5 +1,6 @@
 /**
  * Local usage table: one line per model plus the trailing-window totals.
+ * Column headers become small glass labels, rows keep hairline separators.
  */
 
 .table {
@@ -11,15 +12,18 @@
 }
 
 .headCell {
-  padding: 0 0 6px;
-  font-size: 11px;
+  padding: 0 0 8px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--ods-text-3);
-  border-bottom: 1px solid var(--ods-border);
+  border-bottom: 1px solid var(--ods-glass-hairline);
 }
 
 .cell {
-  padding: 7px 0;
-  border-bottom: 1px solid var(--ods-border);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--ods-glass-hairline);
   color: var(--ods-text-2);
 }
 
@@ -32,6 +36,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
   color: var(--ods-text);
 }
 
@@ -43,13 +48,17 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--ods-radius-sm);
+  border: 1px solid var(--ods-glass-hairline);
+  background: color-mix(in srgb, var(--ods-surface) 42%, transparent);
   font-size: 11px;
   line-height: 1.6;
   color: var(--ods-text-3);
 }
 
 .foot {
-  margin: 0;
+  margin: 12px 0 0;
   font-size: 11px;
   line-height: 1.6;
   color: var(--ods-text-3);

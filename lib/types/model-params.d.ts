@@ -113,28 +113,28 @@ export declare function paramsOf(model: string, overrides: Readonly<Record<strin
  */
 export declare const REASONING_EFFORTS: readonly [{
     readonly id: "none";
-    readonly name: "关闭";
+    readonly name: string;
 }, {
     readonly id: "minimal";
-    readonly name: "最低";
+    readonly name: string;
 }, {
     readonly id: "low";
-    readonly name: "低";
+    readonly name: string;
 }, {
     readonly id: "medium";
-    readonly name: "中";
+    readonly name: string;
 }, {
     readonly id: "high";
-    readonly name: "高";
+    readonly name: string;
 }, {
     readonly id: "xhigh";
-    readonly name: "较高";
+    readonly name: string;
 }, {
     readonly id: "ultra";
-    readonly name: "极高";
+    readonly name: string;
 }, {
     readonly id: "max";
-    readonly name: "最高";
+    readonly name: string;
 }];
 /** Reasoning effort used when a caller omits one. */
 export declare const DEFAULT_REASONING_EFFORT = "medium";

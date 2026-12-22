@@ -14,6 +14,7 @@
  */
 import type { OpenDesignAccount } from './config-contract.ts'
 import { DEFAULT_API_KEY_ENV } from './config-contract.ts'
+import { hostT } from './host-i18n.ts'
 
 /** Upper bound on accounts; each one needs its own key and workspace. */
 export const MAX_ACCOUNTS = 20
@@ -78,25 +79,25 @@ export function accountsOf(config: {
  */
 function assertAccount(account: OpenDesignAccount): void {
   if (typeof account.id !== 'string' || account.id.length === 0 || account.id.length > 128) {
-    throw new Error('账号 id 无效')
+    throw new Error(hostT('账号 id 无效'))
   }
   // The synthetic legacy entry is the only one allowed to carry an empty name;
   // its identity is derived from the reference it stands for.
   const isLegacy = account.id.startsWith('legacy:')
   if (isLegacy && account.id !== `legacy:${account.apiKeyEnv}`) {
-    throw new Error('账号 id 与 legacy 标记不一致')
+    throw new Error(hostT('账号 id 与 legacy 标记不一致'))
   }
   if (typeof account.name !== 'string' || account.name.length > MAX_ACCOUNT_NAME) {
-    throw new Error('账号名称过长')
+    throw new Error(hostT('账号名称过长'))
   }
   if (!isLegacy && account.name.trim().length === 0) {
-    throw new Error('账号名称不能为空')
+    throw new Error(hostT('账号名称不能为空'))
   }
   if (!ACCOUNT_REF_PATTERN.test(account.apiKeyEnv)) {
-    throw new Error(`账号凭据引用名无效：${account.apiKeyEnv}`)
+    throw new Error(hostT('账号凭据引用名无效：{ref}', { ref: account.apiKeyEnv }))
   }
   if (account.workspaceId !== undefined && account.workspaceId.trim().length === 0) {
-    throw new Error('工作空间 ID 不能为空字符串')
+    throw new Error(hostT('工作空间 ID 不能为空字符串'))
   }
 }
 
@@ -108,19 +109,19 @@ function assertAccount(account: OpenDesignAccount): void {
  */
 export function assertAccounts(accounts: readonly OpenDesignAccount[] | null, selectedRef: string): void {
   if (accounts === null) return
-  if (!Array.isArray(accounts)) throw new Error('账号列表格式无效')
-  if (accounts.length > MAX_ACCOUNTS) throw new Error(`最多支持 ${MAX_ACCOUNTS} 个账号`)
+  if (!Array.isArray(accounts)) throw new Error(hostT('账号列表格式无效'))
+  if (accounts.length > MAX_ACCOUNTS) throw new Error(hostT('最多支持 {max} 个账号', { max: MAX_ACCOUNTS }))
   const ids = new Set<string>()
   const refs = new Set<string>()
   for (const account of accounts) {
     assertAccount(account)
-    if (ids.has(account.id)) throw new Error(`账号 id 重复：${account.id}`)
-    if (refs.has(account.apiKeyEnv)) throw new Error(`凭据引用名重复：${account.apiKeyEnv}`)
+    if (ids.has(account.id)) throw new Error(hostT('账号 id 重复：{id}', { id: account.id }))
+    if (refs.has(account.apiKeyEnv)) throw new Error(hostT('凭据引用名重复：{ref}', { ref: account.apiKeyEnv }))
     ids.add(account.id)
     refs.add(account.apiKeyEnv)
   }
   if (accounts.length === MAX_ACCOUNTS && !refs.has(selectedRef)) {
-    throw new Error(`已达 ${MAX_ACCOUNTS} 个账号上限，当前选中的账号必须在列表中`)
+    throw new Error(hostT('已达 {max} 个账号上限，当前选中的账号必须在列表中', { max: MAX_ACCOUNTS }))
   }
 }
 

@@ -1,26 +1,44 @@
 /**
  * Account list rows and the two inline forms (add an account, replace a key).
+ * Rows are inset glass tiles; the active account carries the accent wash.
  */
 
 .accounts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .account {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px 11px;
-  border: 1px solid var(--ods-border);
-  border-radius: var(--ods-radius-sm);
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--ods-glass-hairline);
+  border-radius: var(--ods-radius-md);
+  background: var(--ods-glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+
+.account:hover {
+  border-color: var(--ods-glass-border);
+  background: color-mix(in srgb, var(--ods-surface-2) 62%, transparent);
 }
 
 /* The active account is the one every request uses, so it reads as selected. */
 .accountActive {
-  border-color: color-mix(in srgb, var(--ods-accent) 55%, var(--ods-border));
-  background: color-mix(in srgb, var(--ods-accent) 7%, transparent);
+  border-color: color-mix(in srgb, var(--ods-accent) 45%, transparent);
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--ods-accent) 15%, transparent) 0%,
+    color-mix(in srgb, var(--ods-accent) 4%, transparent) 70%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ods-accent) 18%, transparent),
+    0 14px 30px -22px color-mix(in srgb, var(--ods-accent) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .accountTop {
@@ -46,6 +64,8 @@
 
 .accountName {
   font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ods-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -55,6 +75,7 @@
 .accountEnv {
   font-size: 11px;
   color: var(--ods-text-3);
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -64,17 +85,25 @@
   display: flex;
   gap: 6px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--ods-radius-md);
+  border: 1px solid var(--ods-glass-hairline);
+  background: color-mix(in srgb, var(--ods-surface) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .formActions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .error {

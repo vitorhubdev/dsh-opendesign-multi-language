@@ -14,6 +14,7 @@
 import { execFile } from 'node:child_process'
 import type { QuotaWindow, UsageSnapshot } from './usage-contract.ts'
 import { percentUsedOf } from './usage-contract.ts'
+import { hostT } from './host-i18n.ts'
 
 /** Timeout for one `vela` call; the CLI talks to a remote service. */
 const CALL_TIMEOUT_MS = 15_000
@@ -192,8 +193,7 @@ export async function readVelaUsage(binary: string, workspaceId: string | undefi
     // Say what was actually tried: "check your settings" sends the user looking
     // for a field the console does not even expose.
     return empty(
-      '未能从 vela 取得工作空间 ID。请确认已在 OpenDesign 桌面端登录；'
-      + '也可在下方手动填写工作空间 ID 覆盖自动探测。',
+      hostT('未能从 vela 取得工作空间 ID。请确认已在 OpenDesign 桌面端登录；也可在下方手动填写工作空间 ID 覆盖自动探测。'),
     )
   }
 
@@ -209,11 +209,11 @@ export async function readVelaUsage(binary: string, workspaceId: string | undefi
   }
 
   const plan = funding.codingPlan
-  if (plan === undefined) return empty('vela 未返回套餐信息')
+  if (plan === undefined) return empty(hostT('vela 未返回套餐信息'))
   const windows = (plan.windows ?? [])
     .map(windowOf)
     .filter((window): window is QuotaWindow => window !== undefined)
-  if (windows.length === 0) return empty('vela 未返回任何额度窗口')
+  if (windows.length === 0) return empty(hostT('vela 未返回任何额度窗口'))
 
   // The wallet is reported separately and is the fallback funding source once
   // the plan allowance is spent, so both are surfaced. The same call yields the

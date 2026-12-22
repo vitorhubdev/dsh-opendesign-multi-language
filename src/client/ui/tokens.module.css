@@ -5,6 +5,12 @@
  * composer pill), so every descendant inherits one coherent palette and both
  * surfaces follow the user's light/dark/accent choice for free. Nothing here
  * persists state: the Host already owns the theme.
+ *
+ * On top of the Host aliases this scope derives a small "Liquid Glass" layer:
+ * translucent material fills, hairline rims, specular highlights, soft depth
+ * shadows and an accent gradient. Everything is expressed with `color-mix`
+ * over the Host tokens, so the glass re-tints itself in light, dark and
+ * custom-accent themes without a media query or a scheme switch here.
  */
 .scope {
   --ods-surface: var(--dsw-alias-bg-layer-2, #ffffff);
@@ -23,7 +29,54 @@
   --ods-warn: var(--dsw-alias-state-warn-primary, #9a6700);
   --ods-stop: var(--dsw-alias-state-error-primary, #cf222e);
   --ods-link: var(--dsw-alias-link, #0969da);
-  --ods-radius: 12px;
-  --ods-radius-sm: 8px;
+
+  /* Shape scale: generous radii for the glass material. */
+  --ods-radius: 24px;
+  --ods-radius-sm: 12px;
+  --ods-radius-md: 16px;
+  --ods-radius-pill: 999px;
+
+  /* Glass material. */
+  --ods-glass-bg: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--ods-surface) 82%, transparent) 0%,
+    color-mix(in srgb, var(--ods-surface-2) 60%, transparent) 100%
+  );
+  --ods-glass-bg-deep: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--ods-surface) 92%, transparent) 0%,
+    color-mix(in srgb, var(--ods-surface-2) 82%, transparent) 100%
+  );
+  --ods-glass-inset-bg: color-mix(in srgb, var(--ods-surface-2) 46%, transparent);
+  --ods-glass-border: color-mix(in srgb, var(--ods-text) 12%, transparent);
+  --ods-glass-border-strong: color-mix(in srgb, var(--ods-text) 20%, transparent);
+  --ods-glass-hairline: color-mix(in srgb, var(--ods-text) 8%, transparent);
+  --ods-glass-specular: rgba(255, 255, 255, 0.55);
+  --ods-glass-specular-soft: rgba(255, 255, 255, 0.22);
+  --ods-glass-blur: 26px;
+  --ods-glass-shadow:
+    0 24px 60px -34px rgba(0, 0, 0, 0.55),
+    0 2px 10px -4px rgba(0, 0, 0, 0.16);
+  --ods-glass-shadow-hover:
+    0 32px 74px -32px rgba(0, 0, 0, 0.6),
+    0 4px 18px -6px rgba(0, 0, 0, 0.2);
+  --ods-glass-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  --ods-glass-inset-deep:
+    inset 0 1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 -10px 22px -18px rgba(0, 0, 0, 0.16);
+
+  /* Accent material: gradient fill + colored glow for primary controls. */
+  --ods-accent-grad: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ods-accent) 78%, #ffffff) 0%,
+    var(--ods-accent) 52%,
+    color-mix(in srgb, var(--ods-accent) 76%, #6c5ce7) 100%
+  );
+  --ods-accent-glow: 0 10px 26px -10px color-mix(in srgb, var(--ods-accent) 72%, transparent);
+
   color: var(--ods-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

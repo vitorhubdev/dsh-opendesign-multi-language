@@ -8,6 +8,7 @@
  * @module dsh-opendesign-go/model-params
  */
 import type { ModelModality } from '@deepseek-ai/dsh-llm'
+import { hostT } from './host-i18n.ts'
 
 /** A reasoning effort id the gateway accepts for at least one model. */
 export type ReasoningEffortName =
@@ -233,14 +234,14 @@ function clamp(value: number | undefined, fallback: number, min: number, max: nu
  * the default `medium` down to `low`.
  */
 export const REASONING_EFFORTS = [
-  { id: 'none', name: '关闭' },
-  { id: 'minimal', name: '最低' },
-  { id: 'low', name: '低' },
-  { id: 'medium', name: '中' },
-  { id: 'high', name: '高' },
-  { id: 'xhigh', name: '较高' },
-  { id: 'ultra', name: '极高' },
-  { id: 'max', name: '最高' },
+  { id: 'none', get name() { return hostT('关闭') } },
+  { id: 'minimal', get name() { return hostT('最低') } },
+  { id: 'low', get name() { return hostT('低') } },
+  { id: 'medium', get name() { return hostT('中') } },
+  { id: 'high', get name() { return hostT('高') } },
+  { id: 'xhigh', get name() { return hostT('较高') } },
+  { id: 'ultra', get name() { return hostT('极高') } },
+  { id: 'max', get name() { return hostT('最高') } },
 ] as const
 
 /** Reasoning effort used when a caller omits one. */

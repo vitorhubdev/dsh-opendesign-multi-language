@@ -2,15 +2,20 @@
 
 版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
 
+## 0.1.27 — Liquid Glass redesign, host messages & trilingual docs
+
+- **Liquid Glass visual redesign.** The settings page and the composer quota pill now use translucent glass surfaces (`backdrop-filter` blur + saturation over the host theme tokens), hairline specular rims, soft depth shadows, a gradient-accent material for primary controls, liquid switches, glossy quota bars and an ambient colour field behind the cards. The hero header gained a brand mark and live status chips (route state + model count). Light and dark themes come from the existing `--dsw-alias-*` tokens, with `prefers-reduced-motion` respected. Visual inspiration: [Duskriver/dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go) (MIT) and Apple's "Liquid Glass" design language.
+- **Host-side messages localized (EN/PT).** New `src/host-i18n.ts` translates account validation errors, account command errors, vela/workspace/billing errors and reasoning-level names. The host reads the DSH language preference from the settings `locale` row (falling back to Chinese when none is stored). `src/index.ts` wires it through `ctx.inject(['settings'], …)`.
+- **Trilingual documentation.** `README.md` is now English (default); `README.pt-BR.md` is Brazilian Portuguese; `README.zh-CN.md` keeps the original Chinese. All three carry the fork notes, credits and the new Liquid Glass screenshots (`docs/images/liquid-glass-light.png`, `liquid-glass-dark.png`).
+- **Tests.** `tests/host-i18n.spec.ts` covers dictionary parity, placeholder parity, locale mapping and the real `apply()` wiring; full suite: 548 tests.
+
 ## 0.1.26 — fork vitorhubdev: English & Brazilian Portuguese UI
 
 - **Settings panel localization.** The whole client surface (settings page, accounts, models, quota, billing, local usage, composer quota pill, route explanation and update messages) now renders in English or Brazilian Portuguese when the DSH locale is not Chinese. The Chinese source strings remain the dictionary keys, so `zh` output is byte-identical to 0.1.25.
 - **Language follows DSH.** `src/client/i18n.ts` mirrors `ctx.locale`: `zh*` → Chinese, `pt*` → Portuguese, everything else → English. Without a locale service it falls back to the browser language; without a browser (tests) it stays Chinese.
 - **Fork update channel.** GitHub tag checks, the "Install from GitHub" route and the footer links now point at `vitorhubdev/dsh-opendesign-go`. The npm check/update route is left as upstream (the fork is not published to npm).
 - **Tests.** New `tests/i18n.spec.ts` checks dictionary key parity, placeholder parity, absence of CJK in `en`/`pt`, locale mapping and a localized render.
-- **Known limit.** Host-side diagnostic strings (`src/accounts.ts`, `src/account-command.ts`, `src/vela-billing.ts`, `src/index.ts`) are not localized yet; they surface only on validation/quota errors.
-
-版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
+- **Known limit at 0.1.26.** Host-side diagnostic strings were still Chinese; localized in 0.1.27.
 
 ## 0.1.25
 

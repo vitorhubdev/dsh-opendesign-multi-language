@@ -1,13 +1,39 @@
 /* Structural styles for the shared primitives. Colours come from the token
-   scope in `tokens.module.css`; nothing here hard-codes a scheme. */
+   scope in `tokens.module.css`; nothing here hard-codes a scheme.
+   Visual language: "Liquid Glass" — translucent material, hairline rims,
+   specular top light and soft depth. */
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--ods-surface);
-  border: 1px solid var(--ods-border);
+  background: var(--ods-glass-bg);
+  border: 1px solid var(--ods-glass-border);
   border-radius: var(--ods-radius);
+  box-shadow: var(--ods-glass-shadow), var(--ods-glass-inset);
+  -webkit-backdrop-filter: blur(var(--ods-glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--ods-glass-blur)) saturate(180%);
   overflow: hidden;
+  transition: box-shadow 260ms ease, border-color 260ms ease, transform 260ms ease;
+}
+
+/* Specular rim: a hairline of light that fades out towards the corners. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ods-glass-specular) 20%, var(--ods-glass-specular) 80%, transparent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--ods-glass-shadow-hover), var(--ods-glass-inset);
+    border-color: var(--ods-glass-border-strong);
+  }
 }
 
 .cardHead {
@@ -15,7 +41,7 @@
   grid-template-columns: 1fr auto;
   align-items: start;
   gap: 2px 12px;
-  padding: 14px 16px 0;
+  padding: 17px 20px 0;
 }
 
 .cardHeading {
@@ -32,9 +58,9 @@
 
 .cardTitle {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   color: var(--ods-text);
 }
 
@@ -47,14 +73,14 @@
 
 .cardDesc {
   grid-column: 1 / -1;
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--ods-text-2);
 }
 
 .cardBody {
-  padding: 12px 16px 16px;
+  padding: 14px 20px 20px;
 }
 
 .cardBodyColumns {
@@ -67,13 +93,13 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .row + .row,
 .divider + .row,
 .row + .divider {
-  border-top: 1px solid var(--ods-border);
+  border-top: 1px solid var(--ods-glass-hairline);
 }
 
 .rowTop {
@@ -91,14 +117,14 @@
 
 .rowLabel {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 550;
   color: var(--ods-text);
 }
 
 .rowHint {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--ods-text-2);
 }
 
@@ -110,36 +136,40 @@
   min-width: 0;
 }
 
+/* Badges: small glass lozenges with a tinted core. */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: 999px;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: var(--ods-radius-pill);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   font-size: 11px;
-  font-weight: 500;
-  line-height: 1.7;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .badgeNeutral {
   color: var(--ods-text-2);
-  background: var(--ods-surface-2);
+  background: color-mix(in srgb, var(--ods-text-2) 9%, transparent);
 }
 
 .badgeOk {
   color: var(--ods-ok);
-  background: color-mix(in srgb, var(--ods-ok) 12%, transparent);
+  background: color-mix(in srgb, var(--ods-ok) 13%, transparent);
 }
 
 .badgeWarn {
   color: var(--ods-warn);
-  background: color-mix(in srgb, var(--ods-warn) 14%, transparent);
+  background: color-mix(in srgb, var(--ods-warn) 15%, transparent);
 }
 
 .badgeStop {
   color: var(--ods-stop);
-  background: color-mix(in srgb, var(--ods-stop) 12%, transparent);
+  background: color-mix(in srgb, var(--ods-stop) 13%, transparent);
 }
 
 .hint {
@@ -151,21 +181,23 @@
 
 .divider {
   height: 1px;
-  margin: 6px 0;
-  background: var(--ods-border);
+  margin: 8px 0;
+  background: var(--ods-glass-hairline);
 }
 
+/* Switch: a small glass capsule with a floating thumb. */
 .switch {
   position: relative;
   flex-shrink: 0;
-  width: 38px;
-  height: 22px;
+  width: 44px;
+  height: 26px;
   padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: var(--ods-surface-3);
+  border: 1px solid color-mix(in srgb, var(--ods-text) 10%, transparent);
+  border-radius: var(--ods-radius-pill);
+  background: color-mix(in srgb, var(--ods-surface-3) 78%, transparent);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: background 120ms ease;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .switch:disabled {
@@ -174,83 +206,117 @@
 }
 
 .switchOn {
-  background: var(--ods-accent);
+  background: var(--ods-accent-grad);
+  border-color: transparent;
+  box-shadow: var(--ods-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .switchThumb {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--dsw-alias-switch-thumb, #ffffff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 120ms ease;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--ods-radius-pill);
+  background: linear-gradient(180deg, #ffffff, #f1f3f8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 10px -4px rgba(0, 0, 0, 0.25);
+  transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 .switchOn .switchThumb {
-  transform: translateX(16px);
+  transform: translateX(18px);
 }
 
+/* Buttons: glass ghost buttons and a gradient primary. */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-border);
-  background: transparent;
+  padding: 6px 14px;
+  border-radius: var(--ods-radius-pill);
+  border: 1px solid var(--ods-glass-border);
+  background: color-mix(in srgb, var(--ods-surface) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(0, 0, 0, 0.08);
   color: var(--ods-text);
+  font: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 550;
   line-height: 1.5;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 120ms ease, border-color 120ms ease;
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease, opacity 160ms ease;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--ods-hover);
+  background: color-mix(in srgb, var(--ods-surface) 82%, transparent);
+  border-color: var(--ods-glass-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -10px rgba(0, 0, 0, 0.35);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ods-accent);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
 .btnPrimary {
-  background: var(--ods-accent);
+  background: var(--ods-accent-grad);
   border-color: transparent;
   color: var(--ods-on-accent);
+  box-shadow: var(--ods-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .btnPrimary:hover:not(:disabled) {
-  background: var(--ods-accent);
-  opacity: 0.88;
+  background: var(--ods-accent-grad);
+  border-color: transparent;
+  filter: brightness(1.06);
+  box-shadow: var(--ods-accent-glow), 0 14px 30px -12px color-mix(in srgb, var(--ods-accent) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .btnDanger {
   color: var(--ods-stop);
-  border-color: color-mix(in srgb, var(--ods-stop) 35%, transparent);
+  border-color: color-mix(in srgb, var(--ods-stop) 32%, transparent);
 }
 
 .btnDanger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ods-stop) 10%, transparent);
+  background: color-mix(in srgb, var(--ods-stop) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ods-stop) 45%, transparent);
 }
 
+/* Quota bars: an inset glass track with a glossy fill. */
 .bar {
   flex: 1;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--ods-surface-3);
+  height: 10px;
+  border-radius: var(--ods-radius-pill);
+  background: color-mix(in srgb, var(--ods-text) 9%, transparent);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
 .barFill {
+  position: relative;
   height: 100%;
-  border-radius: 999px;
-  transition: width 200ms ease;
+  border-radius: var(--ods-radius-pill);
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.barFill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.12) 100%);
+  pointer-events: none;
 }
 
 .stat {
@@ -266,10 +332,10 @@
 }
 
 .statValue {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--ods-text);
 }
 
@@ -281,12 +347,13 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .fieldLabel {
   font-size: 11px;
-  color: var(--ods-text-3);
+  font-weight: 550;
+  color: var(--ods-text-2);
 }
 
 .fieldHint {
@@ -298,13 +365,15 @@
 .input {
   width: 100%;
   box-sizing: border-box;
-  padding: 6px 9px;
+  padding: 8px 12px;
   font: inherit;
   font-size: 12px;
   color: var(--ods-text);
-  background: var(--ods-sunken);
-  border: 1px solid var(--ods-border);
+  background: color-mix(in srgb, var(--ods-sunken) 70%, transparent);
+  border: 1px solid var(--ods-glass-border);
   border-radius: var(--ods-radius-sm);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
 .input::placeholder {
@@ -312,9 +381,10 @@
 }
 
 .input:focus-visible {
-  outline: 2px solid var(--ods-accent);
-  outline-offset: -1px;
-  border-color: transparent;
+  outline: none;
+  border-color: color-mix(in srgb, var(--ods-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--ods-surface) 85%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ods-accent) 22%, transparent);
 }
 
 /* A description may hold several lines; each one stacks instead of running
@@ -325,4 +395,17 @@
 
 .cardDesc > span + span {
   margin-top: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:hover,
+  .btn,
+  .btn:active,
+  .switch,
+  .switchThumb,
+  .barFill {
+    transition: none;
+    transform: none;
+  }
 }

@@ -1,17 +1,23 @@
 /**
- * Quota rows: one block per window, then the wallet and spend footnotes.
+ * Quota rows: one inset glass tile per window, then the wallet and spend
+ * footnotes. Percentages carry the visual weight; the bar is the glance.
  */
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .window {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--ods-radius-md);
+  border: 1px solid var(--ods-glass-hairline);
+  background: var(--ods-glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .windowHead {
@@ -23,7 +29,8 @@
 
 .windowName {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ods-text);
 }
 
@@ -36,7 +43,7 @@
 .barLine {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .barLine > :first-child {
@@ -44,11 +51,12 @@
 }
 
 .windowPercent {
-  min-width: 62px;
+  min-width: 72px;
   text-align: right;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--ods-text);
 }
 
@@ -75,15 +83,20 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--ods-border);
+  padding: 12px 16px;
+  border-radius: var(--ods-radius-md);
+  border: 1px solid var(--ods-glass-hairline);
+  background: color-mix(in srgb, var(--ods-surface) 46%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   font-size: 12px;
   color: var(--ods-text-2);
 }
 
 .walletValue {
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--ods-text);
 }
 
@@ -91,8 +104,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding-top: 10px;
-  border-top: 1px solid var(--ods-border);
+  padding: 2px 4px 0;
   font-size: 11px;
   line-height: 1.6;
   color: var(--ods-text-3);

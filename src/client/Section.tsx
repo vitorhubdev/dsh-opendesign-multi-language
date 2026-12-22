@@ -242,8 +242,24 @@ export function OpenDesignSection({
   return (
     <div className={cx(tokens.scope, styles.page)}>
       <header className={styles.header}>
-        <h1 className={styles.title}>OpenDesign Go</h1>
-        <p className={styles.subtitle}>{t('选择会话中显示的 OpenDesign Go 模型，并调整其设置。')}</p>
+        <span className={styles.brandMark} aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3.2 19 7.4v7.8l-7 4.6-7-4.6V7.4L12 3.2Z" />
+            <circle cx="12" cy="11.2" r="3.1" />
+            <path d="M12 8.1v6.2M8.9 11.2h6.2" />
+          </svg>
+        </span>
+        <div className={styles.heroText}>
+          <h1 className={styles.title}>OpenDesign Go</h1>
+          <p className={styles.subtitle}>{t('选择会话中显示的 OpenDesign Go 模型，并调整其设置。')}</p>
+        </div>
+        <div className={styles.heroChips}>
+          <span className={cx(styles.chip, routeState === undefined ? undefined : routeState.registered ? styles.chipOk : styles.chipWarn)}>
+            <span className={styles.chipDot} aria-hidden="true" />
+            {routeState === undefined ? t('未知') : routeState.registered ? t('已注册') : t('未注册')}
+          </span>
+          <span className={styles.chip}>{t('声明模型 {count} 个', { count: modelCount.count })}</span>
+        </div>
       </header>
 
       <div className={cx(

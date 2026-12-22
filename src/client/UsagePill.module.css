@@ -1,8 +1,9 @@
 /**
- * The composer quota pill and its panel.
+ * The composer quota pill and its panel — Liquid Glass edition.
  *
- * Sized for the composer tool row: 28px tall, one line, no wrapping, so it sits
- * beside the submit button without changing the composer's height.
+ * Sized for the composer tool row: 30px tall, one line, no wrapping, so it
+ * sits beside the submit button without changing the composer's height. The
+ * pill is a small glass capsule; the panel is a floating glass popover.
  */
 
 .root {
@@ -13,38 +14,56 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--ods-border);
-  border-radius: 999px;
-  background: transparent;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid var(--ods-glass-border);
+  border-radius: var(--ods-radius-pill);
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--ods-surface) 62%, transparent),
+    color-mix(in srgb, var(--ods-surface-2) 42%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 4px 14px -8px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
   color: var(--ods-text-2);
   font: inherit;
   font-size: 12px;
+  font-weight: 550;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
 }
 
 .pill:hover,
 .pill[aria-expanded='true'] {
-  background: var(--ods-hover);
-  border-color: var(--ods-border-strong);
   color: var(--ods-text);
+  border-color: var(--ods-glass-border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 22px -10px rgba(0, 0, 0, 0.45);
+  transform: translateY(-1px);
+}
+
+.pill:active {
+  transform: scale(0.97);
 }
 
 .pill:focus-visible {
   outline: 2px solid var(--ods-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: none;
+  box-shadow: 0 0 8px currentColor;
 }
 
 .text {
@@ -56,7 +75,7 @@
 }
 
 .percent {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .sep {
@@ -66,19 +85,38 @@
 .panel {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
   z-index: 30;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 320px;
-  padding: 12px 14px 10px;
-  border: 1px solid var(--ods-border);
-  border-radius: var(--ods-radius);
-  background: var(--ods-surface);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  gap: 12px;
+  width: 340px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--ods-glass-border);
+  border-radius: 22px;
+  background: var(--ods-glass-bg-deep);
+  box-shadow:
+    0 30px 70px -22px rgba(0, 0, 0, 0.6),
+    0 6px 18px -8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
   color: var(--ods-text);
   text-align: left;
+  overflow: hidden;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 70px;
+  background: radial-gradient(120% 130% at 12% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
+  pointer-events: none;
+}
+
+.panel > * {
+  position: relative;
 }
 
 .panelHead {
@@ -89,8 +127,9 @@
 }
 
 .panelTitle {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .panelStamp {
@@ -114,10 +153,11 @@
 }
 
 .rowName {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .rowValue {
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
@@ -140,12 +180,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ods-border);
+  padding-top: 10px;
+  border-top: 1px solid var(--ods-glass-hairline);
 }
 
-/* The shared bar is 4px; inside the panel it sits between two text lines, so
+/* The shared bar is 10px; inside the panel it sits between two text lines, so
    it gets a little air rather than a different thickness. */
 .rowBar {
-  margin: 6px 0 5px;
+  margin: 7px 0 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pill:hover,
+  .pill:active {
+    transition: none;
+    transform: none;
+  }
 }

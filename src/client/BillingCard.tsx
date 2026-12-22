@@ -132,8 +132,8 @@ export function BillingCard({ snapshot, plan, measuredUsd, baseline, onAlign, ed
       title={t('套餐对账')}
       description={t('官方宣传额度与插件实测成本分开列，二者口径不同。')}
     >
-      <div className={styles.block}>
-        {plan !== undefined && monthly !== undefined && (
+      {plan !== undefined && monthly !== undefined && (
+        <div className={styles.block}>
           <>
             <span className={styles.allowance}>
               {t('月总额度 {spent} / {cap}', { spent: usd(monthlySpent), cap: usd(plan.monthlyCapUsd) })}
@@ -150,8 +150,8 @@ export function BillingCard({ snapshot, plan, measuredUsd, baseline, onAlign, ed
               {t('月总额度取官方页的宣传值；窗口读数按 10,000 credits/美元折算，两者相差约 3.7 倍，口径以窗口为准（见 docs/quota.md）')}
             </span>
           </>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className={styles.divider}>
         {baseline === undefined ? (

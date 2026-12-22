@@ -12,6 +12,7 @@
  *
  * @module dsh-opendesign-go/account-command
  */
+import { hostT } from './host-i18n.ts'
 
 /** Add an account and store its key under a derived reference. */
 export interface AddAccountCommand {
@@ -90,22 +91,22 @@ const REF_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
  */
 export function parseAccountCommand(value: unknown): AccountCommand {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('账号命令格式无效')
+    throw new Error(hostT('账号命令格式无效'))
   }
   const row = value as Record<string, unknown>
   const kind = row.kind
   if (kind === 'add') {
     if (typeof row.id !== 'string' || row.id.length === 0 || row.id.length > 128) {
-      throw new Error('账号 id 无效')
+      throw new Error(hostT('账号 id 无效'))
     }
     if (typeof row.name !== 'string' || row.name.trim().length === 0 || row.name.length > 80) {
-      throw new Error('账号名称无效')
+      throw new Error(hostT('账号名称无效'))
     }
     if (typeof row.key !== 'string' || row.key.trim().length === 0) {
-      throw new Error('缺少 API Key')
+      throw new Error(hostT('缺少 API Key'))
     }
     if (row.workspaceId !== undefined && (typeof row.workspaceId !== 'string' || row.workspaceId.trim().length === 0)) {
-      throw new Error('工作空间 ID 无效')
+      throw new Error(hostT('工作空间 ID 无效'))
     }
     return {
       kind,
@@ -116,26 +117,26 @@ export function parseAccountCommand(value: unknown): AccountCommand {
     }
   }
   if (kind === 'remove' || kind === 'select') {
-    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error('账号引用无效')
+    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error(hostT('账号引用无效'))
     return { kind, ref: row.ref }
   }
   if (kind === 'rename') {
-    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error('账号引用无效')
+    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error(hostT('账号引用无效'))
     if (typeof row.name !== 'string' || row.name.trim().length === 0 || row.name.length > 80) {
-      throw new Error('账号名称无效')
+      throw new Error(hostT('账号名称无效'))
     }
     return { kind, ref: row.ref, name: row.name.trim() }
   }
   if (kind === 'replace-key') {
-    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error('账号引用无效')
-    if (typeof row.key !== 'string' || row.key.trim().length === 0) throw new Error('缺少 API Key')
+    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error(hostT('账号引用无效'))
+    if (typeof row.key !== 'string' || row.key.trim().length === 0) throw new Error(hostT('缺少 API Key'))
     return { kind, ref: row.ref, key: row.key.trim() }
   }
   if (kind === 'auto-switch') {
-    if (typeof row.value !== 'boolean') throw new Error('自动切换取值无效')
+    if (typeof row.value !== 'boolean') throw new Error(hostT('自动切换取值无效'))
     return { kind, value: row.value }
   }
-  throw new Error('未知的账号命令')
+  throw new Error(hostT('未知的账号命令'))
 }
 
 /**
@@ -146,5 +147,5 @@ export function parseAccountCommand(value: unknown): AccountCommand {
  */
 export function parseCommandResult(value: unknown): AccountCommandResult {
   if (value === 'applied' || value === 'rejected' || value === 'unknown') return value
-  throw new Error('账号命令结果无效')
+  throw new Error(hostT('账号命令结果无效'))
 }

@@ -44,6 +44,7 @@ import { homedir } from 'node:os'
 import type { TokenUsage } from '@deepseek-ai/dsh-llm'
 import { retainedReading } from './usage-contract.ts'
 import type { UsageSnapshot } from './usage-contract.ts'
+import { hostT, setLocaleReader } from './host-i18n.ts'
 
 /** Failed attempts at the steady interval before the reads back off.
  *
@@ -128,6 +129,14 @@ export const inject = ['llm']
 /** Settings namespace this plugin will install from M4. */
 export const NS = SETTINGS_NAMESPACE
 
+/** The subset of the settings service used to read the host language. */
+interface LocaleSettings {
+  describe?(options?: unknown): {
+    ns: string
+    value?: Readonly<Record<string, unknown>>
+  }[]
+}
+
 export { OpenDesignAdapter } from './adapter.ts'
 export { DEFAULT_API_KEY_ENV, DEFAULT_BASE_URL, DISPLAY_NAME, PROVIDER_ID, SETTINGS_NAMESPACE } from './config-contract.ts'
 export type { OpenDesignAccount, OpenDesignConfig } from './config-contract.ts'
@@ -158,6 +167,24 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
   assertAccounts(initial.accounts, initial.apiKeyEnv)
   ctx.logger.info('llm-opendesign-go: mounted')
   installHostSettings(ctx)
+
+  // Follow the host language preference. The reader is consulted by hostT on
+  // every call, so a preference change applies without restarting the host.
+  // Without the settings service or a `locale` preference the host stays zh.
+  ctx.inject(['settings'], (settingsCtx) => {
+    const settings = (settingsCtx as { settings?: LocaleSettings }).settings
+    if (settings === undefined || typeof settings.describe !== 'function') return
+    setLocaleReader(() => {
+      try {
+        const row = settings.describe!().find((candidate) => candidate.ns === 'locale')
+        const preference = row?.value?.preference
+        return typeof preference === 'string' ? preference : undefined
+      } catch {
+        return undefined
+      }
+    })
+    settingsCtx.effect(() => () => { setLocaleReader(undefined) })
+  })
 
   /**
    * Retries for the two cached fields that are written once per change.
@@ -303,9 +330,10 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
           tier: '',
           eligible: false,
           windows: [],
-          error: '未找到 vela 命令行。'
-            + `（home=${homedir()} LOCALAPPDATA=${process.env.LOCALAPPDATA ?? 'unset'}）`
-            + '安装并登录 OpenDesign 桌面端后即可自动读取。',
+          error: hostT(
+            '未找到 vela 命令行。（home={home} LOCALAPPDATA={localAppData}）安装并登录 OpenDesign 桌面端后即可自动读取。',
+            { home: homedir(), localAppData: process.env.LOCALAPPDATA ?? 'unset' },
+          ),
         }
       } else {
         ctx.logger.info(`llm-opendesign-go: reading quota via vela (${vela.via}) ${vela.path}`)
@@ -400,7 +428,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
         asOf,
         source: 'fallback',
         ids: split.ids,
-        error: '未能读取网关模型目录，正在显示内置的 Go 套餐列表',
+        error: hostT('未能读取网关模型目录，正在显示内置的 Go 套餐列表'),
       }
       : { asOf, source: 'gateway', ids: split.ids, ...(split.imageIds.length === 0 ? {} : { imageIds: split.imageIds }) }
     ctx.logger.info(

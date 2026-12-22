@@ -1,29 +1,189 @@
 /**
- * Page frame for the settings surface.
+ * Page frame for the settings surface — "Liquid Glass" edition.
  *
- * Card internals live in the shared primitives module; this file owns only the
- * things that are true of the page as a whole: rhythm between cards, the
- * heading block, the two notices, and the footer links.
+ * Card internals live in the shared primitives module; this file owns the
+ * page-level composition: ambient colour fields behind the glass, the hero
+ * header with its brand mark and status chips, the version strip, the two
+ * notices and the footer links.
  */
 
 .page {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 4px 0 28px;
+  gap: 18px;
+  padding: 6px 2px 32px;
 }
 
+/* Ambient colour fields: the glass cards blur these through their own
+   backdrop-filter, which is what makes the material read as liquid rather
+   than as a flat translucent panel. Purely decorative, kept behind content. */
+.page::before,
+.page::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(70px);
+}
+
+.page::before {
+  top: -80px;
+  left: -90px;
+  width: 440px;
+  height: 340px;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, #6ea8ff 70%, transparent), transparent 68%);
+  opacity: 0.38;
+}
+
+.page::after {
+  top: 300px;
+  right: -120px;
+  width: 420px;
+  height: 380px;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, #a06bff 68%, transparent), transparent 68%);
+  opacity: 0.3;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+
 .header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: 26px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ods-surface) 84%, transparent) 0%,
+    color-mix(in srgb, var(--ods-surface-2) 58%, transparent) 100%
+  );
+  border: 1px solid var(--ods-glass-border);
+  box-shadow: var(--ods-glass-shadow), var(--ods-glass-inset);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  overflow: hidden;
+}
+
+/* Specular sweep from the top-left corner. */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 150% at 10% -10%, rgba(255, 255, 255, 0.34), transparent 48%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Accent aurora tucked into the top-right corner. */
+.header::after {
+  content: '';
+  position: absolute;
+  top: -110px;
+  right: -70px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in srgb, #7fb6ff 62%, transparent),
+    color-mix(in srgb, #a06bff 42%, transparent) 46%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.brandMark {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #7fb6ff 0%, #6c8cff 42%, #a06bff 100%);
+  box-shadow:
+    10px 14px 26px -10px rgba(96, 112, 255, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -10px 16px -10px rgba(0, 0, 0, 0.25);
+}
+
+.brandMark svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.heroText {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 240px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+}
+
+.heroChips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--ods-radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--ods-text-2);
+  background: color-mix(in srgb, var(--ods-surface) 52%, transparent);
+  border: 1px solid var(--ods-glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 8px -4px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+.chipDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ods-text-3);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ods-text-3) 22%, transparent);
+}
+
+.chipOk .chipDot {
+  background: #34c759;
+  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.22), 0 0 10px rgba(52, 199, 89, 0.55);
+}
+
+.chipWarn .chipDot {
+  background: #ff9f0a;
+  box-shadow: 0 0 0 3px rgba(255, 159, 10, 0.22), 0 0 10px rgba(255, 159, 10, 0.5);
 }
 
 .title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   color: var(--ods-text);
 }
 
@@ -34,29 +194,34 @@
   color: var(--ods-text-2);
 }
 
+/* ── Notices ──────────────────────────────────────────────────────────── */
+
 .notice {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 14px;
-  border-radius: var(--ods-radius-sm);
+  padding: 14px 16px;
+  border-radius: var(--ods-radius-md);
   font-size: 12px;
   line-height: 1.6;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .noticeWarn {
-  border: 1px solid color-mix(in srgb, var(--ods-warn) 45%, transparent);
-  background: color-mix(in srgb, var(--ods-warn) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ods-warn) 42%, transparent);
+  background: color-mix(in srgb, var(--ods-warn) 10%, transparent);
 }
 
 .noticeInfo {
-  border: 1px solid color-mix(in srgb, var(--ods-accent) 40%, transparent);
-  background: color-mix(in srgb, var(--ods-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ods-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--ods-accent) 9%, transparent);
 }
 
 .noticeTitle {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .noticeList {
@@ -78,13 +243,23 @@
   flex-wrap: wrap;
 }
 
-/* Two mutually exclusive surfaces drawn as one segmented control: the chosen
-   one keeps the primary fill, so the current protocol is readable at a glance
-   instead of being inferred from a switch's position. */
+/* Segmented glass control: the chosen protocol carries the accent gradient,
+   so the current pick is readable at a glance instead of being inferred
+   from a switch position. */
 .protocolPicker {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--ods-radius-pill);
+  background: color-mix(in srgb, var(--ods-text) 8%, transparent);
+  border: 1px solid var(--ods-glass-hairline);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.protocolPicker > * {
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
 }
 
 .routeLine {
@@ -98,6 +273,8 @@
   color: var(--ods-text-2);
 }
 
+/* ── Version strip ────────────────────────────────────────────────────── */
+
 /* Always-on version line. Three states share one layout so the page does not
    jump when a check turns up an update. */
 .versionBar {
@@ -105,9 +282,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
-  border-radius: var(--ods-radius-sm);
-  border: 1px solid var(--ods-border);
+  padding: 10px 16px;
+  border-radius: var(--ods-radius-md);
+  border: 1px solid var(--ods-glass-border);
+  background: color-mix(in srgb, var(--ods-surface) 46%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 22px -18px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
   font-size: 12px;
   line-height: 1.6;
   color: var(--ods-text-2);
@@ -115,20 +296,21 @@
 
 .versionBarAlert {
   border-color: color-mix(in srgb, var(--ods-warn) 45%, transparent);
-  background: color-mix(in srgb, var(--ods-warn) 9%, transparent);
+  background: color-mix(in srgb, var(--ods-warn) 10%, transparent);
 }
 
 .versionBarQuiet {
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .versionNumber {
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--ods-text);
 }
 
 .versionState {
-  font-weight: 600;
+  font-weight: 650;
   color: var(--ods-text);
 }
 
@@ -153,14 +335,16 @@
   color: var(--ods-warn);
 }
 
+/* ── Footer ───────────────────────────────────────────────────────────── */
+
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 4px;
-  padding-top: 14px;
-  border-top: 1px solid var(--ods-border);
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ods-glass-hairline);
   font-size: 12px;
   color: var(--ods-text-3);
 }
@@ -168,12 +352,32 @@
 .link {
   color: var(--ods-link);
   text-decoration: none;
+  font-weight: 550;
+  transition: opacity 160ms ease;
 }
 
 .link:hover {
+  opacity: 0.75;
   text-decoration: underline;
 }
 
 .footerSep {
   opacity: 0.35;
+}
+
+@media (max-width: 560px) {
+  .header {
+    padding: 18px;
+  }
+
+  .heroChips {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
 }
