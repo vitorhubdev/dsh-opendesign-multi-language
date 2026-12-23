@@ -36,10 +36,11 @@ export const STOP_AT: number = 5
 export function windowLabel(durationSeconds: number): string {
   // Largest whole unit first: 604800 s is "7 天", not "168 小时".
   const days = durationSeconds / 86400
-  if (Number.isInteger(days) && days >= 1) return t('{days} 天', { days })
+  if (Number.isInteger(days) && days >= 1) return days === 1 ? t('1 天') : t('{days} 天', { days })
   const hours = durationSeconds / 3600
-  if (Number.isInteger(hours) && hours >= 1) return t('{hours} 小时', { hours })
-  return t('{minutes} 分钟', { minutes: Math.round(durationSeconds / 60) })
+  if (Number.isInteger(hours) && hours >= 1) return hours === 1 ? t('1 小时') : t('{hours} 小时', { hours })
+  const minutes = Math.round(durationSeconds / 60)
+  return minutes === 1 ? t('1 分钟') : t('{minutes} 分钟', { minutes })
 }
 
 /**
@@ -154,8 +155,9 @@ export function relativeTime(iso: string | undefined, now: number = Date.now()):
   if (!Number.isFinite(at)) return undefined
   const minutes = Math.floor((now - at) / 60_000)
   if (minutes < 1) return t('刚刚')
-  if (minutes < 60) return t('{minutes} 分钟前', { minutes })
+  if (minutes < 60) return minutes === 1 ? t('1 分钟前') : t('{minutes} 分钟前', { minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return t('{hours} 小时前', { hours })
-  return t('{days} 天前', { days: Math.floor(hours / 24) })
+  if (hours < 24) return hours === 1 ? t('1 小时前') : t('{hours} 小时前', { hours })
+  const days = Math.floor(hours / 24)
+  return days === 1 ? t('1 天前') : t('{days} 天前', { days })
 }

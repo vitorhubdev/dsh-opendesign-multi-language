@@ -20,7 +20,7 @@ import type { OpenDesignConfig } from '../config-contract.ts'
 import type { ChannelState, ExecuteAccountCommand } from './accounts-controller.ts'
 import { Badge, Button, Card, Field, Input, cx } from './ui/primitives.tsx'
 import styles from './AccountsCard.module.css'
-import { t, useUiLocale } from './i18n.ts'
+import { channelLabel, t, useUiLocale } from './i18n.ts'
 
 /** Turn one command outcome into what the card says. */
 function outcomeMessage(result: 'applied' | 'rejected' | 'unknown'): string | undefined {
@@ -77,7 +77,7 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
         }
         // Name the stage the channel reached: "未就绪" alone cannot distinguish a
         // failed mount from a namespace that never appeared.
-        setError(result === 'unknown' ? t('{message}（通道状态：{state}）', { message, state: channelState() }) : message)
+        setError(result === 'unknown' ? t('{message}（通道状态：{state}）', { message, state: channelLabel(channelState()) }) : message)
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason))
@@ -216,7 +216,7 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
           <Field label={t('账号名称')}>
             <Input value={draftName} onChange={setDraftName} placeholder={t('例如：主账号')} />
           </Field>
-          <Field label="API Key">
+          <Field label={t('API 密钥')}>
             <Input type="password" value={draftKey} onChange={setDraftKey} placeholder="sk-..." />
           </Field>
           <Field label={t('工作空间 ID（可选，仅用于以后读取额度）')}>
@@ -234,7 +234,7 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
         </div>
       ) : (
         <div>
-          <Button disabled={!editable || atCap} onClick={() => { setAdding(true); setNotice(undefined) }}>
+          <Button variant="outline" disabled={!editable || atCap} onClick={() => { setAdding(true); setNotice(undefined) }}>
             {t('添加账号')}
           </Button>
           {atCap && <p className={styles.cap}>{t('已达 {max} 个账号上限', { max: MAX_ACCOUNTS })}</p>}

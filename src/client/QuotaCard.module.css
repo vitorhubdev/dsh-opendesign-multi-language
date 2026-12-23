@@ -50,11 +50,11 @@
 
 .barLine > :first-child {
   flex: 1;
-  min-width: 60px;
+  min-width: 0;
 }
 
 .windowPercent {
-  min-width: 84px;
+  max-width: 65%;
   text-align: right;
   font-family: var(--ods-mono);
   font-size: 14px;

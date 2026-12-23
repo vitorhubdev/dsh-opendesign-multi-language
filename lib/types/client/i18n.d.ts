@@ -13,3 +13,5 @@ export declare function useUiLocale(): UiLocale;
  * @param ctx - client root context.
  */
 export declare function bindUiLocale(ctx: unknown): void;
+/** Keep detailed host diagnostics intact when there is no known channel state. */
+export declare function channelLabel(state: string): string;

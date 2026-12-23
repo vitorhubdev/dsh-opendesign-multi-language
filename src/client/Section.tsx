@@ -36,7 +36,7 @@ import type { RunUpdate, UpdateChannelState, UpdateOutcome } from './update-cont
 import { Badge, Button, Card, Row, Switch, cx } from './ui/primitives.tsx'
 import tokens from './ui/tokens.module.css'
 import styles from './Section.module.css'
-import { t, useUiLocale } from './i18n.ts'
+import { channelLabel, t, useUiLocale } from './i18n.ts'
 
 /** Props injected into the section by the registering plugin. */
 export interface OpenDesignSectionInjected {
@@ -110,7 +110,7 @@ export function OpenDesignSection({
     && Date.now() - checkedAt > 86_400_000
   // Explains an empty model picker where the status line alone was not enough:
   // "未注册" states the symptom, not the cause or the fix.
-  const routeProblem = useMemo(() => explainRouteProblem(routeState), [routeState])
+  const routeProblem = explainRouteProblem(routeState)
   const modelCount = useMemo(
     () => modelCountOf(routeState, GO_DESIGN_PLAN_MODELS.length),
     [routeState],
@@ -261,7 +261,7 @@ export function OpenDesignSection({
           <Badge tone={routeState === undefined ? 'neutral' : routeState.registered ? 'ok' : 'warn'}>
             {routeState === undefined ? t('未知') : routeState.registered ? t('已注册') : t('未注册')}
           </Badge>
-          <Badge tone="neutral">{t('{count} 个', { count: modelCount.count })}</Badge>
+          <Badge tone="neutral">{modelCount.count === 1 ? t('1 个') : t('{count} 个', { count: modelCount.count })}</Badge>
         </div>
       </header>
 
@@ -303,18 +303,20 @@ export function OpenDesignSection({
             )}
           </span>
         )}
-        {outcome !== undefined && <span className={styles.versionFoot}>{outcome.message}</span>}
-        {versionLine.stale && versionLine.writtenBy !== undefined && (
-          <span className={styles.versionFoot}>
-            {t('快照由 {by} 写入，远端数字暂不可用', { by: versionLine.writtenBy })}
-          </span>
-        )}
-        {checkedAgo !== undefined && (
-          <span className={checkedStale ? styles.versionFootWarn : styles.versionFoot}>
-            {t('上次检查：{ago}', { ago: checkedAgo })}
-          </span>
-        )}
-        <span className={styles.versionFoot}>{t('更新通道：{state}', { state: updateState() })}</span>
+        <div className={styles.versionMeta}>
+          {outcome !== undefined && <span className={styles.versionFoot}>{outcome.message}</span>}
+          {versionLine.stale && versionLine.writtenBy !== undefined && (
+            <span className={styles.versionFoot}>
+              {t('快照由 {by} 写入，远端数字暂不可用', { by: versionLine.writtenBy })}
+            </span>
+          )}
+          {checkedAgo !== undefined && (
+            <span className={checkedStale ? styles.versionFootWarn : styles.versionFoot}>
+              {t('上次检查：{ago}', { ago: checkedAgo })}
+            </span>
+          )}
+          <span className={styles.versionFoot}>{t('更新通道：{state}', { state: channelLabel(updateState()) })}</span>
+        </div>
       </div>
 
       {snapshot.status === 'loading' && (
@@ -362,7 +364,7 @@ export function OpenDesignSection({
       )}
 
       <section className={styles.group} aria-labelledby="odg-group-general">
-        <h2 className={styles.groupTitle} id="odg-group-general">{t('Geral')}</h2>
+        <h2 className={styles.groupTitle} id="odg-group-general">{t('常规')}</h2>
         <Card
           title={t('启用 OpenDesign Go')}
           description={t('关闭后，本插件提供的模型会从会话选择器中移除。')}
@@ -407,7 +409,7 @@ export function OpenDesignSection({
       </section>
 
       <section className={styles.group} aria-labelledby="odg-group-accounts">
-        <h2 className={styles.groupTitle} id="odg-group-accounts">{t('Contas e modelos')}</h2>
+        <h2 className={styles.groupTitle} id="odg-group-accounts">{t('账号与模型')}</h2>
         <div className={styles.stack}>
           <AccountsCard form={form} config={value} editable={editable} execute={execute} channelState={channelState} />
 
@@ -416,7 +418,7 @@ export function OpenDesignSection({
       </section>
 
       <section className={styles.group} aria-labelledby="odg-group-usage">
-        <h2 className={styles.groupTitle} id="odg-group-usage">{t('Consumo')}</h2>
+        <h2 className={styles.groupTitle} id="odg-group-usage">{t('用量与额度')}</h2>
         <div className={styles.grid}>
           <QuotaCard
             snapshot={usage}
@@ -438,7 +440,7 @@ export function OpenDesignSection({
       </section>
 
       <section className={styles.group} aria-labelledby="odg-group-diagnostics">
-        <h2 className={styles.groupTitle} id="odg-group-diagnostics">{t('Diagnóstico')}</h2>
+        <h2 className={styles.groupTitle} id="odg-group-diagnostics">{t('诊断')}</h2>
         <div className={styles.grid}>
           <Card
             title={t('额度来源')}
@@ -474,11 +476,11 @@ export function OpenDesignSection({
             ) : (
               <>
                 <p className={styles.routeLine}>
-                  <span>{t('启用={value}', { value: String(routeState.enabled) })}</span>
+                  <span>{routeState.enabled ? t('已启用') : t('已停用')}</span>
                   <span className={styles.footerSep}>·</span>
                   <span>{t('凭据={state}（{ref}）', { state: routeState.credentialResolved ? t('已解析') : t('未解析'), ref: routeState.triedRef || t('无') })}</span>
                   <span className={styles.footerSep}>·</span>
-                  <span>{t('声明模型 {count} 个', { count: modelCount.count })}</span>
+                  <span>{modelCount.count === 1 ? t('声明模型 1 个') : t('声明模型 {count} 个', { count: modelCount.count })}</span>
                   {routeState.lastError !== undefined && (
                     <>
                       <span className={styles.footerSep}>·</span>

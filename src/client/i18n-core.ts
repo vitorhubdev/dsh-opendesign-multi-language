@@ -27,13 +27,29 @@ function interpolate(template: string, params?: Record<string, string | number>)
 
 /** English dictionary. Keys are the Chinese source strings. */
 export const en: Record<string, string> = {
+  '已启用': 'Enabled',
+  '已停用': 'Disabled',
+  '1 次请求 · 估算 {cost}': '1 request · estimated {cost}',
+  '本次有 1 次请求未计入金额。': '1 request was excluded from the cost estimate.',
+  'API 密钥': 'API key',
+  '已就绪': 'ready',
+  '连接中': 'connecting',
+  '服务方法不可用': 'service methods unavailable',
+  '1 个': '1 model',
+  '声明模型 1 个': '1 model advertised',
+  '1 天': '1 day',
+  '1 小时': '1 hour',
+  '1 分钟': '1 minute',
+  '1 天前': '1 day ago',
+  '1 小时前': '1 hour ago',
+  '1 分钟前': '1 minute ago',
   // ── Section ────────────────────────────────────────────────────────────
   '选择会话中显示的 OpenDesign Go 模型，并调整其设置。':
     'Choose which OpenDesign Go models appear in conversations, and adjust their settings.',
-  'Geral': 'General',
-  'Contas e modelos': 'Accounts & models',
-  'Consumo': 'Usage & quota',
-  'Diagnóstico': 'Diagnostics',
+  '常规': 'General',
+  '账号与模型': 'Accounts & models',
+  '用量与额度': 'Usage & quota',
+  '诊断': 'Diagnostics',
   '本机 {version}': 'Local {version}',
   '未知': 'unknown',
   '有新版本': 'Update available',
@@ -96,7 +112,6 @@ export const en: Record<string, string> = {
   '未注册': 'Not registered',
   '宿主尚未上报路由状态。重启后若仍为空，说明插件未完成激活。':
     'The host has not reported the route status yet. If it is still empty after a restart, the plugin did not finish activating.',
-  '启用={value}': 'Enabled={value}',
   '凭据={state}（{ref}）': 'Credentials={state} ({ref})',
   '已解析': 'resolved',
   '未解析': 'not resolved',
@@ -327,13 +342,29 @@ export const en: Record<string, string> = {
 
 /** Brazilian Portuguese dictionary. Keys are the Chinese source strings. */
 export const pt: Record<string, string> = {
+  '已启用': 'Ativado',
+  '已停用': 'Desativado',
+  '1 次请求 · 估算 {cost}': '1 requisição · estimativa de {cost}',
+  '本次有 1 次请求未计入金额。': 'Uma requisição ficou fora da estimativa de custo.',
+  'API 密钥': 'Chave de API',
+  '已就绪': 'pronto',
+  '连接中': 'conectando',
+  '服务方法不可用': 'métodos do serviço indisponíveis',
+  '1 个': '1 modelo',
+  '声明模型 1 个': '1 modelo declarado',
+  '1 天': '1 dia',
+  '1 小时': '1 hora',
+  '1 分钟': '1 minuto',
+  '1 天前': 'há 1 dia',
+  '1 小时前': 'há 1 hora',
+  '1 分钟前': 'há 1 minuto',
   // ── Section ────────────────────────────────────────────────────────────
   '选择会话中显示的 OpenDesign Go 模型，并调整其设置。':
     'Escolha os modelos OpenDesign Go exibidos nas conversas e ajuste suas configurações.',
-  'Geral': 'Geral',
-  'Contas e modelos': 'Contas e modelos',
-  'Consumo': 'Consumo',
-  'Diagnóstico': 'Diagnóstico',
+  '常规': 'Geral',
+  '账号与模型': 'Contas e modelos',
+  '用量与额度': 'Consumo',
+  '诊断': 'Diagnóstico',
   '本机 {version}': 'Local {version}',
   '未知': 'desconhecido',
   '有新版本': 'Nova versão disponível',
@@ -350,21 +381,21 @@ export const pt: Record<string, string> = {
   '正在读取配置…': 'Carregando configuração…',
   '重新加载': 'Recarregar',
   '⚠ 宿主没有注册本插件的配置项':
-    '⚠ O host não registrou a entrada de configuração deste plugin',
+    '⚠ O DSH não registrou a entrada de configuração deste plugin',
   '最可能是': 'Provavelmente ',
   '插件没有激活': 'o plugin não está ativo',
   '：配置值与已装版本不匹配时，宿主会拒绝加载整条配置，并在日志留下 ':
-    ': quando a configuração não corresponde à versão instalada, o host recusa carregar toda a entrada e registra no log ',
+    ': quando a configuração não corresponde à versão instalada, o DSH recusa carregar toda a entrada e registra no log ',
   '本版本支持的协议值是 ': 'Os valores de protocolo aceitos por esta versão são ',
   '，可与 profile 里的 ': ', que podem ser comparados com ',
-  ' 比对。': ' no profile.',
+  ' 比对。': ' no perfil.',
   '插件刚装完还没重启桌面端——刷新界面不生效。':
     'O plugin acabou de ser instalado e o app desktop ainda não foi reiniciado — atualizar a interface não resolve.',
   'profile 的': 'O',
-  '缺少': 'do profile não contém',
+  '缺少': 'do perfil não contém',
   '。': '. ',
   '，或该条目被禁用。': ', ou essa entrada está desativada.',
-  '确认方法：在宿主日志（': 'Para confirmar, procure no log do host (',
+  '确认方法：在宿主日志（': 'Para confirmar, procure no log do DSH (',
   '）里搜': ') por ',
   '与': ' e ',
   '。诊断：': '. Diagnóstico: ',
@@ -387,17 +418,16 @@ export const pt: Record<string, string> = {
   '使用本机 OpenDesign 的登录凭证':
     'Usar as credenciais de login do OpenDesign local',
   '装过并登录过 OpenDesign 桌面端时，勾选即可读到真实额度，无需再填凭据。只用 API Key 就保持关闭。':
-    'Se você instalou e fez login no app desktop do OpenDesign, ative para ler a cota real sem preencher credenciais. Deixe desligado se usa apenas a API Key.',
+    'Se você instalou e fez login no app desktop do OpenDesign, ative para ler a cota real sem preencher credenciais. Deixe desligado se usa apenas a chave de API.',
   '读取方式：调用 OpenDesign 桌面端自带的 vela 命令行。该命令是官方私有接口，若 OpenDesign 升级后格式变化，这里会显示失败原因而不是给出错误数字。':
     'Como lê: chama a ferramenta de linha de comando vela incluída no app desktop do OpenDesign. Esse comando é uma interface oficial privada; se o formato mudar após uma atualização do OpenDesign, esta página mostra o motivo da falha em vez de números errados.',
   '路由状态': 'Status da rota',
   '本插件在宿主里的注册结果，与额度无关。':
-    'Resultado do registro deste plugin no host; não tem relação com a cota.',
+    'Resultado do registro deste plugin no DSH; não tem relação com a cota.',
   '已注册': 'Registrado',
   '未注册': 'Não registrado',
   '宿主尚未上报路由状态。重启后若仍为空，说明插件未完成激活。':
-    'O host ainda não informou o status da rota. Se continuar vazio após reiniciar, o plugin não concluiu a ativação.',
-  '启用={value}': 'Ativado={value}',
+    'O DSH ainda não informou o status da rota. Se continuar vazio após reiniciar, o plugin não concluiu a ativação.',
   '凭据={state}（{ref}）': 'Credenciais={state} ({ref})',
   '已解析': 'resolvida',
   '未解析': 'não resolvida',
@@ -405,47 +435,47 @@ export const pt: Record<string, string> = {
   '声明模型 {count} 个': '{count} modelos declarados',
   '失败：{error}': 'Falha: {error}',
   '宿主缓存的是 {cached} 个，与本版本的 {live} 个不一致。缓存只在写回成功时刷新，而写回要抢 profile 的写锁；上面的数字以本版本目录为准。':
-    'O host tem {cached} em cache, diferente dos {live} desta versão. O cache só é atualizado quando a gravação funciona, e gravar exige o lock do profile; o número acima segue o catálogo desta versão.',
+    'O DSH tem {cached} em cache, diferente dos {live} desta versão. O cache só é atualizado quando a gravação funciona, e gravar exige acesso exclusivo ao perfil; o número acima segue o catálogo desta versão.',
   'GitHub 仓库 · 欢迎 Star ★': 'Repositório no GitHub · Stars são bem-vindas ★',
   '文档': 'Documentação',
   '反馈问题': 'Relatar um problema',
 
   // ── AccountsCard ───────────────────────────────────────────────────────
   '宿主拒绝了这次修改，请检查填写内容':
-    'O host rejeitou esta alteração; verifique os dados preenchidos',
+    'O DSH rejeitou esta alteração; verifique os dados preenchidos',
   '未能确认写入结果：通道可能未就绪，请刷新后核对账号列表':
     'Não foi possível confirmar a gravação: o canal pode não estar pronto; atualize e confira a lista de contas',
   '{message}（通道状态：{state}）': '{message} (estado do canal: {state})',
   '请输入账号名称': 'Digite um nome para a conta',
-  '请输入 API Key': 'Digite uma API Key',
+  '请输入 API Key': 'Digite uma chave de API',
   '已添加账号，请确认已保存': 'Conta adicionada; confirme se foi salva',
-  '请输入新的 API Key': 'Digite a nova API Key',
-  '已更新 Key': 'Key atualizada',
+  '请输入新的 API Key': 'Digite a nova chave de API',
+  '已更新 Key': 'Chave atualizada',
   '账号': 'Contas',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
-    'Cada conta é uma assinatura OpenDesign independente. Várias Keys no mesmo workspace compartilham a mesma cota, então várias contas significam “comprar mais planos Go”, e não “dividir uma assinatura em várias chaves”.',
+    'Cada conta é uma assinatura OpenDesign independente. As chaves do mesmo espaço de trabalho compartilham a cota. Para ampliar a cota, use contas com assinaturas separadas.',
   '{count} 个 · 当前 {name}': '{count} no total · atual: {name}',
   '未配置': 'não configurado',
   '当前': 'Atual',
   '设为当前': 'Definir como atual',
   '取消': 'Cancelar',
-  '更换 Key': 'Trocar Key',
+  '更换 Key': 'Trocar chave',
   '移除': 'Remover',
-  '新的 API Key': 'Nova API Key',
-  '保存 Key': 'Salvar Key',
+  '新的 API Key': 'Nova chave de API',
+  '保存 Key': 'Salvar chave',
   '账号名称': 'Nome da conta',
   '例如：主账号': 'Ex.: Conta principal',
   '工作空间 ID（可选，仅用于以后读取额度）':
-    'ID do workspace (opcional, usado apenas para ler a cota depois)',
+    'ID do espaço de trabalho (opcional, usado apenas para ler a cota depois)',
   'Key 由宿主凭据服务保存，页面不会回显已保存的密钥；引用名由插件自动分配。':
-    'A Key é guardada pelo serviço de credenciais do host; esta página nunca exibe chaves salvas. O nome de referência é atribuído automaticamente pelo plugin.',
+    'O DSH guarda a chave e o plugin gera o nome de referência. Esta página não exibe as chaves salvas.',
   '保存中…': 'Salvando…',
   '确认': 'Confirmar',
   '添加账号': 'Adicionar conta',
   '已达 {max} 个账号上限': 'Limite de {max} contas atingido',
 
   // ── ModelsCard ─────────────────────────────────────────────────────────
-  '宿主拒绝了这次修改': 'O host rejeitou esta alteração',
+  '宿主拒绝了这次修改': 'O DSH rejeitou esta alteração',
   '已启用 {model}': '{model} ativado',
   '已停用 {model}': '{model} desativado',
   '上下文窗口需为 {min}–{max} 之间的整数':
@@ -457,13 +487,13 @@ export const pt: Record<string, string> = {
   '可用模型': 'Modelos disponíveis',
   '{count} 个': '{count} modelos',
   '关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。':
-    'Quando desativado, o modelo deixa de aparecer no seletor de modelos das conversas, mas ainda pode ser chamado diretamente pela API. Os parâmetros padrão vêm das especificações publicadas por cada fabricante; deixe em branco para usá-los.',
+    'Desative um modelo para ocultá-lo nas conversas. Ele continua disponível pela API. Campos em branco usam os valores do fabricante.',
   '可用输入 = 上下文 − min(输出上限, 上下文/4)。网关按「输入 + max_tokens ≤ 上下文」判超限，而会话界面只量输入，把这个差额算进去才不会在长对话里突然被拒。':
-    'Entrada utilizável = contexto − min(limite de saída, contexto/4). O gateway recusa quando “entrada + max_tokens > contexto”, mas a interface da conversa só mede a entrada; considerar essa diferença evita recusas repentinas em conversas longas.',
+    'A entrada disponível é o contexto menos o menor valor entre o limite de saída e ¼ do contexto. O gateway recusa pedidos quando a entrada somada a max_tokens ultrapassa o contexto.',
   '在模型列表中停用 {model}': 'Desativar {model} na lista de modelos',
   '在模型列表中启用 {model}': 'Ativar {model} na lista de modelos',
   '上下文 {value}': 'Contexto {value}',
-  '（可用输入 {value}）': ' (entrada utilizável {value})',
+  '（可用输入 {value}）': ' (entrada disponível {value})',
   '输出 {value}': 'saída {value}',
   '（已改）': '(alterado)',
   '参数未收录': 'parâmetros não catalogados',
@@ -474,7 +504,7 @@ export const pt: Record<string, string> = {
   '输出上限 max_tokens': 'Limite de saída (max_tokens)',
   '保存': 'Salvar',
   '两项都留空 = 恢复官方值':
-    'Deixe os dois em branco = restaurar valores oficiais',
+    'Deixe os dois campos em branco para restaurar os valores oficiais.',
 
   // ── QuotaCard ──────────────────────────────────────────────────────────
   '{label}额度': 'Cota de {label}',
@@ -505,7 +535,7 @@ export const pt: Record<string, string> = {
   '并发 10（按 2026-10-19 官方口径）':
     'Concorrência 10 (critério oficial de 2026-10-19)',
   '本周期已扣 {usd} 美元（按 {rate} credits = $1 折算）':
-    'Cobrado neste período: ${usd} (convertido a {rate} credits = $1)',
+    'Cobrado neste período: ${usd} (convertido a {rate} créditos = $1)',
   '经本插件 {usd} 美元（按厂商单价估算，不含官方客户端与其他工具）':
     '${usd} por este plugin (estimado pelos preços do fabricante, sem o cliente oficial e outras ferramentas)',
 
@@ -522,13 +552,13 @@ export const pt: Record<string, string> = {
   '（相当于月额度的 {percent}%）': ' ({percent}% da franquia mensal)',
   '— 外推值，仅作参考': '— projeção, apenas para referência',
   '月总额度取官方页的宣传值；窗口读数按 10,000 credits/美元折算，两者相差约 3.7 倍，口径以窗口为准（见 docs/quota.md）':
-    'A franquia mensal usa o valor anunciado na página oficial; as leituras das janelas são convertidas a 10.000 credits por dólar, cerca de 3,7× de diferença — vale o que a janela mostra (veja docs/quota.md)',
+    'A franquia mensal usa o valor anunciado na página oficial; as leituras das janelas são convertidas a 10.000 créditos por dólar, cerca de 3,7× de diferença — vale o que a janela mostra (veja docs/quota.md)',
   '对齐当前周期': 'Alinhar período atual',
   '等价 API 成本（仅供参考）': 'Custo equivalente de API (apenas referência)',
   '实测 {value}': 'Medido {value}',
   '暂无数据': 'Sem dados',
   '按各厂商公开单价估算；套餐按 credits 计费且缓存输入占比不同，此值仅供参考，不代表账单。':
-    'Estimado pelos preços públicos de cada fabricante; o plano é cobrado em credits e a proporção de entrada em cache varia, então este valor é apenas referência e não representa a fatura.',
+    'Estimado pelos preços públicos de cada fabricante; o plano é cobrado em créditos e a proporção de entrada em cache varia, então este valor é apenas referência e não representa a fatura.',
   '自 {at} 起的增量': 'Aumento desde {at}',
   '套餐 {plan} · 实测 {measured}': 'Plano {plan} · medido {measured}',
   ' · 比值 {ratio}': ' · proporção {ratio}',
@@ -540,8 +570,8 @@ export const pt: Record<string, string> = {
     'Ainda não há requisições feitas por este plugin. Aqui só contam as chamadas roteadas por este plugin; o uso de outros provedores e do cliente oficial do OpenDesign não entra.',
   '本地用量 · 近 30 天': 'Uso local · últimos 30 dias',
   '本次有 {count} 次请求未计入金额。':
-    '{count} requisições deste relatório ficaram sem valor.',
-  '{count} 次请求 · 估算 {cost}': '{count} requisições · estimado {cost}',
+    '{count} requisições ficaram fora da estimativa de custo.',
+  '{count} 次请求 · 估算 {cost}': '{count} requisições · estimativa de {cost}',
   '另有 {count} 次历史调用（{cost}）未经过本插件，从会话日志补算。':
     'Além disso, {count} chamadas anteriores ({cost}) que não passaram por este plugin, recuperadas dos logs de sessão.',
   '这些是插件做出来之前，用 DSH 自定义模型直连 OpenDesign 的消耗；缓存读 {k}k token 已计入。':
@@ -568,11 +598,11 @@ export const pt: Record<string, string> = {
   '「启用 OpenDesign Go」开关是关的，打开它即可':
     'A chave “Ativar OpenDesign Go” está desligada; basta ligá-la',
   '凭据 {ref} 没有解析到，检查 API Key 是否已保存':
-    'As credenciais {ref} não foram resolvidas; verifique se a API Key foi salva',
+    'As credenciais {ref} não foram resolvidas; verifique se a chave de API foi salva',
   '（未配置）': '(não configurado)',
   '插件条目可能没有完整注册：profile 的 dsh.profile.bundles 缺少 dsh-opendesign-multi-language，卸载后重装一次':
-    'A entrada do plugin pode não estar totalmente registrada: o dsh.profile.bundles do profile não tem dsh-opendesign-multi-language; desinstale e reinstale uma vez',
-  '宿主报告：{error}': 'O host informa: {error}',
+    'A entrada do plugin pode não estar totalmente registrada: o dsh.profile.bundles do perfil não tem dsh-opendesign-multi-language; desinstale e reinstale uma vez',
+  '宿主报告：{error}': 'O DSH informa: {error}',
   '模型没有注册，会话的模型选择器里看不到它们':
     'Os modelos não estão registrados e não aparecem no seletor de modelos das conversas',
 
@@ -580,12 +610,12 @@ export const pt: Record<string, string> = {
   '该版本要求的 DSH 版本高于当前运行版本':
     'Esta versão exige um DSH mais novo que o atual',
   '宿主不允许本页面管理这个包':
-    'O host não permite que esta página gerencie este pacote',
-  '宿主认为这个包不能移除': 'O host considera este pacote não removível',
+    'O DSH não permite que esta página gerencie este pacote',
+  '宿主认为这个包不能移除': 'O DSH considera este pacote não removível',
   '这个版本刚发布，尚未通过 pnpm 的最短发布时长检查；等几小时后再试':
     'Esta versão acabou de ser publicada e ainda não passou da verificação de idade mínima do pnpm; tente novamente em algumas horas',
   '宿主拒绝：{code}': 'Host recusou: {code}',
-  '宿主未说明原因': 'O host não informou o motivo',
+  '宿主未说明原因': 'O DSH não informou o motivo',
   '已装好 {version}，重启 DSH 后生效':
     'Instalado {version}; reinicie o DSH para aplicar',
   '已更新到 {version}': 'Atualizado para {version}',
@@ -595,7 +625,7 @@ export const pt: Record<string, string> = {
   '更新到 {to} 失败，已恢复 {from}：{reason}':
     'Falha ao atualizar para {to}; {from} foi restaurado: {reason}',
   '宿主未提供插件管理器（remote.pluginManager）':
-    'O host não forneceu o gerenciador de plugins (remote.pluginManager)',
+    'O DSH não forneceu o gerenciador de plugins (remote.pluginManager)',
   '读不到可用版本（{problem}）：{reason}':
     'Não foi possível ler as versões disponíveis ({problem}): {reason}',
   'registry 上没有比 {installed} 更新的 {version}':
@@ -617,11 +647,11 @@ export const pt: Record<string, string> = {
   '{days} 天': '{days} dias',
   '{hours} 小时': '{hours} horas',
   '{minutes} 分钟': '{minutes} minutos',
-  '重置时间未知': 'Horário de reset desconhecido',
-  '即将重置': 'Reseta em breve',
-  '{days}天 {hours}小时后重置': 'Reseta em {days}d {hours}h',
-  '{hours}小时 {rest}分后重置': 'Reseta em {hours}h {rest}min',
-  '{rest}分钟后重置': 'Reseta em {rest} min',
+  '重置时间未知': 'Horário de renovação desconhecido',
+  '即将重置': 'Renova em breve',
+  '{days}天 {hours}小时后重置': 'Renova em {days}d {hours}h',
+  '{hours}小时 {rest}分后重置': 'Renova em {hours}h {rest}min',
+  '{rest}分钟后重置': 'Renova em {rest} min',
   '刚刚': 'agora mesmo',
   '{minutes} 分钟前': 'há {minutes} minutos',
   '{hours} 小时前': 'há {hours} horas',

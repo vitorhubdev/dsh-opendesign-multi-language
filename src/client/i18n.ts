@@ -7,7 +7,7 @@
  * @module dsh-opendesign-go/client/i18n
  */
 import { useSyncExternalStore } from 'react'
-import { getUiLocale, mapLocale, setUiLocale, subscribeUiLocale } from './i18n-core.ts'
+import { t, getUiLocale, mapLocale, setUiLocale, subscribeUiLocale } from './i18n-core.ts'
 import type { UiLocale } from './i18n-core.ts'
 
 export { en, getUiLocale, mapLocale, pt, setUiLocale, subscribeUiLocale, t, zh } from './i18n-core.ts'
@@ -63,4 +63,15 @@ export function bindUiLocale(ctx: unknown): void {
     return
   }
   follow(host)
+}
+
+/** Keep detailed host diagnostics intact when there is no known channel state. */
+export function channelLabel(state: string): string {
+  switch (state) {
+    case 'ready': return t('已就绪')
+    case 'mounting': return t('连接中')
+    case 'namespace present but methods missing':
+    case 'namespaces present but methods missing': return t('服务方法不可用')
+    default: return state
+  }
 }

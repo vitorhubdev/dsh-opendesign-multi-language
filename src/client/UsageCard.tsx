@@ -57,10 +57,14 @@ export function UsageCard({ report }: { readonly report: UsageReport | undefined
   return (
     <Card
       title={t('本地用量 · 近 30 天')}
-      description={report.unpricedCalls > 0 ? t('本次有 {count} 次请求未计入金额。', { count: report.unpricedCalls }) : undefined}
+      description={report.unpricedCalls === 1
+        ? t('本次有 1 次请求未计入金额。')
+        : report.unpricedCalls > 0 ? t('本次有 {count} 次请求未计入金额。', { count: report.unpricedCalls }) : undefined}
       actions={(
-        <span className={styles.headCell}>
-          {t('{count} 次请求 · 估算 {cost}', { count: report.calls, cost: money(report.costUsd) })}
+        <span className={styles.summary}>
+          {report.calls === 1
+            ? t('1 次请求 · 估算 {cost}', { cost: money(report.costUsd) })
+            : t('{count} 次请求 · 估算 {cost}', { count: report.calls, cost: money(report.costUsd) })}
         </span>
       )}
     >
@@ -82,13 +86,13 @@ export function UsageCard({ report }: { readonly report: UsageReport | undefined
         <span className={cx(styles.headCell, styles.num)}>{t('估算')}</span>
 
         {report.models.map((row) => (
-          <span key={row.model} style={{ display: 'contents' }}>
+          <span key={row.model} className={styles.usageRow}>
             <span className={cx(styles.cell, styles.model)} title={row.model}>{row.model}</span>
-            <span className={cx(styles.cell, styles.num)}>
+            <span data-label={t('输入 / 输出')} className={cx(styles.num, styles.cell)}>
               {tokens(row.inputTokens)} / {tokens(row.outputTokens)}
             </span>
-            <span className={cx(styles.cell, styles.num)}>{row.calls}</span>
-            <span className={cx(styles.cell, styles.num)}>
+            <span data-label={t('请求')} className={cx(styles.num, styles.cell)}>{row.calls}</span>
+            <span data-label={t('估算')} className={cx(styles.num, styles.cell)}>
               {row.unpricedCalls === row.calls ? t('未定价') : money(row.costUsd)}
             </span>
           </span>

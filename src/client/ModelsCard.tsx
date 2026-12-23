@@ -1,14 +1,4 @@
-/**
- * Model list with editable request parameters.
- *
- * Layout rule: every row is a strict vertical stack of independent blocks —
- *   1. header line: switch + model name (one line, truncated with ellipsis)
- *   2. meta line:   model id  +  compact specs text  +  Edit button (right)
- * No element ever shares a line box with another except inline siblings with
- * `display: inline-block` and explicit vertical-align. Model name can NEVER
- * overlap specs or switch at ANY width. Compact typography (12.5px / 11px) and
- * a deeper dark surface with brighter text for legibility.
- */
+/* Model names and limits wrap independently. The editor occupies the full row. */
 import { memo, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -30,7 +20,7 @@ import type { ModelParamOverride } from '../model-params.ts'
 import { usableInputTokens } from '../output-budget.ts'
 import { Button, Card, Field, Input } from './ui/primitives.tsx'
 import { Switch } from './controls.tsx'
-import { t } from './i18n.ts'
+import { t, useUiLocale } from './i18n.ts'
 import styles from './ModelsCard.module.css'
 
 /** Compact token count, e.g. 1048000 → 1.05M. */
@@ -71,6 +61,7 @@ const ModelRow = memo(function ModelRow({
   onDraftMax,
   onSave,
 }: ModelRowProps): ReactElement {
+  useUiLocale()
   const base = MODEL_DEFAULTS[model.id]
   const undocumented = base === undefined
   const effective = base ?? GENERIC_DEFAULTS
@@ -97,34 +88,36 @@ const ModelRow = memo(function ModelRow({
         {override !== undefined && <span className={styles.editedBadge}>{t('（已改）')}</span>}
       </div>
 
-      {/* Line 2: model id on the left, specs text right after, Edit button on far right */}
+      {/* Line 2: model id and token limits */}
       <div className={styles.rowFoot}>
         <span className={styles.modelId} title={model.id}>{model.id}</span>
         {model.imageGeneration !== true && (
           <span className={styles.specs}>
-            {ctxText}{usableText !== undefined ? ` (in ${usableText})` : ''} · {maxText} out
+            {t('上下文 {value}', { value: ctxText })}
+            {usableText !== undefined && t('（可用输入 {value}）', { value: usableText })}
+            {' · '}<span className={styles.output}>{t('输出 {value}', { value: maxText })}</span>
           </span>
         )}
         {undocumented && <span className={styles.generic}>{t('参数未收录')}</span>}
-        {model.imageGeneration !== true && (
-          <span className={styles.actionSlot}>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={!editable}
-              onClick={() => {
-                if (isEditing) {
-                  onCancelEdit()
-                  return
-                }
-                onEditStart(model.id)
-              }}
-            >
-              {isEditing ? t('取消') : t('改参数')}
-            </Button>
-          </span>
-        )}
       </div>
+      {model.imageGeneration !== true && (
+        <span className={styles.actionSlot}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!editable}
+            onClick={() => {
+              if (isEditing) {
+                onCancelEdit()
+                return
+              }
+              onEditStart(model.id)
+            }}
+          >
+            {isEditing ? t('取消') : t('改参数')}
+          </Button>
+        </span>
+      )}
 
       {model.imageGeneration !== true && undocumented && (
         <p className={styles.hint}>
@@ -170,6 +163,7 @@ export function ModelsCard({ form, config, editable }: {
   readonly config: OpenDesignConfig | undefined
   readonly editable: boolean
 }): ReactElement {
+  useUiLocale()
   const overrides = useMemo(() => parseModelParams(config?.modelParamsJson), [config?.modelParamsJson])
   const catalog = useMemo(() => parseCatalog(config?.catalogJson), [config?.catalogJson])
   const rows = useMemo(() => catalogRowsOf(catalog), [catalog])
@@ -258,7 +252,7 @@ export function ModelsCard({ form, config, editable }: {
   return (
     <Card
       title={t('可用模型')}
-      actions={<span className={styles.cap}>{t('{count} 个', { count: rows.length })}</span>}
+      actions={<span className={styles.cap}>{rows.length === 1 ? t('1 个') : t('{count} 个', { count: rows.length })}</span>}
       description={(
         <>
           <span>{t('关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。')}</span>

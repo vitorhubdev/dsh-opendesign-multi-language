@@ -5,7 +5,8 @@
  */
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setUiLocale } from '../src/client/i18n.ts'
 import { ModelsCard } from '../src/client/ModelsCard.tsx'
 import type { OpenDesignConfig } from '../src/config-contract.ts'
 import type { ConfigForm } from '../src/client/form.ts'
@@ -87,5 +88,22 @@ describe('ModelsCard catalog', () => {
     const html = render(catalog([]))
     expect(html).toContain('0 个')
     expect(html).not.toContain('DeepSeek V4.1 Flash')
+  })
+})
+
+describe('localized model list', () => {
+  afterEach(() => { setUiLocale('zh') })
+
+  it.each([
+    ['pt', '1 modelo', 'Contexto', 'entrada disponível', 'saída', 'Editar parâmetros'],
+    ['en', '1 model', 'Context', 'usable input', 'output', 'Edit parameters'],
+    ['zh', '1 个', '上下文', '可用输入', '输出', '改参数'],
+  ] as const)('renders limits and actions in %s', (locale, count, context, input, output, edit) => {
+    setUiLocale(locale)
+    const html = render(catalog(['deepseek-v4.1-flash']))
+    expect(html).toContain('>' + count + '<')
+    for (const label of [context, input, output, edit]) expect(html).toContain(label)
+    expect(html).not.toContain('(in ')
+    expect(html).not.toContain('k out')
   })
 })

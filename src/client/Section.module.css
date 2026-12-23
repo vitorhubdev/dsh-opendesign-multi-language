@@ -1,18 +1,11 @@
-/**
- * Page frame for the settings surface (0.2.1 — native shell material).
- *
- * Matches the host's own settings sections: a compact title, group labels in
- * 13px medium text, and cards using the host's `--dsw-alias-settings-card-fill`
- * and `--dsw-alias-settings-card-stroke` tokens with `--dsw-radius-xl`. No
- * glass blur filters on the page cards — they cost GPU compositing time on
- * every scroll and are unnecessary on the shell's opaque settings background.
- * Container queries adapt every card to the settings pane width, and
- * `.section` / `.card` / `.row` force `flex-shrink: 0` so flex ancestors in the
- * settings modal never compress cards into overlapping text.
- */
+/* Keep the settings page at its natural height inside the scrolling DSH pane. */
 
 .page {
-  container-type: inline-size;
+  flex: none;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.5;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -47,8 +40,8 @@
 
 .title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 22px;
+  font-weight: 650;
   line-height: 26px;
   letter-spacing: -0.01em;
   color: var(--ods-text);
@@ -76,21 +69,28 @@
   flex-shrink: 0;
   gap: 10px;
   min-width: 0;
-  margin-top: 16px;
-}
-
-.group:first-of-type {
-  margin-top: 4px;
+  margin-top: 24px;
 }
 
 .groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 22px;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ods-text);
+}
+
+.groupTitle::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--ods-accent);
 }
 
 .grid {
@@ -170,7 +170,8 @@
    shell's SegmentedControl, instead of three disconnected buttons. */
 .protocolPicker {
   display: inline-flex;
-  flex-wrap: nowrap;
+  box-sizing: border-box;
+  gap: 2px;
   max-width: 100%;
   padding: 2px;
   border-radius: var(--dsw-radius-md, 12px);
@@ -178,8 +179,9 @@
   border: 0.5px solid var(--ods-border);
 }
 
-.protocolPicker > * {
-  border-radius: 10px;
+.protocolPicker > button {
+  box-shadow: none;
+  border-radius: 9px;
 }
 
 .routeLine {
@@ -203,7 +205,7 @@
   gap: 4px 6px;
   padding: 10px 14px;
   border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--ods-border));
-  border-radius: var(--dsw-radius-xl, 20px);
+  border-radius: var(--ods-radius-sm);
   background: var(--dsw-alias-settings-card-fill, var(--ods-surface));
   font-size: 12px;
   line-height: 1.6;
@@ -215,7 +217,7 @@
 }
 
 .versionBarQuiet {
-  opacity: 0.9;
+  color: var(--ods-text-2);
 }
 
 .versionNumber {
@@ -232,17 +234,23 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: 4px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.versionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 2px 16px;
 }
 
 .versionFoot {
-  width: 100%;
   font-size: 12px;
   color: var(--ods-text-3);
 }
 
 .versionFootWarn {
-  width: 100%;
   font-size: 12px;
   color: var(--ods-warn);
 }
@@ -276,8 +284,9 @@
   opacity: 0.35;
 }
 
-@media (max-width: 460px) {
+@container (max-width: 360px) {
   .protocolPicker {
-    flex-wrap: wrap;
+    width: 100%;
+    flex-direction: column;
   }
 }

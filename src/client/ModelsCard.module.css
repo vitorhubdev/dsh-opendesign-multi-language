@@ -1,30 +1,22 @@
-/**
- * Model list: zero-overlap two-line row layout, compact type, deep dark surface.
- *
- * Every row is a normal block (`display: block`) containing two block lines:
- *   .rowHead -> flex line: [ switch slot ] [ model name ... ellipsis ] [ edited tag ]
- *   .rowFoot -> flex line: [ model id ] [ specs ] ... [ Edit button ]
- * Both lines are independent block children of `.model`, so one line's height
- * is ALWAYS reserved before the next line starts. Overlap is structurally
- * impossible — even if container queries, flex or grid were disabled.
- */
-
+/* The action spans the name and limits. At narrow widths it gets its own row. */
 .list {
   display: block;
   width: 100%;
   box-sizing: border-box;
   border: 0.5px solid var(--ods-border);
   border-radius: var(--dsw-radius-md, 12px);
-  background: var(--ods-panel-bg, #121214);
-  overflow: hidden;
+  background: var(--ods-surface);
 }
 
 .model {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
   width: 100%;
   box-sizing: border-box;
   min-width: 0;
-  padding: 9px 12px;
+  padding: 12px;
   border-top: 0.5px solid var(--ods-border);
   background: transparent;
 }
@@ -33,11 +25,22 @@
   border-top: 0;
 }
 
-/* Line 1 */
+.model:hover {
+  background: color-mix(in srgb, var(--ods-accent) 4%, transparent);
+}
+
+.rowHead, .rowFoot {
+  grid-column: 1;
+}
+
+.hint, .editor {
+  grid-column: 1 / -1;
+}
+
 .rowHead {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   width: 100%;
   min-width: 0;
@@ -48,30 +51,23 @@
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  flex-shrink: 0;
   line-height: 0;
-  width: 36px;
-  height: 20px;
 }
 
 .modelName {
   display: block;
-  flex: 1 1 auto;
+  flex: 1 1 110px;
   min-width: 0;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 18px;
   letter-spacing: -0.005em;
-  color: var(--ods-bright-text, #fafafa);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  word-break: keep-all;
+  color: var(--ods-text);
 }
 
 .modelOff .modelName {
-  color: var(--ods-muted-text, #8f96a3);
+  color: var(--ods-text-2);
   font-weight: 500;
 }
 
@@ -81,7 +77,6 @@
   font-size: 10.5px;
   line-height: 16px;
   color: var(--ods-warn);
-  white-space: nowrap;
 }
 
 /* Line 2 */
@@ -92,24 +87,18 @@
   gap: 4px 10px;
   width: 100%;
   min-width: 0;
-  margin-top: 5px;
   padding-left: 44px;
   box-sizing: border-box;
   line-height: 16px;
 }
 
 .modelId {
-  display: inline-block;
-  flex: 0 1 auto;
+  flex-basis: 100%;
   min-width: 0;
-  max-width: 55%;
   font-family: var(--ods-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
-  color: var(--ods-muted-text, #9aa1ad);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--ods-text-2);
   word-break: normal;
 }
 
@@ -117,27 +106,34 @@
   display: inline-block;
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
-  color: var(--ods-soft-text, #c9ced7);
+  color: var(--ods-text-2);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-wrap: pretty;
+}
+
+.output {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .actionSlot {
   display: inline-flex;
   align-items: center;
-  flex: 0 0 auto;
-  margin-left: auto;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: end;
 }
 
 .editor {
   display: block;
   margin-top: 8px;
+  min-width: 0;
   margin-left: 44px;
   padding: 10px 12px;
   border-radius: var(--dsw-radius-md, 12px);
-  background: var(--ods-subpanel-bg, rgba(255, 255, 255, 0.045));
+  background: var(--ods-surface-2);
   border: 0.5px solid var(--ods-border);
 }
 
@@ -157,8 +153,9 @@
 
 .cap {
   font-size: 11.5px;
-  color: var(--ods-muted-text, #9aa1ad);
+  color: var(--ods-text-2);
   font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
 }
 
 .error {
@@ -170,7 +167,7 @@
 .notice {
   margin: 8px 0 0;
   font-size: 12px;
-  color: var(--ods-soft-text, #c9ced7);
+  color: var(--ods-text-2);
 }
 
 .generic {
@@ -181,29 +178,32 @@
   font-size: 10.5px;
   line-height: 16px;
   color: var(--ods-warn);
-  white-space: nowrap;
 }
 
 .hint {
   margin: 6px 0 0;
   font-size: 11.5px;
   line-height: 1.55;
-  color: var(--ods-muted-text, #9aa1ad);
+  color: var(--ods-text-2);
 }
 
-@container (max-width: 560px) {
-  .actionSlot {
-    flex-basis: 100%;
+@container (max-width: 460px) {
+  .model {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .rowFoot {
+    padding-left: 0;
+  }
+
+  .editor {
     margin-left: 0;
-    justify-content: flex-start;
   }
 
-  .specs {
-    flex-basis: 100%;
-  }
-
-  .modelId {
-    max-width: 100%;
-    flex-basis: 100%;
+  .actionSlot {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
   }
 }

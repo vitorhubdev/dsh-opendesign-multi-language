@@ -4,6 +4,7 @@
  */
 
 .accounts {
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -41,6 +42,7 @@
 }
 
 .accountMain {
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -59,25 +61,21 @@
   font-weight: 600;
   line-height: 1.35;
   color: var(--ods-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .accountEnv {
   font-family: var(--ods-mono);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--ods-text-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--ods-text-2);
+  overflow-wrap: anywhere;
 }
 
 .accountActions {
   display: flex;
   gap: 6px;
-  flex-shrink: 0;
+  max-width: 100%;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
@@ -116,7 +114,7 @@
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--ods-text-3);
+  color: var(--ods-text-2);
 }
 
 @container (max-width: 560px) {

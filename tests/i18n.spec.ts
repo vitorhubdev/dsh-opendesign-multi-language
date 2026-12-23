@@ -1,7 +1,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
-import { bindUiLocale, en, getUiLocale, mapLocale, pt, setUiLocale, t, zh } from '../src/client/i18n.ts'
+import { relativeTime, windowLabel } from '../src/client/usage-format.ts'
+import { bindUiLocale, channelLabel, en, getUiLocale, mapLocale, pt, setUiLocale, t, zh } from '../src/client/i18n.ts'
 import { QuotaCard } from '../src/client/QuotaCard.tsx'
 
 const placeholders = (text: string): string[] =>
@@ -46,6 +47,19 @@ describe('client i18n dictionaries', () => {
     expect(t('启用 OpenDesign Go')).toBe('Ativar OpenDesign Go')
     expect(t('已启用 {model}', { model: 'gpt-x' })).toBe('gpt-x ativado')
     expect(t('已启用 {model}', { model: 'gpt-x' })).not.toContain('{model}')
+  })
+
+  it('localizes channel status and singular durations', () => {
+    const start = new Date(0).toISOString()
+    setUiLocale('pt')
+    expect(channelLabel('ready')).toBe('pronto')
+    expect(windowLabel(86400)).toBe('1 dia')
+    expect(relativeTime(start, 3600000)).toBe('há 1 hora')
+    setUiLocale('en')
+    expect(windowLabel(60)).toBe('1 minute')
+    expect(relativeTime(start, 86400000)).toBe('1 day ago')
+    setUiLocale('zh')
+    expect(channelLabel('ready')).toBe('已就绪')
   })
 
   it('falls back to the key itself for unknown entries', () => {
