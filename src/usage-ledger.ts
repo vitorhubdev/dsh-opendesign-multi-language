@@ -66,6 +66,20 @@ export interface ModelTotals {
   readonly unpricedCalls: number
 }
 
+/** One account key's rollup. */
+export interface AccountTotals {
+  readonly accountRef: string
+  readonly calls: number
+  readonly inputTokens: number
+  readonly outputTokens: number
+  readonly cacheReadTokens: number
+  readonly cacheWriteTokens: number
+  /** Sum of known costs; calls without a price are excluded from the sum. */
+  readonly costUsd: number
+  /** Calls whose model had no price, so the cost total is partial. */
+  readonly unpricedCalls: number
+}
+
 /** A rolled-up report over a time window. */
 export interface UsageReport {
   /** Window start, epoch milliseconds. */
@@ -81,6 +95,8 @@ export interface UsageReport {
   readonly unpricedCalls: number
   /** Per-model rows, highest cost first so the expensive model is on top. */
   readonly models: readonly ModelTotals[]
+  /** Per-account rows, highest cost first so the busiest key is on top. */
+  readonly accounts?: readonly AccountTotals[]
   /**
    * How costs were derived. `base-tier` means only the first price tier was
    * applied: a request past a model's tier threshold is undercounted, and the
@@ -141,6 +157,15 @@ export function summarize(entries: readonly LedgerEntry[], since: number, until:
     costUsd: number
     unpricedCalls: number
   }>()
+  const byAccount = new Map<string, {
+    calls: number
+    inputTokens: number
+    outputTokens: number
+    cacheReadTokens: number
+    cacheWriteTokens: number
+    costUsd: number
+    unpricedCalls: number
+  }>()
   let input = 0
   let output = 0
   let cacheRead = 0
@@ -166,6 +191,24 @@ export function summarize(entries: readonly LedgerEntry[], since: number, until:
       cost += entry.costUsd
     }
     byModel.set(entry.model, row)
+
+    if (entry.accountRef.length > 0) {
+      const accountRow = byAccount.get(entry.accountRef) ?? {
+        calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costUsd: 0, unpricedCalls: 0,
+      }
+      accountRow.calls += 1
+      accountRow.inputTokens += entry.inputTokens
+      accountRow.outputTokens += entry.outputTokens
+      accountRow.cacheReadTokens += entry.cacheReadTokens
+      accountRow.cacheWriteTokens += entry.cacheWriteTokens
+      if (entry.costUsd === null) {
+        accountRow.unpricedCalls += 1
+      } else {
+        accountRow.costUsd += entry.costUsd
+      }
+      byAccount.set(entry.accountRef, accountRow)
+    }
+
     input += entry.inputTokens
     output += entry.outputTokens
     cacheRead += entry.cacheReadTokens
@@ -175,6 +218,10 @@ export function summarize(entries: readonly LedgerEntry[], since: number, until:
   const models = [...byModel.entries()]
     .map(([model, row]): ModelTotals => ({ model, ...row }))
     // Cost first, then volume: the expensive model is what the user came for.
+    .sort((a, b) => b.costUsd - a.costUsd || b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens))
+
+  const accounts = [...byAccount.entries()]
+    .map(([accountRef, row]): AccountTotals => ({ accountRef, ...row }))
     .sort((a, b) => b.costUsd - a.costUsd || b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens))
 
   return {
@@ -188,6 +235,7 @@ export function summarize(entries: readonly LedgerEntry[], since: number, until:
     costUsd: cost,
     unpricedCalls: unpriced,
     models,
+    ...(accounts.length > 0 ? { accounts } : {}),
     pricedAs: 'base-tier',
   }
 }

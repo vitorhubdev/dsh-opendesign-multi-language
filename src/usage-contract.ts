@@ -8,7 +8,7 @@
  *
  * @module dsh-opendesign-multi-language/usage-contract
  */
-import type { ModelTotals, UsageReport } from './usage-ledger.ts'
+import type { AccountTotals, ModelTotals, UsageReport } from './usage-ledger.ts'
 import { hostT } from './host-i18n.ts'
 
 // The label is shared with the page's billing view, which renders the same
@@ -141,6 +141,26 @@ export function parseReport(raw: string | undefined): UsageReport | undefined {
       unpricedCalls: typeof model.unpricedCalls === 'number' ? model.unpricedCalls : 0,
     })
   }
+  const accounts: AccountTotals[] = []
+  if (Array.isArray(row.accounts)) {
+    for (const entry of row.accounts) {
+      if (entry === null || typeof entry !== 'object') continue
+      const account = entry as Record<string, unknown>
+      if (typeof account.accountRef !== 'string' || typeof account.calls !== 'number'
+        || typeof account.inputTokens !== 'number' || typeof account.outputTokens !== 'number'
+        || typeof account.costUsd !== 'number') continue
+      accounts.push({
+        accountRef: account.accountRef,
+        calls: account.calls,
+        inputTokens: account.inputTokens,
+        outputTokens: account.outputTokens,
+        cacheReadTokens: typeof account.cacheReadTokens === 'number' ? account.cacheReadTokens : 0,
+        cacheWriteTokens: typeof account.cacheWriteTokens === 'number' ? account.cacheWriteTokens : 0,
+        costUsd: account.costUsd,
+        unpricedCalls: typeof account.unpricedCalls === 'number' ? account.unpricedCalls : 0,
+      })
+    }
+  }
   return {
     since: row.since,
     until: row.until,
@@ -152,6 +172,7 @@ export function parseReport(raw: string | undefined): UsageReport | undefined {
     costUsd: typeof row.costUsd === 'number' ? row.costUsd : 0,
     unpricedCalls: typeof row.unpricedCalls === 'number' ? row.unpricedCalls : 0,
     models,
+    ...(accounts.length > 0 ? { accounts } : {}),
     pricedAs: 'base-tier',
   }
 }

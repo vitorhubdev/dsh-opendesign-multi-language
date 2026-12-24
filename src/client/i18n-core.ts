@@ -135,6 +135,11 @@ export const en: Record<string, string> = {
   '已添加账号，请确认已保存': 'Account added; please confirm it was saved',
   '请输入新的 API Key': 'Enter the new API key',
   '已更新 Key': 'Key updated',
+  '重命名': 'Rename',
+  '新名称': 'New name',
+  '保存名称': 'Save name',
+  '已更新名称': 'Name updated',
+  '暂无用量记录（近 30 天）': 'No usage recorded (last 30 days)',
   '账号': 'Accounts',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
     'Each account is a separate OpenDesign subscription. Multiple keys in the same workspace share one quota, so multiple accounts mean “buying more Go plans”, not “splitting one subscription into several keys”.',
@@ -451,6 +456,11 @@ export const pt: Record<string, string> = {
   '已添加账号，请确认已保存': 'Conta adicionada; confirme se foi salva',
   '请输入新的 API Key': 'Digite a nova chave de API',
   '已更新 Key': 'Chave atualizada',
+  '重命名': 'Renomear',
+  '新名称': 'Novo nome',
+  '保存名称': 'Salvar nome',
+  '已更新名称': 'Nome atualizado',
+  '暂无用量记录（近 30 天）': 'Sem uso registrado (últimos 30 dias)',
   '账号': 'Contas',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
     'Cada conta é uma assinatura OpenDesign independente. As chaves do mesmo espaço de trabalho compartilham a cota. Para ampliar a cota, use contas com assinaturas separadas.',

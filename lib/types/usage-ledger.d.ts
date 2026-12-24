@@ -61,6 +61,19 @@ export interface ModelTotals {
     /** Calls whose model had no price, so the cost total is partial. */
     readonly unpricedCalls: number;
 }
+/** One account key's rollup. */
+export interface AccountTotals {
+    readonly accountRef: string;
+    readonly calls: number;
+    readonly inputTokens: number;
+    readonly outputTokens: number;
+    readonly cacheReadTokens: number;
+    readonly cacheWriteTokens: number;
+    /** Sum of known costs; calls without a price are excluded from the sum. */
+    readonly costUsd: number;
+    /** Calls whose model had no price, so the cost total is partial. */
+    readonly unpricedCalls: number;
+}
 /** A rolled-up report over a time window. */
 export interface UsageReport {
     /** Window start, epoch milliseconds. */
@@ -76,6 +89,8 @@ export interface UsageReport {
     readonly unpricedCalls: number;
     /** Per-model rows, highest cost first so the expensive model is on top. */
     readonly models: readonly ModelTotals[];
+    /** Per-account rows, highest cost first so the busiest key is on top. */
+    readonly accounts?: readonly AccountTotals[];
     /**
      * How costs were derived. `base-tier` means only the first price tier was
      * applied: a request past a model's tier threshold is undercounted, and the

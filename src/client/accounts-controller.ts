@@ -224,12 +224,20 @@ export function accountCommands(ctx: ClientContext): {
       }
 
       if (command.kind === 'rename') {
-        if (!accounts.some((account) => account.apiKeyEnv === command.ref)) return 'rejected'
-        return await writeEntry({
-          accounts: accounts.map((account) => (account.apiKeyEnv === command.ref
-            ? { ...account, name: command.name }
-            : account)),
-        })
+        const existing = accounts.find((account) => account.apiKeyEnv === command.ref)
+        if (existing !== undefined) {
+          return await writeEntry({
+            accounts: accounts.map((account) => (account.apiKeyEnv === command.ref
+              ? { ...account, name: command.name }
+              : account)),
+          })
+        }
+        if (command.ref === selected && accounts.length === 0) {
+          return await writeEntry({
+            accounts: [{ id: `legacy:${command.ref}`, name: command.name, apiKeyEnv: command.ref }],
+          })
+        }
+        return 'rejected'
       }
 
       if (command.kind === 'replace-key') {

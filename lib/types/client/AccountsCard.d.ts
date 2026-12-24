@@ -1,13 +1,14 @@
 import type { ReactElement } from 'react';
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client';
 import type { OpenDesignConfig } from '../config-contract.ts';
+import type { UsageReport } from '../usage-ledger.ts';
 import type { ChannelState, ExecuteAccountCommand } from './accounts-controller.ts';
 /**
  * Render the account card.
- * @param props - config form, current accounts, and the command executor.
+ * @param props - config form, current accounts, command executor, and optional usage report.
  * @returns the card.
  */
-export declare function AccountsCard({ form, config, editable, execute, channelState }: {
+export declare function AccountsCard({ form, config, editable, execute, channelState, report }: {
     readonly form: ConfigForm<OpenDesignConfig>;
     readonly config: OpenDesignConfig | undefined;
     readonly editable: boolean;
@@ -15,4 +16,6 @@ export declare function AccountsCard({ form, config, editable, execute, channelS
     readonly execute: ExecuteAccountCommand;
     /** Reads which step the command channel reached, for diagnostics. */
     readonly channelState: ChannelState;
+    /** Trailing-window usage report, used to show per-key consumption inline. */
+    readonly report?: UsageReport | undefined;
 }): ReactElement;

@@ -72,6 +72,23 @@
   overflow-wrap: anywhere;
 }
 
+.accountUsage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ods-text-2);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--ods-border) 55%, transparent);
+}
+
+.usageSep {
+  opacity: 0.5;
+}
+
 .accountActions {
   display: flex;
   gap: 6px;

@@ -411,7 +411,7 @@ export function OpenDesignSection({
       <section className={styles.group} aria-labelledby="odg-group-accounts">
         <h2 className={styles.groupTitle} id="odg-group-accounts">{t('账号与模型')}</h2>
         <div className={styles.stack}>
-          <AccountsCard form={form} config={value} editable={editable} execute={execute} channelState={channelState} />
+          <AccountsCard form={form} config={value} editable={editable} execute={execute} channelState={channelState} report={report} />
 
           <ModelsCard form={form} config={value} editable={editable} />
         </div>

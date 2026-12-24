@@ -17,10 +17,23 @@ import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { MAX_ACCOUNTS, accountsOf } from '../accounts.ts'
 import type { OpenDesignAccount } from '../config-contract.ts'
 import type { OpenDesignConfig } from '../config-contract.ts'
+import type { AccountTotals, UsageReport } from '../usage-ledger.ts'
 import type { ChannelState, ExecuteAccountCommand } from './accounts-controller.ts'
 import { Badge, Button, Card, Field, Input, cx } from './ui/primitives.tsx'
 import styles from './AccountsCard.module.css'
 import { channelLabel, t, useUiLocale } from './i18n.ts'
+
+/** Format a token count compactly. */
+function formatTokens(count: number): string {
+  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M`
+  if (count >= 1_000) return `${(count / 1_000).toFixed(1)}k`
+  return String(count)
+}
+
+/** Format a dollar amount with extra precision below a cent. */
+function formatMoney(usd: number): string {
+  return usd >= 0.01 ? `$${usd.toFixed(2)}` : `$${usd.toFixed(4)}`
+}
 
 /** Turn one command outcome into what the card says. */
 function outcomeMessage(result: 'applied' | 'rejected' | 'unknown'): string | undefined {
@@ -31,10 +44,10 @@ function outcomeMessage(result: 'applied' | 'rejected' | 'unknown'): string | un
 
 /**
  * Render the account card.
- * @param props - config form, current accounts, and the command executor.
+ * @param props - config form, current accounts, command executor, and optional usage report.
  * @returns the card.
  */
-export function AccountsCard({ form, config, editable, execute, channelState }: {
+export function AccountsCard({ form, config, editable, execute, channelState, report }: {
   readonly form: ConfigForm<OpenDesignConfig>
   readonly config: OpenDesignConfig | undefined
   readonly editable: boolean
@@ -42,11 +55,15 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
   readonly execute: ExecuteAccountCommand
   /** Reads which step the command channel reached, for diagnostics. */
   readonly channelState: ChannelState
+  /** Trailing-window usage report, used to show per-key consumption inline. */
+  readonly report?: UsageReport | undefined
 }): ReactElement {
   useUiLocale()
   const [adding, setAdding] = useState(false)
   const [replacing, setReplacing] = useState<string | undefined>(undefined)
+  const [renaming, setRenaming] = useState<string | undefined>(undefined)
   const [draftName, setDraftName] = useState('')
+  const [draftRename, setDraftRename] = useState('')
   const [draftKey, setDraftKey] = useState('')
   const [draftWorkspace, setDraftWorkspace] = useState('')
   const [busy, setBusy] = useState(false)
@@ -58,6 +75,9 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
     accounts: config?.accounts ?? null,
   })
   const atCap = accounts.length >= MAX_ACCOUNTS
+  const usageByRef = new Map<string, AccountTotals>(
+    (report?.accounts ?? []).map((row) => [row.accountRef, row]),
+  )
 
   /**
    * Run one command and surface its outcome.
@@ -120,6 +140,23 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
   }
 
   /**
+   * Rename one existing account.
+   * @param ref - the account's credential reference.
+   */
+  const rename = (ref: string): void => {
+    const name = draftRename.trim()
+    if (name.length === 0) {
+      setError(t('请输入账号名称'))
+      return
+    }
+    run({ kind: 'rename', ref, name }, () => {
+      setDraftRename('')
+      setRenaming(undefined)
+      setNotice(t('已更新名称'))
+    })
+  }
+
+  /**
    * Store a new key for one existing account.
    * @param ref - the account's credential reference.
    */
@@ -164,51 +201,112 @@ export function AccountsCard({ form, config, editable, execute, channelState }: 
       )}
     >
       <div className={styles.accounts}>
-        {accounts.map((account: OpenDesignAccount, index: number) => (
-          <div key={account.id} className={cx(styles.account, index === 0 && styles.accountActive)}>
-            <div className={styles.accountTop}>
-              <div className={styles.accountMain}>
-                <div className={styles.accountText}>
-                  <span className={styles.accountName}>{account.name || account.apiKeyEnv}</span>
-                  <span className={styles.accountEnv}>{account.apiKeyEnv}</span>
+        {accounts.map((account: OpenDesignAccount, index: number) => {
+          const accountUsage = usageByRef.get(account.apiKeyEnv)
+          const isRenaming = renaming === account.apiKeyEnv
+          const isReplacing = replacing === account.apiKeyEnv
+          return (
+            <div key={account.id} className={cx(styles.account, index === 0 && styles.accountActive)}>
+              <div className={styles.accountTop}>
+                <div className={styles.accountMain}>
+                  <div className={styles.accountText}>
+                    <span className={styles.accountName}>{account.name || account.apiKeyEnv}</span>
+                    <span className={styles.accountEnv}>{account.apiKeyEnv}</span>
+                  </div>
+                  {index === 0 && <Badge tone="ok">{t('当前')}</Badge>}
                 </div>
-                {index === 0 && <Badge tone="ok">{t('当前')}</Badge>}
-              </div>
-              <div className={styles.accountActions}>
-                {index !== 0 && (
-                  <Button disabled={!editable || busy} onClick={() => { select(account.apiKeyEnv) }}>
-                    {t('设为当前')}
+                <div className={styles.accountActions}>
+                  {index !== 0 && (
+                    <Button disabled={!editable || busy} onClick={() => { select(account.apiKeyEnv) }}>
+                      {t('设为当前')}
+                    </Button>
+                  )}
+                  <Button
+                    disabled={!editable || busy}
+                    onClick={() => {
+                      if (isRenaming) {
+                        setRenaming(undefined)
+                        setDraftRename('')
+                      } else {
+                        setRenaming(account.apiKeyEnv)
+                        setDraftRename(account.name || account.apiKeyEnv)
+                        setReplacing(undefined)
+                        setDraftKey('')
+                      }
+                      setError(undefined)
+                    }}
+                  >
+                    {isRenaming ? t('取消') : t('重命名')}
                   </Button>
+                  <Button
+                    disabled={!editable || busy}
+                    onClick={() => {
+                      if (isReplacing) {
+                        setReplacing(undefined)
+                      } else {
+                        setReplacing(account.apiKeyEnv)
+                        setRenaming(undefined)
+                        setDraftRename('')
+                      }
+                      setDraftKey('')
+                      setError(undefined)
+                    }}
+                  >
+                    {isReplacing ? t('取消') : t('更换 Key')}
+                  </Button>
+                  <Button variant="danger" disabled={!editable || busy} onClick={() => { remove(account.apiKeyEnv) }}>
+                    {t('移除')}
+                  </Button>
+                </div>
+              </div>
+              <div className={styles.accountUsage}>
+                {accountUsage !== undefined && accountUsage.calls > 0 ? (
+                  <>
+                    <span>
+                      {accountUsage.calls === 1
+                        ? t('1 次请求 · 估算 {cost}', { cost: formatMoney(accountUsage.costUsd) })
+                        : t('{count} 次请求 · 估算 {cost}', { count: accountUsage.calls, cost: formatMoney(accountUsage.costUsd) })}
+                    </span>
+                    <span className={styles.usageSep}>·</span>
+                    <span>{formatTokens(accountUsage.inputTokens)} / {formatTokens(accountUsage.outputTokens)}</span>
+                    {accountUsage.unpricedCalls === accountUsage.calls && (
+                      <>
+                        <span className={styles.usageSep}>·</span>
+                        <span>{t('未定价')}</span>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <span>{t('暂无用量记录（近 30 天）')}</span>
                 )}
-                <Button
-                  disabled={!editable || busy}
-                  onClick={() => {
-                    setReplacing(replacing === account.apiKeyEnv ? undefined : account.apiKeyEnv)
-                    setDraftKey('')
-                    setError(undefined)
-                  }}
-                >
-                  {replacing === account.apiKeyEnv ? t('取消') : t('更换 Key')}
-                </Button>
-                <Button variant="danger" disabled={!editable || busy} onClick={() => { remove(account.apiKeyEnv) }}>
-                  {t('移除')}
-                </Button>
               </div>
-            </div>
-            {replacing === account.apiKeyEnv && (
-              <div className={styles.form}>
-                <Field label={t('新的 API Key')}>
-                  <Input type="password" value={draftKey} onChange={setDraftKey} placeholder="sk-..." />
-                </Field>
-                <div className={styles.formActions}>
-                  <Button variant="primary" disabled={busy} onClick={() => { replaceKey(account.apiKeyEnv) }}>
-                    {t('保存 Key')}
-                  </Button>
+              {isRenaming && (
+                <div className={styles.form}>
+                  <Field label={t('新名称')}>
+                    <Input value={draftRename} onChange={setDraftRename} placeholder={t('例如：主账号')} />
+                  </Field>
+                  <div className={styles.formActions}>
+                    <Button variant="primary" disabled={busy} onClick={() => { rename(account.apiKeyEnv) }}>
+                      {t('保存名称')}
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        ))}
+              )}
+              {isReplacing && (
+                <div className={styles.form}>
+                  <Field label={t('新的 API Key')}>
+                    <Input type="password" value={draftKey} onChange={setDraftKey} placeholder="sk-..." />
+                  </Field>
+                  <div className={styles.formActions}>
+                    <Button variant="primary" disabled={busy} onClick={() => { replaceKey(account.apiKeyEnv) }}>
+                      {t('保存 Key')}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {adding ? (
