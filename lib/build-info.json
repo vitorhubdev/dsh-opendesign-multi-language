@@ -1,6 +1,6 @@
 {
   "name": "dsh-opendesign-multi-language",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "format": "esm",
   "entry": "src/index.ts"
 }

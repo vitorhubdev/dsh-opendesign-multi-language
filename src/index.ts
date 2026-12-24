@@ -26,7 +26,7 @@ import { DISPLAY_NAME, PROVIDER_ID, SETTINGS_NAMESPACE } from './config-contract
 import type { OpenDesignConfig } from './config-contract.ts'
 import { GO_DESIGN_PLAN_MODELS, isImageModel, listSeedModels } from './catalog.ts'
 import { fetchGatewayModels } from './catalog-fetch.ts'
-import { accountsOf, assertAccounts } from './accounts.ts'
+import { accountsOf, assertAccounts, providerDisplayName, providerIdForAccount } from './accounts.ts'
 import { LedgerStore } from './ledger-store.ts'
 import { costOf, summarize } from './usage-ledger.ts'
 import { priceOf } from './pricing.ts'
@@ -699,6 +699,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
   }
 
   let registration: AdapterRegistrationHandle | undefined
+  let registeredFingerprint = ''
   let routeCheck = 0
   let promotedRef: string | undefined
 
@@ -855,16 +856,31 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
    * switch remains reachable.
    * @param configured - whether the credential resolved.
    */
-  const applyRoute = (configured: boolean, triedRef = ''): void => {
-    const enabled = current().enabled
-    if (configured && enabled && registration === undefined) {
+  const applyRoute = (configured: boolean, triedRef = '', routes: readonly string[] = []): void => {
+    const config = current()
+    const enabled = config.enabled
+    const activeRoutes = routes.length > 0 ? routes : [PROVIDER_ID]
+    const fingerprint = activeRoutes
+      .map((route) => `${route}=${providerDisplayName(route, config)}`)
+      .join('|')
+    if (configured && enabled) {
+      if (registration !== undefined && registeredFingerprint === fingerprint) {
+        publishDiagnostics(configured, triedRef)
+        return
+      }
+      if (registration !== undefined) {
+        registration()
+        registration = undefined
+        registeredFingerprint = ''
+      }
       try {
-        void publishCatalog(triedRef.length > 0 ? triedRef : current().apiKeyEnv)
-        registration = ctx.llm.registerAdapter([PROVIDER_ID], adapter)
-        ctx.logger.info(`llm-opendesign-go: route "${PROVIDER_ID}" registered as ${DISPLAY_NAME}`)
+        void publishCatalog(triedRef.length > 0 ? triedRef : config.apiKeyEnv)
+        registration = ctx.llm.registerAdapter([...activeRoutes], adapter)
+        registeredFingerprint = fingerprint
+        ctx.logger.info(`llm-opendesign-go: routes registered (${fingerprint})`)
         publishDiagnostics(configured, triedRef)
       } catch (error: unknown) {
-        ctx.logger.error(`llm-opendesign-go: not registering "${PROVIDER_ID}" (${String(error)})`)
+        ctx.logger.error(`llm-opendesign-go: not registering "${activeRoutes.join(', ')}" (${String(error)})`)
         publishDiagnostics(configured, triedRef, String(error))
       }
       return
@@ -872,6 +888,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     if ((!configured || !enabled) && registration !== undefined) {
       registration()
       registration = undefined
+      registeredFingerprint = ''
       if (!enabled) ctx.logger.info('llm-opendesign-go: disabled by configuration; the route is withdrawn')
       publishDiagnostics(configured, triedRef)
       return
@@ -882,9 +899,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
   /** Credential references that can currently serve a request, in order. */
   const candidateRefs = (): string[] => {
     const config = current()
-    const refs = config.autoSwitch
-      ? accountsOf(config).map((account) => account.apiKeyEnv)
-      : [config.apiKeyEnv]
+    const refs = accountsOf(config).map((account) => account.apiKeyEnv)
     return refs.length > 0 ? refs : [config.apiKeyEnv]
   }
 
@@ -892,10 +907,8 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     resolve: (ref: string) => Promise<string | undefined> = resolveApiKey,
   ): void => {
     const check = ++routeCheck
-    // The route's presence follows the selected account: with auto-switch on,
-    // ANY configured account can serve a request, so every reference has to be
-    // resolved — not just the first one, which may be the one whose key is
-    // missing while the next account is ready.
+    // Resolve every configured account so each account with a stored key can
+    // appear under its own prefixed entry in the model picker.
     const candidates = candidateRefs()
     void Promise.all(candidates.map(async (ref) => {
       try {
@@ -905,9 +918,23 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
       }
     })).then((results) => {
       if (check !== routeCheck) return
-      const usable = results.find((result) => 'key' in result && result.key !== undefined)
-      if (usable !== undefined) {
-        applyRoute(true, usable.ref)
+      const config = current()
+      const usableList = results.filter(
+        (result): result is { ref: string; key: string } => 'key' in result && result.key !== undefined,
+      )
+      if (usableList.length > 0) {
+        const primaryUsable = usableList.some((r) => r.ref === config.apiKeyEnv)
+        const routes: string[] = []
+        if (primaryUsable || config.autoSwitch) {
+          routes.push(PROVIDER_ID)
+        }
+        for (const row of usableList) {
+          if (row.ref !== config.apiKeyEnv) {
+            routes.push(providerIdForAccount(row.ref))
+          }
+        }
+        const primaryTried = primaryUsable ? config.apiKeyEnv : usableList[0]!.ref
+        applyRoute(true, primaryTried, routes)
         return
       }
       const invalid = results.find((result) => 'error' in result

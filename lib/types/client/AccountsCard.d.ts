@@ -9,7 +9,7 @@ import type { ChannelState, ExecuteAccountCommand } from './accounts-controller.
  * @param props - config form, current accounts, command executor, and optional usage report.
  * @returns the card.
  */
-export declare function AccountsCard({ form, config, editable, execute, channelState, report, activeQuota, accountQuotas }: {
+export declare function AccountsCard({ form, config, editable, execute, channelState, report, activeQuota, accountQuotas, onRefreshQuota, refreshingQuota }: {
     readonly form: ConfigForm<OpenDesignConfig>;
     readonly config: OpenDesignConfig | undefined;
     readonly editable: boolean;
@@ -23,4 +23,8 @@ export declare function AccountsCard({ form, config, editable, execute, channelS
     readonly activeQuota?: UsageSnapshot | undefined;
     /** Per-account quota readings keyed by `apiKeyEnv`. */
     readonly accountQuotas?: Readonly<Record<string, UsageSnapshot>> | undefined;
+    /** Trigger an immediate quota refresh for active and per-account sources. */
+    readonly onRefreshQuota?: (() => void) | undefined;
+    /** Whether a quota refresh is currently in flight. */
+    readonly refreshingQuota?: boolean;
 }): ReactElement;

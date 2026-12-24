@@ -105,7 +105,7 @@ export declare class OpenDesignAdapter extends LlmAdapter {
      */
     constructor(options: OpenDesignAdapterOptions);
     /**
-     * Describe the single route this adapter serves.
+     * Describe one registered route this adapter serves.
      * @param provider - registered provider route.
      * @returns display metadata whose id equals the route.
      */

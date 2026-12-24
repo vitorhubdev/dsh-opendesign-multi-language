@@ -13,7 +13,7 @@
  * @module dsh-opendesign-go/accounts
  */
 import type { OpenDesignAccount } from './config-contract.ts'
-import { DEFAULT_API_KEY_ENV } from './config-contract.ts'
+import { DEFAULT_API_KEY_ENV, DISPLAY_NAME, PROVIDER_ID } from './config-contract.ts'
 import { hostT } from './host-i18n.ts'
 
 /** Upper bound on accounts; each one needs its own key and workspace. */
@@ -69,6 +69,49 @@ export function accountsOf(config: {
   // A configuration that predates the list still has to resolve: represent it
   // as one synthetic account instead of failing every request.
   return [{ id: `legacy:${ref}`, name: '', apiKeyEnv: ref }, ...accounts]
+}
+
+/**
+ * Derive a stable provider route id for a secondary account.
+ *
+ * The active/primary account always keeps {@link PROVIDER_ID} so existing
+ * sessions and presets stay valid.
+ */
+export function providerIdForAccount(apiKeyEnv: string): string {
+  const slug = apiKeyEnv.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return `${PROVIDER_ID}--${slug.length > 0 ? slug : 'account'}`
+}
+
+/**
+ * Resolve the account entry represented by one registered provider route.
+ */
+export function accountForProvider(
+  provider: string,
+  config: { readonly apiKeyEnv: string; readonly accounts: readonly OpenDesignAccount[] | null },
+): OpenDesignAccount | undefined {
+  const list = accountsOf(config)
+  if (provider === PROVIDER_ID) return list[0]
+  return list.find((account) => providerIdForAccount(account.apiKeyEnv) === provider)
+}
+
+/**
+ * Build the picker label for one registered provider route.
+ *
+ * Uses `OpenDesign Go · <account name>` when the account has a name (or when
+ * multiple accounts are configured), falling back to `OpenDesign Go` for a
+ * single unnamed legacy account.
+ */
+export function providerDisplayName(
+  provider: string,
+  config: { readonly apiKeyEnv: string; readonly accounts: readonly OpenDesignAccount[] | null },
+): string {
+  const list = accountsOf(config)
+  const account = accountForProvider(provider, config)
+  if (account === undefined) return DISPLAY_NAME
+  const name = account.name.trim()
+  if (name.length > 0) return `${DISPLAY_NAME} · ${name}`
+  if (list.length > 1) return `${DISPLAY_NAME} · ${account.apiKeyEnv}`
+  return DISPLAY_NAME
 }
 
 /**

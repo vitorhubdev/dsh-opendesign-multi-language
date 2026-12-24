@@ -26,7 +26,6 @@ import {
   errorChain,
 } from '@deepseek-ai/dsh-llm'
 import { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { accountsOf } from './accounts.ts'
 import { assertUsableApiKey } from './api-key.ts'
 import type {
   FinishReason,
@@ -42,7 +41,8 @@ import { catalogRowsOf, isImageModel, parseCatalog } from './catalog.ts'
 import { DEFAULT_REASONING_EFFORT, REASONING_EFFORTS, paramsOf } from './model-params.ts'
 import type { ModelParamOverride, ModelParams } from './model-params.ts'
 import { declaredOutputReservation, estimatePromptTokens, fitMaxTokens } from './output-budget.ts'
-import { DISPLAY_NAME, ANTHROPIC_VERSION, type OpenDesignConfig, type ProtocolId } from './config-contract.ts'
+import { DISPLAY_NAME, PROVIDER_ID, ANTHROPIC_VERSION, type OpenDesignConfig, type ProtocolId } from './config-contract.ts'
+import { accountForProvider, accountsOf, providerDisplayName } from './accounts.ts'
 import { toChatMessages, toChatTools } from './conversion.ts'
 import type { ImageDataUrlResolver } from './conversion.ts'
 import { IMAGE_TOOL_NAME } from './image-tool.ts'
@@ -219,12 +219,12 @@ export class OpenDesignAdapter extends LlmAdapter {
   }
 
   /**
-   * Describe the single route this adapter serves.
+   * Describe one registered route this adapter serves.
    * @param provider - registered provider route.
    * @returns display metadata whose id equals the route.
    */
   providerInfo(provider: string): LlmProviderInfo {
-    return { id: provider, name: DISPLAY_NAME }
+    return { id: provider, name: providerDisplayName(provider, this.#options.config()) }
   }
 
   /**
@@ -434,7 +434,14 @@ export class OpenDesignAdapter extends LlmAdapter {
     // every attempt shares: the selected account first, then the rest of the
     // list in order when auto-switch is on. Nothing re-reads the list mid-call,
     // so a settings edit cannot change the roster between attempts.
-    const candidates = config.autoSwitch ? accountsOf(config).map((account) => account.apiKeyEnv) : [config.apiKeyEnv]
+    // Resolve the target account from the selected provider route: the primary
+    // route (`PROVIDER_ID`) uses the active account (and optional failover); a
+    // dedicated account route sends directly with that account's key first.
+    const ordered = accountsOf(config).map((account) => account.apiKeyEnv)
+    const routed = accountForProvider(options.provider, config)?.apiKeyEnv
+    const candidates = options.provider === PROVIDER_ID || routed === undefined
+      ? (config.autoSwitch ? ordered : [config.apiKeyEnv])
+      : (config.autoSwitch ? [routed, ...ordered.filter((ref) => ref !== routed)] : [routed])
     // A model the catalog marked as image-generating answers with a picture and
     // no text, so it cannot be the route of a conversation turn. It is served by
     // the generation tool instead (see `image-tool.ts`), and this branch says so
@@ -501,9 +508,11 @@ export class OpenDesignAdapter extends LlmAdapter {
       if (body === null) throw emptyResponseFailure()
       let usage: TokenUsage | undefined
       for await (const chunk of consumeSse(body, config.protocol)) {
-        // Promote the account only once it has produced real output: an account
-        // that fails after streaming began must not become the new default.
-        if (chunk.type === 'block-end') this.#options.onAccountSettled?.(ref)
+        // Promote the account only once it has produced real output on the
+        // primary route; dedicated secondary routes keep their chosen account.
+        if (chunk.type === 'block-end' && options.provider === PROVIDER_ID) {
+          this.#options.onAccountSettled?.(ref)
+        }
         // Keep the terminal usage chunk so the ledger can price this call. The
         // chunk is captured, not consumed: it is still yielded below.
         if (chunk.type === 'usage') usage = chunk.usage

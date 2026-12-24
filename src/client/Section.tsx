@@ -436,6 +436,8 @@ export function OpenDesignSection({
             report={report}
             activeQuota={usage}
             accountQuotas={accountQuotas}
+            onRefreshQuota={editable ? refreshQuota : undefined}
+            refreshingQuota={refreshing}
           />
 
           <ModelsCard form={form} config={value} editable={editable} />

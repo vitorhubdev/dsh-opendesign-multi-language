@@ -49,6 +49,31 @@ export declare function accountsOf(config: {
     readonly accounts: readonly OpenDesignAccount[] | null;
 }): readonly OpenDesignAccount[];
 /**
+ * Derive a stable provider route id for a secondary account.
+ *
+ * The active/primary account always keeps {@link PROVIDER_ID} so existing
+ * sessions and presets stay valid.
+ */
+export declare function providerIdForAccount(apiKeyEnv: string): string;
+/**
+ * Resolve the account entry represented by one registered provider route.
+ */
+export declare function accountForProvider(provider: string, config: {
+    readonly apiKeyEnv: string;
+    readonly accounts: readonly OpenDesignAccount[] | null;
+}): OpenDesignAccount | undefined;
+/**
+ * Build the picker label for one registered provider route.
+ *
+ * Uses `OpenDesign Go · <account name>` when the account has a name (or when
+ * multiple accounts are configured), falling back to `OpenDesign Go` for a
+ * single unnamed legacy account.
+ */
+export declare function providerDisplayName(provider: string, config: {
+    readonly apiKeyEnv: string;
+    readonly accounts: readonly OpenDesignAccount[] | null;
+}): string;
+/**
  * Validate the whole list.
  * @param accounts - candidate list.
  * @param selectedRef - reference that must be present when the list is at its cap.

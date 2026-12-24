@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest'
 import {
   ACCOUNT_REF_PATTERN,
   MAX_ACCOUNTS,
+  accountForProvider,
   accountRefOf,
   accountsOf,
   assertAccounts,
   deriveAccountRef,
   moveAccountFirst,
+  providerDisplayName,
+  providerIdForAccount,
 } from '../src/accounts.ts'
 import type { OpenDesignAccount } from '../src/config-contract.ts'
-import { DEFAULT_API_KEY_ENV } from '../src/config-contract.ts'
+import { DEFAULT_API_KEY_ENV, DISPLAY_NAME, PROVIDER_ID } from '../src/config-contract.ts'
 
 /** Two accounts in a fixed order. */
 const A: OpenDesignAccount = { id: 'a', name: '主要账号', apiKeyEnv: 'OPENDESIGN_ACCOUNT_1' }
@@ -98,5 +101,24 @@ describe('deriveAccountRef', () => {
       expect(ACCOUNT_REF_PATTERN.test(deriveAccountRef(index))).toBe(true)
     }
     expect(deriveAccountRef(0)).toBe('OPENDESIGN_ACCOUNT_1')
+  })
+})
+
+describe('per-account provider routes', () => {
+  it('derives stable route ids for secondary accounts', () => {
+    expect(providerIdForAccount('OPENDESIGN_ACCOUNT_1')).toBe(`${PROVIDER_ID}--opendesign-account-1`)
+  })
+
+  it('resolves primary and secondary accounts from provider ids', () => {
+    const config = { apiKeyEnv: A.apiKeyEnv, accounts: [A, B] }
+    expect(accountForProvider(PROVIDER_ID, config)).toEqual(A)
+    expect(accountForProvider(providerIdForAccount(B.apiKeyEnv), config)).toEqual(B)
+    expect(accountForProvider('unknown', config)).toBeUndefined()
+  })
+
+  it('prefixes display names with OpenDesign Go for named accounts and falls back cleanly', () => {
+    expect(providerDisplayName(PROVIDER_ID, { apiKeyEnv: DEFAULT_API_KEY_ENV, accounts: null })).toBe(DISPLAY_NAME)
+    expect(providerDisplayName(PROVIDER_ID, { apiKeyEnv: A.apiKeyEnv, accounts: [A, B] })).toBe(`${DISPLAY_NAME} · ${A.name}`)
+    expect(providerDisplayName(providerIdForAccount(B.apiKeyEnv), { apiKeyEnv: A.apiKeyEnv, accounts: [A, B] })).toBe(`${DISPLAY_NAME} · ${B.name}`)
   })
 })

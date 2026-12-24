@@ -49,7 +49,7 @@ function outcomeMessage(result: 'applied' | 'rejected' | 'unknown'): string | un
  * @param props - config form, current accounts, command executor, and optional usage report.
  * @returns the card.
  */
-export function AccountsCard({ form, config, editable, execute, channelState, report, activeQuota, accountQuotas }: {
+export function AccountsCard({ form, config, editable, execute, channelState, report, activeQuota, accountQuotas, onRefreshQuota, refreshingQuota }: {
   readonly form: ConfigForm<OpenDesignConfig>
   readonly config: OpenDesignConfig | undefined
   readonly editable: boolean
@@ -63,6 +63,10 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
   readonly activeQuota?: UsageSnapshot | undefined
   /** Per-account quota readings keyed by `apiKeyEnv`. */
   readonly accountQuotas?: Readonly<Record<string, UsageSnapshot>> | undefined
+  /** Trigger an immediate quota refresh for active and per-account sources. */
+  readonly onRefreshQuota?: (() => void) | undefined
+  /** Whether a quota refresh is currently in flight. */
+  readonly refreshingQuota?: boolean
 }): ReactElement {
   useUiLocale()
   const [adding, setAdding] = useState(false)
@@ -199,6 +203,24 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
       setConfiguringQuota(undefined)
       setNotice(t('已保存额度配置'))
     })
+  }
+
+  const checkQuota = (): void => {
+    setError(undefined)
+    setNotice(undefined)
+    if (onRefreshQuota === undefined) return
+    const hasGlobal = config?.useVelaCredential === true
+      || ((config?.sessionRef?.length ?? 0) > 0 && (config?.workspaceId?.length ?? 0) > 0)
+    const hasPerAccount = accounts.some(
+      (account) => (account.workspaceId?.length ?? 0) > 0
+        && ((account.sessionRef?.length ?? 0) > 0 || (config?.sessionRef?.length ?? 0) > 0),
+    )
+    if (!hasGlobal && !hasPerAccount) {
+      setNotice(t('先点账号上的「额度配置」填写 workspaceId 和会话 Token，或开启本机 OpenDesign 登录凭证。'))
+      return
+    }
+    onRefreshQuota()
+    setNotice(t('正在查询各账号的 5h/7d 额度…'))
   }
 
   /**
@@ -429,9 +451,16 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
         </div>
       ) : (
         <div>
-          <Button variant="outline" disabled={!editable || atCap} onClick={() => { setAdding(true); setNotice(undefined) }}>
-            {t('添加账号')}
-          </Button>
+          <div className={styles.footerActions}>
+            <Button variant="outline" disabled={!editable || atCap} onClick={() => { setAdding(true); setNotice(undefined) }}>
+              {t('添加账号')}
+            </Button>
+            {onRefreshQuota !== undefined && (
+              <Button variant="outline" disabled={!editable || refreshingQuota === true} onClick={checkQuota}>
+                {refreshingQuota === true ? t('查询额度中…') : t('检查额度')}
+              </Button>
+            )}
+          </div>
           {atCap && <p className={styles.cap}>{t('已达 {max} 个账号上限', { max: MAX_ACCOUNTS })}</p>}
         </div>
       )}
