@@ -22,7 +22,16 @@ export interface ModelSpecLookupResult {
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/models'
 const MODELS_DEV_URL = 'https://models.dev/api.json'
-const LOOKUP_TIMEOUT_MS = 8_000
+const LOOKUP_TIMEOUT_MS = 15_000
+const CACHE_TTL_MS = 5 * 60_000
+
+interface CatalogCacheEntry {
+  readonly expiresAt: number
+  readonly data: unknown
+}
+
+const catalogCache = new Map<string, CatalogCacheEntry>()
+const inFlightCache = new Map<string, Promise<unknown>>()
 
 /** Common gateway routing/speed modifiers that share the base model's limits. */
 const VARIANT_MODIFIERS_RE = /(?:^|[-_])(?:ultra[-_]?fast|fast|eco|turbo|speed|priority|flex|batch|lite)(?=$|[-_])/gi
@@ -182,17 +191,39 @@ export function lookupOpenRouter(modelId: string, data: unknown): ModelSpecLooku
 }
 
 async function fetchJson(url: string, fetchImpl: typeof fetch): Promise<unknown> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => { controller.abort() }, LOOKUP_TIMEOUT_MS)
-  try {
-    const res = await fetchImpl(url, { signal: controller.signal })
-    if (!res.ok) return undefined
-    return await res.json()
-  } catch {
-    return undefined
-  } finally {
-    clearTimeout(timer)
+  const useCache = fetchImpl === fetch
+  if (useCache) {
+    const cached = catalogCache.get(url)
+    if (cached !== undefined && cached.expiresAt > Date.now()) {
+      return cached.data
+    }
+    const existing = inFlightCache.get(url)
+    if (existing !== undefined) {
+      return await existing
+    }
   }
+
+  const run = (async (): Promise<unknown> => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => { controller.abort() }, LOOKUP_TIMEOUT_MS)
+    try {
+      const res = await fetchImpl(url, { signal: controller.signal })
+      if (!res.ok) return undefined
+      const data: unknown = await res.json()
+      if (useCache && data !== undefined) {
+        catalogCache.set(url, { expiresAt: Date.now() + CACHE_TTL_MS, data })
+      }
+      return data
+    } catch {
+      return undefined
+    } finally {
+      clearTimeout(timer)
+      if (useCache) inFlightCache.delete(url)
+    }
+  })()
+
+  if (useCache) inFlightCache.set(url, run)
+  return await run
 }
 
 /**

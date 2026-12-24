@@ -1,5 +1,5 @@
 /* Model names and limits wrap independently. The editor occupies the full row. */
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { catalogRowsOf, parseCatalog } from '../catalog.ts'
@@ -40,6 +40,7 @@ interface ModelRowProps {
   readonly draftContext: string
   readonly draftMax: string
   readonly lookingUp: boolean
+  readonly rowFeedback?: { readonly tone: 'error' | 'ok'; readonly text: string } | undefined
   readonly onToggle: (id: string) => void
   readonly onEditStart: (id: string) => void
   readonly onCancelEdit: () => void
@@ -58,6 +59,7 @@ const ModelRow = memo(function ModelRow({
   draftContext,
   draftMax,
   lookingUp,
+  rowFeedback,
   onToggle,
   onEditStart,
   onCancelEdit,
@@ -139,6 +141,12 @@ const ModelRow = memo(function ModelRow({
         </p>
       )}
 
+      {rowFeedback !== undefined && (
+        <p className={rowFeedback.tone === 'error' ? styles.rowError : styles.rowNotice} role={rowFeedback.tone === 'error' ? 'alert' : 'status'}>
+          {rowFeedback.text}
+        </p>
+      )}
+
       {model.imageGeneration !== true && isEditing && (
         <div className={styles.editor}>
           <div className={styles.editorRow}>
@@ -182,6 +190,23 @@ export function ModelsCard({ form, config, editable }: {
 }): ReactElement {
   useUiLocale()
   const overrides = useMemo(() => parseModelParams(config?.modelParamsJson), [config?.modelParamsJson])
+  // Track the latest overrides synchronously so rapid back-to-back mutations
+  // never clobber a previous row before the host pushes the new config snapshot.
+  const latestOverridesRef = useRef<Record<string, ModelParamOverride>>(overrides)
+  useEffect(() => {
+    latestOverridesRef.current = { ...overrides }
+  }, [overrides])
+  const [rowFeedback, setRowFeedback] = useState<Readonly<Record<string, { readonly tone: 'error' | 'ok'; readonly text: string }>>>({})
+  const setModelFeedback = (model: string, feedback: { readonly tone: 'error' | 'ok'; readonly text: string } | undefined): void => {
+    setRowFeedback((prev) => {
+      if (feedback === undefined) {
+        if (!(model in prev)) return prev
+        const { [model]: _drop, ...rest } = prev
+        return rest
+      }
+      return { ...prev, [model]: feedback }
+    })
+  }
   const catalog = useMemo(() => parseCatalog(config?.catalogJson), [config?.catalogJson])
   const rows = useMemo(() => catalogRowsOf(catalog), [catalog])
   const stored = useMemo(() => parseEnabledModels(config?.enabledModelsJson), [config?.enabledModelsJson])
@@ -239,22 +264,27 @@ export function ModelsCard({ form, config, editable }: {
   const lookup = (model: string): void => {
     setError(undefined)
     setNotice(undefined)
+    setModelFeedback(model, undefined)
     setLookingUp(true)
     setLookingUpId(model)
     void fetchOnlineModelSpecs(model)
       .then((result) => {
         if (result === undefined) {
-          setError(t('未在 models.dev 或 OpenRouter 找到 {model} 的规格', { model }))
+          const message = t('未在 models.dev 或 OpenRouter 找到 {model} 的规格', { model })
+          setError(message)
+          setModelFeedback(model, { tone: 'error', text: message })
           return
         }
         // When invoked inside the open editor, populate draft fields so the user can review.
         if (editing === model) {
           setDraftContext(String(result.contextWindow))
           if (result.maxTokens !== undefined) setDraftMax(String(result.maxTokens))
-          setNotice(t('已从 {source}（{matched}）获取规格，核对后点「保存」', {
+          const message = t('已从 {source}（{matched}）获取规格，核对后点「保存」', {
             source: result.source,
             matched: result.matchedId,
-          }))
+          })
+          setNotice(message)
+          setModelFeedback(model, { tone: 'ok', text: message })
           return
         }
         // 1-click mode directly from the row: save immediately so the warning clears right away.
@@ -262,21 +292,30 @@ export function ModelsCard({ form, config, editable }: {
           contextWindow: result.contextWindow,
           ...(result.maxTokens !== undefined ? { maxTokens: result.maxTokens } : {}),
         }
-        const next = { ...overrides, [model]: entry }
+        const next = { ...latestOverridesRef.current, [model]: entry }
+        latestOverridesRef.current = next
         return form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
           .then((accepted) => {
             if (accepted === false) {
-              setError(t('宿主拒绝了这次修改'))
+              const message = t('宿主拒绝了这次修改')
+              setError(message)
+              setModelFeedback(model, { tone: 'error', text: message })
               return
             }
-            setNotice(t('已从 {source}（{matched}）更新 {model}', {
+            const message = t('已从 {source}（{matched}）更新 {model}', {
               source: result.source,
               matched: result.matchedId,
               model,
-            }))
+            })
+            setNotice(message)
+            setModelFeedback(model, { tone: 'ok', text: message })
           })
       })
-      .catch((reason: unknown) => { setError(String(reason)) })
+      .catch((reason: unknown) => {
+        const message = String(reason)
+        setError(message)
+        setModelFeedback(model, { tone: 'error', text: message })
+      })
       .finally(() => {
         setLookingUp(false)
         setLookingUpId(undefined)
@@ -296,13 +335,14 @@ export function ModelsCard({ form, config, editable }: {
           setError(t('未在 models.dev 或 OpenRouter 找到未收录模型的规格'))
           return
         }
-        const next: Record<string, ModelParamOverride> = { ...overrides }
+        const next: Record<string, ModelParamOverride> = { ...latestOverridesRef.current }
         for (const [id, spec] of entries) {
           next[id] = {
             contextWindow: spec.contextWindow,
             ...(spec.maxTokens !== undefined ? { maxTokens: spec.maxTokens } : {}),
           }
         }
+        latestOverridesRef.current = next
         return form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
           .then((accepted) => {
             if (accepted === false) {
@@ -344,9 +384,10 @@ export function ModelsCard({ form, config, editable }: {
       }
       entry.maxTokens = parsed
     }
-    const next = { ...overrides }
+    const next = { ...latestOverridesRef.current }
     if (entry.contextWindow === undefined && entry.maxTokens === undefined) delete next[model]
     else next[model] = entry
+    latestOverridesRef.current = next
     void form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
       .then((accepted) => {
         if (accepted === false) {
@@ -395,6 +436,7 @@ export function ModelsCard({ form, config, editable }: {
             draftContext={editing === model.id ? draftContext : ''}
             draftMax={editing === model.id ? draftMax : ''}
             lookingUp={lookingUp && (lookingUpId === model.id || lookingUpId === '__all__')}
+            rowFeedback={rowFeedback[model.id]}
             onToggle={toggle}
             onEditStart={startEdit}
             onCancelEdit={cancelEdit}

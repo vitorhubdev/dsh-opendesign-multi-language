@@ -140,7 +140,7 @@ export const GENERIC_DEFAULTS: ModelParams = Object.freeze({
 export const MIN_CONTEXT_WINDOW = 1_000
 export const MAX_CONTEXT_WINDOW = 10_000_000
 export const MIN_MAX_TOKENS = 1
-export const MAX_MAX_TOKENS = 1_000_000
+export const MAX_MAX_TOKENS = 2_000_000
 
 /**
  * Read the override table from its serialized config field.
