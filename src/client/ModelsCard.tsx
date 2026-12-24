@@ -20,6 +20,7 @@ import type { ModelParamOverride } from '../model-params.ts'
 import { usableInputTokens } from '../output-budget.ts'
 import { Button, Card, Field, Input } from './ui/primitives.tsx'
 import { Switch } from './controls.tsx'
+import { fetchOnlineModelSpecs } from './model-lookup.ts'
 import { t, useUiLocale } from './i18n.ts'
 import styles from './ModelsCard.module.css'
 
@@ -38,11 +39,13 @@ interface ModelRowProps {
   readonly editable: boolean
   readonly draftContext: string
   readonly draftMax: string
+  readonly lookingUp: boolean
   readonly onToggle: (id: string) => void
   readonly onEditStart: (id: string) => void
   readonly onCancelEdit: () => void
   readonly onDraftContext: (next: string) => void
   readonly onDraftMax: (next: string) => void
+  readonly onLookup: (id: string) => void
   readonly onSave: (id: string) => void
 }
 
@@ -54,11 +57,13 @@ const ModelRow = memo(function ModelRow({
   editable,
   draftContext,
   draftMax,
+  lookingUp,
   onToggle,
   onEditStart,
   onCancelEdit,
   onDraftContext,
   onDraftMax,
+  onLookup,
   onSave,
 }: ModelRowProps): ReactElement {
   useUiLocale()
@@ -147,6 +152,9 @@ const ModelRow = memo(function ModelRow({
           </div>
           <div className={styles.editorFoot}>
             <Button variant="primary" size="sm" onClick={() => { onSave(model.id) }}>{t('保存')}</Button>
+            <Button size="sm" disabled={lookingUp} onClick={() => { onLookup(model.id) }}>
+              {lookingUp ? t('查询中…') : t('在线获取')}
+            </Button>
             <span className={styles.cap}>{t('两项都留空 = 恢复官方值')}</span>
           </div>
         </div>
@@ -173,6 +181,7 @@ export function ModelsCard({ form, config, editable }: {
   const [editing, setEditing] = useState<string | undefined>(undefined)
   const [draftContext, setDraftContext] = useState('')
   const [draftMax, setDraftMax] = useState('')
+  const [lookingUp, setLookingUp] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState<string | undefined>(undefined)
 
@@ -209,6 +218,27 @@ export function ModelsCard({ form, config, editable }: {
   }
 
   const cancelEdit = (): void => { setEditing(undefined) }
+
+  const lookup = (model: string): void => {
+    setError(undefined)
+    setNotice(undefined)
+    setLookingUp(true)
+    void fetchOnlineModelSpecs(model)
+      .then((result) => {
+        if (result === undefined) {
+          setError(t('未在 models.dev 或 OpenRouter 找到 {model} 的规格', { model }))
+          return
+        }
+        setDraftContext(String(result.contextWindow))
+        if (result.maxTokens !== undefined) setDraftMax(String(result.maxTokens))
+        setNotice(t('已从 {source}（{matched}）获取规格，核对后点「保存」', {
+          source: result.source,
+          matched: result.matchedId,
+        }))
+      })
+      .catch((reason: unknown) => { setError(String(reason)) })
+      .finally(() => { setLookingUp(false) })
+  }
 
   const save = (model: string): void => {
     setError(undefined)
@@ -271,11 +301,13 @@ export function ModelsCard({ form, config, editable }: {
             editable={editable}
             draftContext={editing === model.id ? draftContext : ''}
             draftMax={editing === model.id ? draftMax : ''}
+            lookingUp={editing === model.id && lookingUp}
             onToggle={toggle}
             onEditStart={startEdit}
             onCancelEdit={cancelEdit}
             onDraftContext={setDraftContext}
             onDraftMax={setDraftMax}
+            onLookup={lookup}
             onSave={save}
           />
         ))}

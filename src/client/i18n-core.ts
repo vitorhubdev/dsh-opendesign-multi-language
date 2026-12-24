@@ -147,6 +147,10 @@ export const en: Record<string, string> = {
   '未配置独立会话凭据；填写后会保存到宿主凭据服务并自动查询该账号的 5h/7d 额度。': 'No per-account session credential configured; entering one stores it in the host credential store and polls 5h/7d quota for this account.',
   '保存额度配置': 'Save quota settings',
   '已保存额度配置': 'Quota settings saved',
+  '在线获取': 'Fetch online',
+  '查询中…': 'Looking up…',
+  '未在 models.dev 或 OpenRouter 找到 {model} 的规格': 'No specs found for {model} on models.dev or OpenRouter',
+  '已从 {source}（{matched}）获取规格，核对后点「保存」': 'Fetched from {source} ({matched}); review and click Save',
   '账号': 'Accounts',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
     'Each account is a separate OpenDesign subscription. Multiple keys in the same workspace share one quota, so multiple accounts mean “buying more Go plans”, not “splitting one subscription into several keys”.',
@@ -475,6 +479,10 @@ export const pt: Record<string, string> = {
   '未配置独立会话凭据；填写后会保存到宿主凭据服务并自动查询该账号的 5h/7d 额度。': 'Sem credencial de sessão configurada; ao preencher, ela é salva no cofre do host e consulta automaticamente a cota 5h/7d desta conta.',
   '保存额度配置': 'Salvar cota',
   '已保存额度配置': 'Configuração de cota salva',
+  '在线获取': 'Buscar online',
+  '查询中…': 'Buscando…',
+  '未在 models.dev 或 OpenRouter 找到 {model} 的规格': 'Não foram encontradas especificações para {model} no models.dev ou OpenRouter',
+  '已从 {source}（{matched}）获取规格，核对后点「保存」': 'Obtido de {source} ({matched}); revise e clique em Salvar',
   '账号': 'Contas',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
     'Cada conta é uma assinatura OpenDesign independente. As chaves do mesmo espaço de trabalho compartilham a cota. Para ampliar a cota, use contas com assinaturas separadas.',
