@@ -131,5 +131,5 @@ export declare function Input({ value, onChange, placeholder, type }: {
     readonly value: string;
     readonly onChange: (next: string) => void;
     readonly placeholder?: string | undefined;
-    readonly type?: 'text' | 'password' | 'number' | undefined;
+    readonly type?: 'text' | 'password' | 'number' | 'search' | undefined;
 }): ReactElement;

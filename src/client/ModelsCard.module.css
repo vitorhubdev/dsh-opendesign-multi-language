@@ -1,4 +1,69 @@
 /* The action spans the name and limits. At narrow widths it gets its own row. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.searchWrap {
+  width: 100%;
+  max-width: 320px;
+}
+
+.vendorChips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vendorChip, .vendorChipActive {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 0.5px solid var(--ods-border);
+  background: var(--ods-surface);
+  color: var(--ods-text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.vendorChip:hover {
+  border-color: color-mix(in srgb, var(--ods-accent) 45%, var(--ods-border));
+  color: var(--ods-text);
+}
+
+.vendorChipActive {
+  border-color: color-mix(in srgb, var(--ods-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--ods-accent) 16%, transparent);
+  color: var(--ods-accent);
+  font-weight: 600;
+}
+
+.vendorCount {
+  font-size: 10.5px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 14px;
+  font-size: 12.5px;
+  color: var(--ods-text-2);
+}
+
 .list {
   display: block;
   width: 100%;

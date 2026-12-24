@@ -31,6 +31,25 @@ function tokens(value: number): string {
   return String(value)
 }
 
+/** Infer the model vendor/company from its id for compact filter chips. */
+export function vendorOf(modelId: string): string {
+  const id = modelId.toLowerCase()
+  if (id.startsWith('claude') || id.includes('anthropic')) return 'Anthropic'
+  if (id.startsWith('deepseek')) return 'DeepSeek'
+  if (id.startsWith('glm') || id.includes('zhipu') || id.startsWith('z-ai')) return 'Zhipu'
+  if (id.startsWith('gpt') || id.startsWith('o1') || id.startsWith('o3') || id.startsWith('o4')) return 'OpenAI'
+  if (id.startsWith('kimi') || id.includes('moonshot')) return 'Moonshot'
+  if (id.startsWith('minimax')) return 'MiniMax'
+  if (id.startsWith('mimo') || id.includes('xiaomi')) return 'Xiaomi'
+  if (id.startsWith('qwen')) return 'Alibaba'
+  if (id.startsWith('gemini')) return 'Google'
+  if (id.startsWith('hy') || id.startsWith('hunyuan')) return 'Tencent'
+  if (id.startsWith('muse') || id.startsWith('llama')) return 'Meta'
+  if (id.startsWith('grok')) return 'xAI'
+  if (id.startsWith('mistral')) return 'Mistral'
+  return 'Other'
+}
+
 interface ModelRowProps {
   readonly model: CatalogModel
   readonly on: boolean
@@ -217,8 +236,33 @@ export function ModelsCard({ form, config, editable }: {
   const [draftMax, setDraftMax] = useState('')
   const [lookingUp, setLookingUp] = useState(false)
   const [lookingUpId, setLookingUpId] = useState<string | undefined>(undefined)
+  const [search, setSearch] = useState('')
+  const [vendor, setVendor] = useState<string>('__all__')
   const [error, setError] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState<string | undefined>(undefined)
+  const autoTriedRef = useRef<Set<string>>(new Set())
+
+  const vendorCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const row of rows) {
+      const name = vendorOf(row.id)
+      counts.set(name, (counts.get(name) ?? 0) + 1)
+    }
+    return [...counts.entries()].sort((a, b) => {
+      if (a[0] === 'Other') return 1
+      if (b[0] === 'Other') return -1
+      return a[0].localeCompare(b[0])
+    })
+  }, [rows])
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return rows.filter((row) => {
+      if (vendor !== '__all__' && vendorOf(row.id) !== vendor) return false
+      if (q.length === 0) return true
+      return row.id.toLowerCase().includes(q) || row.name.toLowerCase().includes(q) || vendorOf(row.id).toLowerCase().includes(q)
+    })
+  }, [rows, search, vendor])
 
   const undocumentedIds = useMemo(
     () => rows
@@ -226,6 +270,49 @@ export function ModelsCard({ form, config, editable }: {
       .map((row) => row.id),
     [rows, overrides],
   )
+
+  // Automatically fetch specs for newly discovered undocumented models once per
+  // session using the broader fallback lookup (models.dev + OpenRouter).
+  useEffect(() => {
+    if (!editable || undocumentedIds.length === 0) return
+    const pendingIds = undocumentedIds.filter((id) => !autoTriedRef.current.has(id))
+    if (pendingIds.length === 0) return
+    for (const id of pendingIds) autoTriedRef.current.add(id)
+    let cancelled = false
+    setLookingUp(true)
+    setLookingUpId('__all__')
+    void fetchAllOnlineModelSpecs(pendingIds)
+      .then((found) => {
+        if (cancelled) return
+        const entries = Object.entries(found)
+        if (entries.length === 0) return
+        const next: Record<string, ModelParamOverride> = { ...latestOverridesRef.current }
+        for (const [id, spec] of entries) {
+          if (next[id] !== undefined) continue
+          next[id] = {
+            contextWindow: spec.contextWindow,
+            ...(spec.maxTokens !== undefined ? { maxTokens: spec.maxTokens } : {}),
+          }
+        }
+        latestOverridesRef.current = next
+        return form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
+          .then((accepted) => {
+            if (cancelled || accepted === false) return
+            setNotice(t('已在线更新 {updated} / {total} 个未收录模型', {
+              updated: entries.length,
+              total: pendingIds.length,
+            }))
+          })
+      })
+      .catch(() => { /* Keep auto-fetch silent; user can still retry manually. */ })
+      .finally(() => {
+        if (!cancelled) {
+          setLookingUp(false)
+          setLookingUpId(undefined)
+        }
+      })
+    return () => { cancelled = true }
+  }, [editable, undocumentedIds, form])
 
   const toggle = (model: string): void => {
     setError(undefined)
@@ -424,28 +511,75 @@ export function ModelsCard({ form, config, editable }: {
         </>
       )}
     >
-      <div className={styles.list}>
-        {rows.map((model) => (
-          <ModelRow
-            key={model.id}
-            model={model}
-            on={isModelEnabled(model.id, enabled)}
-            override={overrides[model.id]}
-            isEditing={editing === model.id}
-            editable={editable}
-            draftContext={editing === model.id ? draftContext : ''}
-            draftMax={editing === model.id ? draftMax : ''}
-            lookingUp={lookingUp && (lookingUpId === model.id || lookingUpId === '__all__')}
-            rowFeedback={rowFeedback[model.id]}
-            onToggle={toggle}
-            onEditStart={startEdit}
-            onCancelEdit={cancelEdit}
-            onDraftContext={setDraftContext}
-            onDraftMax={setDraftMax}
-            onLookup={lookup}
-            onSave={save}
+      <div className={styles.toolbar}>
+        <div className={styles.searchWrap}>
+          <Input
+            type="search"
+            value={search}
+            onChange={setSearch}
+            placeholder={t('搜索模型名称或 ID…')}
           />
-        ))}
+        </div>
+        <div className={styles.vendorChips} role="tablist" aria-label={t('按厂商筛选')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={vendor === '__all__'}
+            className={vendor === '__all__' ? styles.vendorChipActive : styles.vendorChip}
+            onClick={() => { setVendor('__all__') }}
+          >
+            {t('全部')} <span className={styles.vendorCount}>{rows.length}</span>
+          </button>
+          {vendorCounts.map(([name, count]) => {
+            const label = name === 'Other' ? t('其他') : name
+            const active = vendor === name
+            return (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={active ? styles.vendorChipActive : styles.vendorChip}
+                onClick={() => { setVendor(active ? '__all__' : name) }}
+              >
+                {label} <span className={styles.vendorCount}>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className={styles.list}>
+        {filteredRows.length === 0 ? (
+          <div className={styles.empty}>
+            <span>{t('没有匹配的模型')}</span>
+            <Button size="sm" variant="outline" onClick={() => { setSearch(''); setVendor('__all__') }}>
+              {t('清除筛选')}
+            </Button>
+          </div>
+        ) : (
+          filteredRows.map((model) => (
+            <ModelRow
+              key={model.id}
+              model={model}
+              on={isModelEnabled(model.id, enabled)}
+              override={overrides[model.id]}
+              isEditing={editing === model.id}
+              editable={editable}
+              draftContext={editing === model.id ? draftContext : ''}
+              draftMax={editing === model.id ? draftMax : ''}
+              lookingUp={lookingUp && (lookingUpId === model.id || lookingUpId === '__all__')}
+              rowFeedback={rowFeedback[model.id]}
+              onToggle={toggle}
+              onEditStart={startEdit}
+              onCancelEdit={cancelEdit}
+              onDraftContext={setDraftContext}
+              onDraftMax={setDraftMax}
+              onLookup={lookup}
+              onSave={save}
+            />
+          ))
+        )}
       </div>
 
       {error !== undefined && <p className={styles.error} role="alert">{error}</p>}
