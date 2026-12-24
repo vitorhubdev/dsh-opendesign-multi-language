@@ -27,6 +27,8 @@ import type { OpenDesignConfig } from './config-contract.ts'
 import { GO_DESIGN_PLAN_MODELS, isImageModel, listSeedModels } from './catalog.ts'
 import { fetchGatewayModels } from './catalog-fetch.ts'
 import { accountsOf, assertAccounts, providerDisplayName, providerIdForAccount } from './accounts.ts'
+import { createEffortMemory } from './effort-memory.ts'
+import type { ObservedSelection } from './effort-memory.ts'
 import { LedgerStore } from './ledger-store.ts'
 import { costOf, summarize } from './usage-ledger.ts'
 import { priceOf } from './pricing.ts'
@@ -769,9 +771,37 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     ctx.logger.info(`llm-opendesign-go: image tool "${IMAGE_TOOL_NAME}" registered`)
   })
 
+  const effortMemory = createEffortMemory(initial.preferredEffort ?? '', (effort) => {
+    // A refused write costs only the memory across a restart; this run already
+    // offers the new level.
+    void fieldWriterOf(ctx)?.('preferredEffort', effort)
+  })
+
+  /**
+   * Follow the effort the user picks in the composer.
+   *
+   * The host saves every pick as the default selection and announces it as a
+   * settings change, the same event that makes the model menu reload. Observing
+   * it here first means the reloaded menu already carries the new default.
+   */
+  ctx.inject(['agentDefaultModel'], (modelCtx) => {
+    const defaults = modelCtx.get('agentDefaultModel') as { currentSelection?(): ObservedSelection } | undefined
+    if (typeof defaults?.currentSelection !== 'function') return
+    const observe = (): void => {
+      try {
+        effortMemory.observe(defaults.currentSelection!())
+      } catch (error: unknown) {
+        ctx.logger.warn(`llm-opendesign-go: could not read the default model selection (${String(error)})`)
+      }
+    }
+    observe()
+    modelCtx.on('settings/document-updated', observe)
+  })
+
   const adapter = new OpenDesignAdapter({
     config: current,
     resolveApiKey,
+    preferredEffort: effortMemory.current,
     imageDataUrl,
     attachments: () => attachments,
     onAccountSettled: (ref) => {
@@ -978,7 +1008,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
       if (paths.some((path) => path[0] !== 'usageJson' && path[0] !== 'accountUsageJson'
         && path[0] !== 'reportJson' && path[0] !== 'diagnosticsJson'
         && path[0] !== 'updateJson' && path[0] !== 'refreshNonce'
-        && path[0] !== 'catalogJson')) {
+        && path[0] !== 'catalogJson' && path[0] !== 'preferredEffort')) {
         syncRoute(resolveVia)
       }
     })

@@ -108,6 +108,11 @@ export interface OpenDesignAdapterOptions {
    */
   onUsage?: (call: { model: string, accountRef: string, usage: TokenUsage }) => void
   /**
+   * Reasoning effort to preselect on models that accept it.
+   * @returns the user's last pick, or an empty string for the built-in default.
+   */
+  preferredEffort?: () => string
+  /**
    * Current attachment store, or undefined when none is mounted.
    *
    * Read through a function because the store is injected asynchronously: the
@@ -183,15 +188,20 @@ function projectRow(
  *
  * The default effort is clamped into the offered list: leaving it at `medium`
  * for a model that only takes low/high/max would preselect a value the gateway
- * then rejects on the first request.
+ * then rejects on the first request. The user's own last pick wins over
+ * `medium` under the same rule, because the host replaces the effort with this
+ * default on every model or account switch.
  * @param params - resolved parameters.
+ * @param preferred - the user's last pick, or an empty string.
  * @returns the efforts to advertise and the one to preselect.
  */
-function reasoningFor(params: ModelParams): { efforts: { id: ReasoningEffortId, name: string }[], defaultEffort: ReasoningEffortId } {
+function reasoningFor(params: ModelParams, preferred: string): { efforts: { id: ReasoningEffortId, name: string }[], defaultEffort: ReasoningEffortId } {
   const allowed = params.reasoningEfforts
   const efforts = REASONING_EFFORTS.filter((effort) => allowed.includes(effort.id)).map((effort) => effort.id)
   const offered = efforts.length === 0 ? REASONING_EFFORTS.map((effort) => effort.id) : efforts
-  const fallback = offered.includes(DEFAULT_REASONING_EFFORT) ? DEFAULT_REASONING_EFFORT : offered[0]!
+  const fallback = offered.find((effort) => effort === preferred)
+    ?? offered.find((effort) => effort === DEFAULT_REASONING_EFFORT)
+    ?? offered[0]!
   return {
     efforts: REASONING_EFFORTS
       .filter((effort) => offered.includes(effort.id))
@@ -279,7 +289,7 @@ export class OpenDesignAdapter extends LlmAdapter {
     // neighbour accepts — GLM answers 400 outside low/high/max, and Kimi stops at
     // xhigh — so a shared list both errored on some models and hid the top level
     // on others.
-    const reasoning = reasoningFor(params)
+    const reasoning = reasoningFor(params, this.#options.preferredEffort?.() ?? '')
     if (row === undefined) {
       // A model the catalog does not carry still resolves to itself: routing
       // accepts ids outside the snapshot, and the id may simply be newer than

@@ -2,6 +2,12 @@
 
 版本号与 GitHub 的 `vX.Y.Z` 标签一一对应。安装方式见 [README](README.md)。
 
+## 0.2.11 — keep the reasoning effort across model and account switches
+
+- **Fix.** Picking another model, or the same model under another account, reset the reasoning effort to `medium`: the host submits the new route's default effort on every switch, and this plugin always advertised `medium`. The plugin now remembers the last effort picked by hand (`preferredEffort`) and advertises it as the default on every model that accepts it; a model that does not accept it keeps its own default.
+- **What counts as a pick.** Only an effort change on an unchanged route of this plugin. The effort a switch fills in is never learned, so passing through a model with a shorter list does not overwrite the preference.
+- **Side effect.** Requests that name no effort (for example a subagent moved to another model) also use the remembered level instead of `medium`.
+
 ## 0.2.2 — zero-overlap model rows, darker dark theme, brighter text, restart note
 
 - **Why 0.2.1 still looked broken for some users:** the DSH desktop host and renderer processes (running since 09:52) never loaded the 0.1.28/0.2.0/0.2.1 client bundles — after hot-uninstalls, the client module graph stream stopped updating that renderer and it kept running the **0.1.27** client JS from 13:54 (CSS hash `_3Z8f7a`, proven by matching both the pill border and the exact row geometry in the user's screenshot). Hot HMR does not replace a package's client code after package rename/hot-uninstall; **a full quit and restart of DeepSeek Harness (Cmd+Q, then reopen)** is required.

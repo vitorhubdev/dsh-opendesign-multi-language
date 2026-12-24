@@ -96,6 +96,7 @@ export const PlainConfig: z<OpenDesignConfig> = z.object({
   refreshNonce: z.string().default(''),
   updateJson: z.string().default(''),
   catalogJson: z.string().default(''),
+  preferredEffort: z.string().default(''),
   protocol: ProtocolSchema,
   baseURL: z.string().default(DEFAULT_BASE_URL),
   requestTimeoutMs: z.number().default(DEFAULT_REQUEST_TIMEOUT_MS),
@@ -138,6 +139,7 @@ export const Config = z.object({
   refreshNonce: z.string().default('').volatile(),
   updateJson: z.string().default('').volatile(),
   catalogJson: z.string().default('').volatile(),
+  preferredEffort: z.string().default('').volatile(),
   protocol: ProtocolSchema.volatile(),
   baseURL: z.string().default(DEFAULT_BASE_URL).volatile(),
   requestTimeoutMs: z.number().default(DEFAULT_REQUEST_TIMEOUT_MS).volatile(),
@@ -195,6 +197,8 @@ export interface LiveConfig {
   readonly updateJson: { get(): string }
   /** Serialized catalog snapshot written by the startup read. */
   readonly catalogJson: { get(): string }
+  /** Reasoning effort the user last picked by hand; empty when never. */
+  readonly preferredEffort: { get(): string }
   /** Inference surface: `chat` or `responses`. */
   readonly protocol: { get(): ProtocolId }
   /** Inference base URL, stored as configured. */
@@ -235,6 +239,7 @@ export function readConfig(config: LiveConfig): OpenDesignConfig {
     refreshNonce: config.refreshNonce.get(),
     updateJson: config.updateJson.get(),
     catalogJson: config.catalogJson.get(),
+    preferredEffort: config.preferredEffort.get(),
     enabledModels: parseEnabledModels(config.enabledModelsJson.get()),
     modelParams: parseModelParams(config.modelParamsJson.get()),
     protocol: config.protocol.get(),

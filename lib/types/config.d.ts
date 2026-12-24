@@ -131,6 +131,10 @@ export interface LiveConfig {
     readonly catalogJson: {
         get(): string;
     };
+    /** Reasoning effort the user last picked by hand; empty when never. */
+    readonly preferredEffort: {
+        get(): string;
+    };
     /** Inference surface: `chat` or `responses`. */
     readonly protocol: {
         get(): ProtocolId;

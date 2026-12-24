@@ -52,6 +52,11 @@ export interface OpenDesignAdapterOptions {
         usage: TokenUsage;
     }) => void;
     /**
+     * Reasoning effort to preselect on models that accept it.
+     * @returns the user's last pick, or an empty string for the built-in default.
+     */
+    preferredEffort?: () => string;
+    /**
      * Current attachment store, or undefined when none is mounted.
      *
      * Read through a function because the store is injected asynchronously: the

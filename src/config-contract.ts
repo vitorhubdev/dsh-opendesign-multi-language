@@ -19,7 +19,7 @@ export const DISPLAY_NAME = 'OpenDesign Go'
  * a single file with no reliable path back to its own package, and the update
  * check needs a value it can compare without filesystem access.
  */
-export const PLUGIN_VERSION = '0.2.10'
+export const PLUGIN_VERSION = '0.2.11'
 
 /** Settings namespace this plugin installs and the Web page edits. */
 export const SETTINGS_NAMESPACE = 'llm-opendesign-go'
@@ -245,6 +245,13 @@ export interface OpenDesignConfig {
    * account genuinely grants nothing.
    */
   readonly catalogJson: string
+  /**
+   * Reasoning effort the user last picked by hand; empty means never.
+   *
+   * Written by the host and offered as each model's default, so switching model
+   * or account keeps the level. Optional so existing literals stay valid.
+   */
+  readonly preferredEffort?: string
   /** Parsed enabled-model list, filled by `readConfig`; empty means all. */
   readonly enabledModels?: readonly string[]
   /** Parsed override table, filled by `readConfig`. */
