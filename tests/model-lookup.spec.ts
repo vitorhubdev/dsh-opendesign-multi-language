@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   fetchOnlineModelSpecs,
+  lookupCandidates,
   lookupModelsDev,
   lookupOpenRouter,
   normalizeModelId,
@@ -49,6 +50,35 @@ describe('model-lookup', () => {
       matchedId: 'anthropic/claude-sonnet-4.6',
       contextWindow: 1000000,
       maxTokens: 128000,
+    })
+  })
+
+  it('generates fallback candidates stripping variant modifiers and date snapshots', () => {
+    expect(lookupCandidates('deepseek-v4.1-flash-eco-1214')).toEqual([
+      'deepseekv41flasheco1214',
+      'deepseekv41flash1214',
+      'deepseekv41flasheco',
+      'deepseekv41flash',
+    ])
+    expect(lookupCandidates('glm-5.3-ultra-fast')).toEqual([
+      'glm53ultrafast',
+      'glm53',
+    ])
+  })
+
+  it('matches variant model ids like eco + date snapshot to base model', () => {
+    const payload = {
+      deepseek: {
+        models: {
+          'deepseek-v4.1-flash': { limit: { context: 1000000, output: 384000 } },
+        },
+      },
+    }
+    expect(lookupModelsDev('deepseek-v4.1-flash-eco-1214', payload)).toEqual({
+      source: 'models.dev',
+      matchedId: 'deepseek/deepseek-v4.1-flash',
+      contextWindow: 1000000,
+      maxTokens: 384000,
     })
   })
 

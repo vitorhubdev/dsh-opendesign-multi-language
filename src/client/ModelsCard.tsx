@@ -20,7 +20,7 @@ import type { ModelParamOverride } from '../model-params.ts'
 import { usableInputTokens } from '../output-budget.ts'
 import { Button, Card, Field, Input } from './ui/primitives.tsx'
 import { Switch } from './controls.tsx'
-import { fetchOnlineModelSpecs } from './model-lookup.ts'
+import { fetchAllOnlineModelSpecs, fetchOnlineModelSpecs } from './model-lookup.ts'
 import { t, useUiLocale } from './i18n.ts'
 import styles from './ModelsCard.module.css'
 
@@ -68,7 +68,7 @@ const ModelRow = memo(function ModelRow({
 }: ModelRowProps): ReactElement {
   useUiLocale()
   const base = MODEL_DEFAULTS[model.id]
-  const undocumented = base === undefined
+  const undocumented = base === undefined && override === undefined
   const effective = base ?? GENERIC_DEFAULTS
   const context = override?.contextWindow ?? effective.contextWindow
   const max = override?.maxTokens ?? effective.maxTokens
@@ -107,6 +107,15 @@ const ModelRow = memo(function ModelRow({
       </div>
       {model.imageGeneration !== true && (
         <span className={styles.actionSlot}>
+          {undocumented && editable && !isEditing && (
+            <Button
+              size="sm"
+              disabled={lookingUp}
+              onClick={() => { onLookup(model.id) }}
+            >
+              {lookingUp ? t('查询中…') : t('在线获取')}
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -182,8 +191,16 @@ export function ModelsCard({ form, config, editable }: {
   const [draftContext, setDraftContext] = useState('')
   const [draftMax, setDraftMax] = useState('')
   const [lookingUp, setLookingUp] = useState(false)
+  const [lookingUpId, setLookingUpId] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState<string | undefined>(undefined)
+
+  const undocumentedIds = useMemo(
+    () => rows
+      .filter((row) => row.imageGeneration !== true && MODEL_DEFAULTS[row.id] === undefined && overrides[row.id] === undefined)
+      .map((row) => row.id),
+    [rows, overrides],
+  )
 
   const toggle = (model: string): void => {
     setError(undefined)
@@ -223,21 +240,86 @@ export function ModelsCard({ form, config, editable }: {
     setError(undefined)
     setNotice(undefined)
     setLookingUp(true)
+    setLookingUpId(model)
     void fetchOnlineModelSpecs(model)
       .then((result) => {
         if (result === undefined) {
           setError(t('未在 models.dev 或 OpenRouter 找到 {model} 的规格', { model }))
           return
         }
-        setDraftContext(String(result.contextWindow))
-        if (result.maxTokens !== undefined) setDraftMax(String(result.maxTokens))
-        setNotice(t('已从 {source}（{matched}）获取规格，核对后点「保存」', {
-          source: result.source,
-          matched: result.matchedId,
-        }))
+        // When invoked inside the open editor, populate draft fields so the user can review.
+        if (editing === model) {
+          setDraftContext(String(result.contextWindow))
+          if (result.maxTokens !== undefined) setDraftMax(String(result.maxTokens))
+          setNotice(t('已从 {source}（{matched}）获取规格，核对后点「保存」', {
+            source: result.source,
+            matched: result.matchedId,
+          }))
+          return
+        }
+        // 1-click mode directly from the row: save immediately so the warning clears right away.
+        const entry: ModelParamOverride = {
+          contextWindow: result.contextWindow,
+          ...(result.maxTokens !== undefined ? { maxTokens: result.maxTokens } : {}),
+        }
+        const next = { ...overrides, [model]: entry }
+        return form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
+          .then((accepted) => {
+            if (accepted === false) {
+              setError(t('宿主拒绝了这次修改'))
+              return
+            }
+            setNotice(t('已从 {source}（{matched}）更新 {model}', {
+              source: result.source,
+              matched: result.matchedId,
+              model,
+            }))
+          })
       })
       .catch((reason: unknown) => { setError(String(reason)) })
-      .finally(() => { setLookingUp(false) })
+      .finally(() => {
+        setLookingUp(false)
+        setLookingUpId(undefined)
+      })
+  }
+
+  const lookupAllUndocumented = (): void => {
+    if (undocumentedIds.length === 0) return
+    setError(undefined)
+    setNotice(undefined)
+    setLookingUp(true)
+    setLookingUpId('__all__')
+    void fetchAllOnlineModelSpecs(undocumentedIds)
+      .then((found) => {
+        const entries = Object.entries(found)
+        if (entries.length === 0) {
+          setError(t('未在 models.dev 或 OpenRouter 找到未收录模型的规格'))
+          return
+        }
+        const next: Record<string, ModelParamOverride> = { ...overrides }
+        for (const [id, spec] of entries) {
+          next[id] = {
+            contextWindow: spec.contextWindow,
+            ...(spec.maxTokens !== undefined ? { maxTokens: spec.maxTokens } : {}),
+          }
+        }
+        return form.mutate([{ op: 'set', path: ['modelParamsJson'], value: JSON.stringify(next) }])
+          .then((accepted) => {
+            if (accepted === false) {
+              setError(t('宿主拒绝了这次修改'))
+              return
+            }
+            setNotice(t('已在线更新 {updated} / {total} 个未收录模型', {
+              updated: entries.length,
+              total: undocumentedIds.length,
+            }))
+          })
+      })
+      .catch((reason: unknown) => { setError(String(reason)) })
+      .finally(() => {
+        setLookingUp(false)
+        setLookingUpId(undefined)
+      })
   }
 
   const save = (model: string): void => {
@@ -282,7 +364,18 @@ export function ModelsCard({ form, config, editable }: {
   return (
     <Card
       title={t('可用模型')}
-      actions={<span className={styles.cap}>{rows.length === 1 ? t('1 个') : t('{count} 个', { count: rows.length })}</span>}
+      actions={(
+        <span className={styles.headerActions}>
+          {undocumentedIds.length > 0 && editable && (
+            <Button size="sm" disabled={lookingUp} onClick={lookupAllUndocumented}>
+              {lookingUpId === '__all__'
+                ? t('查询中…')
+                : t('自动补全 ({count})', { count: undocumentedIds.length })}
+            </Button>
+          )}
+          <span className={styles.cap}>{rows.length === 1 ? t('1 个') : t('{count} 个', { count: rows.length })}</span>
+        </span>
+      )}
       description={(
         <>
           <span>{t('关闭后该模型不再出现在会话的模型选择器里，但仍可用 API 直接调用。参数默认值取自各厂商公布的模型规格，留空即沿用。')}</span>
@@ -301,7 +394,7 @@ export function ModelsCard({ form, config, editable }: {
             editable={editable}
             draftContext={editing === model.id ? draftContext : ''}
             draftMax={editing === model.id ? draftMax : ''}
-            lookingUp={editing === model.id && lookingUp}
+            lookingUp={lookingUp && (lookingUpId === model.id || lookingUpId === '__all__')}
             onToggle={toggle}
             onEditStart={startEdit}
             onCancelEdit={cancelEdit}

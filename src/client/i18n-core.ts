@@ -151,6 +151,10 @@ export const en: Record<string, string> = {
   '查询中…': 'Looking up…',
   '未在 models.dev 或 OpenRouter 找到 {model} 的规格': 'No specs found for {model} on models.dev or OpenRouter',
   '已从 {source}（{matched}）获取规格，核对后点「保存」': 'Fetched from {source} ({matched}); review and click Save',
+  '已从 {source}（{matched}）更新 {model}': 'Updated {model} from {source} ({matched})',
+  '未在 models.dev 或 OpenRouter 找到未收录模型的规格': 'No specs found on models.dev or OpenRouter for the uncataloged models',
+  '已在线更新 {updated} / {total} 个未收录模型': 'Updated {updated} / {total} uncataloged models online',
+  '自动补全 ({count})': 'Auto-fill ({count})',
   '账号': 'Accounts',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
     'Each account is a separate OpenDesign subscription. Multiple keys in the same workspace share one quota, so multiple accounts mean “buying more Go plans”, not “splitting one subscription into several keys”.',
@@ -483,6 +487,10 @@ export const pt: Record<string, string> = {
   '查询中…': 'Buscando…',
   '未在 models.dev 或 OpenRouter 找到 {model} 的规格': 'Não foram encontradas especificações para {model} no models.dev ou OpenRouter',
   '已从 {source}（{matched}）获取规格，核对后点「保存」': 'Obtido de {source} ({matched}); revise e clique em Salvar',
+  '已从 {source}（{matched}）更新 {model}': '{model} atualizado via {source} ({matched})',
+  '未在 models.dev 或 OpenRouter 找到未收录模型的规格': 'Nenhuma especificação encontrada no models.dev ou OpenRouter para os modelos não catalogados',
+  '已在线更新 {updated} / {total} 个未收录模型': '{updated} / {total} modelos não catalogados atualizados online',
+  '自动补全 ({count})': 'Preencher online ({count})',
   '账号': 'Contas',
   '每个账号是一份独立的 OpenDesign 订阅。同一工作空间内的多个 Key 共享同一份额度，因此多账号的意义是「多买几份 Go」，而不是「一个订阅拆成几把钥匙」。':
     'Cada conta é uma assinatura OpenDesign independente. As chaves do mesmo espaço de trabalho compartilham a cota. Para ampliar a cota, use contas com assinaturas separadas.',
