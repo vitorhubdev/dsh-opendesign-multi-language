@@ -116,7 +116,7 @@ import { fieldWriterOf, installHostSettings } from './host-settings.ts'
 import { createCacheRetry } from './cache-retry.ts'
 import type { CacheSnapshot } from './cache-retry.ts'
 import { createThrottle, systemClock } from './throttle.ts'
-import { OpenDesignUsageService, sessionResolverOf } from './usage.ts'
+import { OpenDesignUsageService, resolveSessionByRef, sessionResolverOf } from './usage.ts'
 import { DEFAULT_SESSION_REF } from './config-contract.ts'
 import { IMAGE_TOOL_NAME } from './image-tool.ts'
 import { registerImageTool } from './image-tool-register.ts'
@@ -235,8 +235,13 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
   // The quota channel is off until the user stores a console session reference:
   // it reads account state far beyond inference, so it is opt-in by design.
   const usage = new OpenDesignUsageService({
-    resolveSession: async () => {
-      const ref = current().sessionRef
+    resolveSession: async (accountRef) => {
+      const config = current()
+      const account = accountRef === undefined ? undefined : config.accounts?.find((row) => row.apiKeyEnv === accountRef)
+      if (account?.sessionRef !== undefined && account.sessionRef.length > 0) {
+        return await resolveSessionByRef(ctx, account.sessionRef)
+      }
+      const ref = config.sessionRef
       if (ref.length === 0) return undefined
       const resolve = sessionResolverOf(ctx)
       return await resolve()
@@ -285,7 +290,7 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     config.sessionRef,
     config.workspaceId,
     config.apiKeyEnv,
-    ...(config.accounts ?? []).map((account) => `${account.apiKeyEnv}:${account.workspaceId ?? ''}`),
+    ...(config.accounts ?? []).map((account) => `${account.apiKeyEnv}:${account.workspaceId ?? ''}:${account.sessionRef ?? ''}`),
   ].join('|')
 
   const usageThrottle = createThrottle({
@@ -363,6 +368,27 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     pendingUsage = snapshot
     usageThrottle.request(options.force === true)
     ctx.logger.info(`llm-opendesign-go: quota ${usage.describe(snapshot)}`)
+
+    // Poll per-account console quotas for any account with its own sessionRef + workspaceId
+    // (or workspaceId + global sessionRef).
+    const quotaTargets = (config.accounts ?? []).filter((account) => {
+      const hasWorkspace = account.workspaceId !== undefined && account.workspaceId.length > 0
+      const hasSession = (account.sessionRef !== undefined && account.sessionRef.length > 0) || config.sessionRef.length > 0
+      return hasWorkspace && hasSession
+    })
+    if (quotaTargets.length > 0) {
+      const entries = await Promise.all(
+        quotaTargets.map(async (account) => {
+          const read = await usage.read(account.apiKeyEnv)
+          return [account.apiKeyEnv, { ...read, attemptedAt: new Date().toISOString() }] as const
+        }),
+      )
+      const write = fieldWriterOf(ctx)
+      if (write !== undefined) {
+        const map: Record<string, UsageSnapshot> = Object.fromEntries(entries)
+        void write('accountUsageJson', JSON.stringify(map))
+      }
+    }
     return snapshot
   }
 
@@ -370,8 +396,13 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
   const wantsUsage = (): boolean => {
     const config = current()
     if (config.useVelaCredential) return true
+    if (config.accounts?.some((row) =>
+      row.workspaceId !== undefined && row.workspaceId.length > 0
+      && ((row.sessionRef !== undefined && row.sessionRef.length > 0) || config.sessionRef.length > 0)) === true) {
+      return true
+    }
     if (config.sessionRef.length === 0) return false
-    return config.workspaceId.length > 0 || config.accounts?.some((row) => row.workspaceId) === true
+    return config.workspaceId.length > 0
   }
 
   /**
@@ -486,8 +517,13 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
   })()
 
   /** Configuration inputs that call for a fresh reading. */
-  const quotaKey = (config: OpenDesignConfig): string =>
-    `${config.useVelaCredential}|${config.sessionRef}|${config.workspaceId}|${config.refreshNonce}`
+  const quotaKey = (config: OpenDesignConfig): string => [
+    String(config.useVelaCredential),
+    config.sessionRef,
+    config.workspaceId,
+    config.refreshNonce,
+    ...(config.accounts ?? []).map((row) => `${row.apiKeyEnv}:${row.workspaceId ?? ''}:${row.sessionRef ?? ''}`),
+  ].join('|')
   let lastUsageKey = quotaKey(current())
   let retries = 0
   // Timestamp of the previous attempt, which the backoff measures against.
@@ -912,9 +948,10 @@ export function apply(ctx: Context, raw?: Partial<OpenDesignConfig> | LiveConfig
     // withdraws the adapter instead of leaving stale state behind.
     const onVolatileUpdate = ctx.on as unknown as (event: string, listener: (paths: readonly (readonly string[])[]) => void) => void
     onVolatileUpdate('loader/volatile-update', (paths) => {
-      if (paths.some((path) => path[0] !== 'usageJson' && path[0] !== 'reportJson'
-        && path[0] !== 'diagnosticsJson' && path[0] !== 'updateJson'
-        && path[0] !== 'refreshNonce' && path[0] !== 'catalogJson')) {
+      if (paths.some((path) => path[0] !== 'usageJson' && path[0] !== 'accountUsageJson'
+        && path[0] !== 'reportJson' && path[0] !== 'diagnosticsJson'
+        && path[0] !== 'updateJson' && path[0] !== 'refreshNonce'
+        && path[0] !== 'catalogJson')) {
         syncRoute(resolveVia)
       }
     })

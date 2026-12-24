@@ -25,8 +25,8 @@ export declare const CONSOLE_BASE_URL = "https://amr-api.open-design.ai/api/v1";
 export declare const DEFAULT_SESSION_REF = "OPENDESIGN_SESSION";
 /** Options the host passes to the usage service. */
 export interface OpenDesignUsageServiceOptions {
-    /** Resolve the stored console session token, if the user configured one. */
-    readonly resolveSession: () => Promise<string | undefined>;
+    /** Resolve the stored console session token for one account (or global). */
+    readonly resolveSession: (accountRef?: string) => Promise<string | undefined>;
     /** Workspace id for the account being read, when known. */
     readonly workspaceOf: (accountRef: string) => string | undefined;
     /** Inference API-key reference the read is for. */
@@ -59,6 +59,13 @@ export declare class OpenDesignUsageService {
      */
     describe(snapshot: UsageSnapshot): string;
 }
+/**
+ * Resolve one stored console session token by credential reference.
+ * @param ctx - host context.
+ * @param ref - credential reference to read.
+ * @returns the trimmed session token, or undefined when unset.
+ */
+export declare function resolveSessionByRef(ctx: Context, ref: string): Promise<string | undefined>;
 /**
  * Build the session resolver used by the plugin entry.
  *

@@ -89,6 +89,65 @@
   opacity: 0.5;
 }
 
+.quotaBars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--ods-border) 55%, transparent);
+}
+
+.quotaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.quotaLabel {
+  width: 24px;
+  font-family: var(--ods-mono);
+  font-weight: 600;
+  color: var(--ods-text-2);
+}
+
+.quotaTrack {
+  flex: 1 1 80px;
+  min-width: 60px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ods-border) 70%, transparent);
+  overflow: hidden;
+}
+
+.quotaFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 200ms ease;
+}
+
+.quotaPct {
+  min-width: 34px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--ods-text);
+}
+
+.quotaReset {
+  color: var(--ods-text-2);
+  font-size: 11px;
+}
+
+.quotaError {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ods-warn, #e5a00d);
+  overflow-wrap: anywhere;
+}
+
 .accountActions {
   display: flex;
   gap: 6px;

@@ -83,6 +83,22 @@ export function OpenDesignSection({
   // page already receives; parsing it here needs no second transport and keeps
   // one source of truth.
   const usage = useMemo(() => parseUsage(value?.usageJson), [value?.usageJson])
+  const accountQuotas = useMemo(() => {
+    const raw = value?.accountUsageJson
+    if (raw === undefined || raw.length === 0) return undefined
+    try {
+      const parsed: unknown = JSON.parse(raw)
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined
+      const out: Record<string, UsageSnapshot> = {}
+      for (const [ref, entry] of Object.entries(parsed as Record<string, unknown>)) {
+        const snapshot = parseUsage(JSON.stringify(entry))
+        if (snapshot !== undefined) out[ref] = snapshot
+      }
+      return out
+    } catch {
+      return undefined
+    }
+  }, [value?.accountUsageJson])
   // Local accounting: produced by this plugin's own adapter, so it needs no
   // console session and is the primary usage surface.
   const report = useMemo(() => parseReport(value?.reportJson), [value?.reportJson])
@@ -411,7 +427,16 @@ export function OpenDesignSection({
       <section className={styles.group} aria-labelledby="odg-group-accounts">
         <h2 className={styles.groupTitle} id="odg-group-accounts">{t('账号与模型')}</h2>
         <div className={styles.stack}>
-          <AccountsCard form={form} config={value} editable={editable} execute={execute} channelState={channelState} report={report} />
+          <AccountsCard
+            form={form}
+            config={value}
+            editable={editable}
+            execute={execute}
+            channelState={channelState}
+            report={report}
+            activeQuota={usage}
+            accountQuotas={accountQuotas}
+          />
 
           <ModelsCard form={form} config={value} editable={editable} />
         </div>

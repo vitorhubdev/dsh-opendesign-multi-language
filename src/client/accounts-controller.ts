@@ -66,6 +66,7 @@ interface AccountRow {
   name: string
   apiKeyEnv: string
   workspaceId?: string
+  sessionRef?: string
 }
 
 /** One namespace row as `settings.describe` reports it. */
@@ -197,6 +198,7 @@ export function accountCommands(ctx: ClientContext): {
       }
 
       if (command.kind === 'remove') {
+        const removed = accounts.find((account) => account.apiKeyEnv === command.ref)
         const next = accounts.filter((account) => account.apiKeyEnv !== command.ref)
         // The last account stays: with none, no request can resolve a key.
         if (next.length === 0) return 'rejected'
@@ -213,6 +215,13 @@ export function accountCommands(ctx: ClientContext): {
           } catch {
             // The row is already gone; an orphan key is harmless because the
             // next add reuses the reference.
+          }
+          if (removed?.sessionRef !== undefined && removed.sessionRef.length > 0) {
+            try {
+              unwrap(await credentials.unset(removed.sessionRef))
+            } catch {
+              // Orphan session ref is harmless.
+            }
           }
         }
         return result
@@ -243,6 +252,36 @@ export function accountCommands(ctx: ClientContext): {
       if (command.kind === 'replace-key') {
         unwrap(await credentials.set(command.ref, command.key))
         return 'applied'
+      }
+
+      if (command.kind === 'set-quota') {
+        const derivedSessionRef = `${command.ref}_SESSION`
+        let nextSessionRef: string | undefined
+        if (command.session !== undefined && command.session.length > 0) {
+          unwrap(await credentials.set(derivedSessionRef, command.session))
+          nextSessionRef = derivedSessionRef
+        }
+        const applyPatch = (account: AccountRow): AccountRow => {
+          const { workspaceId: _oldWs, sessionRef: _oldSr, ...rest } = account
+          const ws = command.workspaceId !== undefined ? command.workspaceId.trim() : account.workspaceId
+          const sr = nextSessionRef ?? account.sessionRef
+          return {
+            ...rest,
+            ...(ws !== undefined && ws.length > 0 ? { workspaceId: ws } : {}),
+            ...(sr !== undefined && sr.length > 0 ? { sessionRef: sr } : {}),
+          }
+        }
+        if (accounts.some((account) => account.apiKeyEnv === command.ref)) {
+          return await writeEntry({
+            accounts: accounts.map((account) => (account.apiKeyEnv === command.ref ? applyPatch(account) : account)),
+          })
+        }
+        if (command.ref === selected && accounts.length === 0) {
+          return await writeEntry({
+            accounts: [applyPatch({ id: `legacy:${command.ref}`, name: '', apiKeyEnv: command.ref })],
+          })
+        }
+        return 'rejected'
       }
 
       return await writeEntry({ autoSwitch: command.value })

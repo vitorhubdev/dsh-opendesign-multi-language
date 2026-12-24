@@ -79,6 +79,10 @@ export interface LiveConfig {
     readonly usageJson: {
         get(): string;
     };
+    /** Serialized per-account quota readings keyed by `apiKeyEnv`. */
+    readonly accountUsageJson: {
+        get(): string;
+    };
     /** Serialized local usage report; empty until a request is served. */
     readonly reportJson: {
         get(): string;

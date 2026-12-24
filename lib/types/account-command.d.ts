@@ -32,13 +32,22 @@ export interface ReplaceKeyCommand {
     /** The new secret; same handling as {@link AddAccountCommand.key}. */
     readonly key: string;
 }
+/** Configure optional console quota credentials for one account. */
+export interface SetQuotaCredentialsCommand {
+    readonly kind: 'set-quota';
+    readonly ref: string;
+    /** Console workspace id; empty string clears it. */
+    readonly workspaceId?: string;
+    /** Console session token; stored in credentials service, never in config. */
+    readonly session?: string;
+}
 /** Turn automatic failover on or off. */
 export interface AutoSwitchCommand {
     readonly kind: 'auto-switch';
     readonly value: boolean;
 }
 /** Every command the page may send. */
-export type AccountCommand = AddAccountCommand | RemoveAccountCommand | SelectAccountCommand | RenameAccountCommand | ReplaceKeyCommand | AutoSwitchCommand;
+export type AccountCommand = AddAccountCommand | RemoveAccountCommand | SelectAccountCommand | RenameAccountCommand | ReplaceKeyCommand | SetQuotaCredentialsCommand | AutoSwitchCommand;
 /**
  * Outcome of one command.
  *

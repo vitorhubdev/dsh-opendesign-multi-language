@@ -53,6 +53,16 @@ export interface ReplaceKeyCommand {
   readonly key: string
 }
 
+/** Configure optional console quota credentials for one account. */
+export interface SetQuotaCredentialsCommand {
+  readonly kind: 'set-quota'
+  readonly ref: string
+  /** Console workspace id; empty string clears it. */
+  readonly workspaceId?: string
+  /** Console session token; stored in credentials service, never in config. */
+  readonly session?: string
+}
+
 /** Turn automatic failover on or off. */
 export interface AutoSwitchCommand {
   readonly kind: 'auto-switch'
@@ -66,6 +76,7 @@ export type AccountCommand =
   | SelectAccountCommand
   | RenameAccountCommand
   | ReplaceKeyCommand
+  | SetQuotaCredentialsCommand
   | AutoSwitchCommand
 
 /**
@@ -131,6 +142,23 @@ export function parseAccountCommand(value: unknown): AccountCommand {
     if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error(hostT('账号引用无效'))
     if (typeof row.key !== 'string' || row.key.trim().length === 0) throw new Error(hostT('缺少 API Key'))
     return { kind, ref: row.ref, key: row.key.trim() }
+  }
+  if (kind === 'set-quota') {
+    if (typeof row.ref !== 'string' || !REF_PATTERN.test(row.ref)) throw new Error(hostT('账号引用无效'))
+    if (row.workspaceId !== undefined && typeof row.workspaceId !== 'string') {
+      throw new Error(hostT('工作空间 ID 无效'))
+    }
+    if (row.session !== undefined && typeof row.session !== 'string') {
+      throw new Error(hostT('会话凭据无效'))
+    }
+    const workspaceId = typeof row.workspaceId === 'string' ? row.workspaceId.trim() : undefined
+    const session = typeof row.session === 'string' ? row.session.trim() : undefined
+    return {
+      kind,
+      ref: row.ref,
+      ...(workspaceId === undefined ? {} : { workspaceId }),
+      ...(session === undefined || session.length === 0 ? {} : { session }),
+    }
   }
   if (kind === 'auto-switch') {
     if (typeof row.value !== 'boolean') throw new Error(hostT('自动切换取值无效'))

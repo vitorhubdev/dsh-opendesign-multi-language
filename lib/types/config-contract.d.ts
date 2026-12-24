@@ -16,7 +16,7 @@ export declare const DISPLAY_NAME = "OpenDesign Go";
  * a single file with no reliable path back to its own package, and the update
  * check needs a value it can compare without filesystem access.
  */
-export declare const PLUGIN_VERSION = "0.2.4";
+export declare const PLUGIN_VERSION = "0.2.5";
 /** Settings namespace this plugin installs and the Web page edits. */
 export declare const SETTINGS_NAMESPACE = "llm-opendesign-go";
 /**
@@ -88,6 +88,11 @@ export interface OpenDesignAccount {
      * means "inference works, quota display is unavailable" — never guessed.
      */
     readonly workspaceId?: string;
+    /**
+     * Credential reference holding this account's console session token, used
+     * only to read this account's 5h/7d quota windows. Never stores the token.
+     */
+    readonly sessionRef?: string;
 }
 /**
  * Resolved plugin configuration. Fields are data-only so the settings service
@@ -129,6 +134,10 @@ export interface OpenDesignConfig {
      * An empty string means nothing has been read yet.
      */
     readonly usageJson: string;
+    /**
+     * Serialized per-account quota readings keyed by `apiKeyEnv`.
+     */
+    readonly accountUsageJson?: string;
     /**
      * Serialized local usage report, written by the host after each request.
      *

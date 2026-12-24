@@ -38,6 +38,8 @@ const AccountSchema = z.object({
   apiKeyEnv: z.string().required().role('credential-ref'),
   /** Console workspace id; needed only to read this account's quota. */
   workspaceId: z.string(),
+  /** Credential reference resolving this account's console session token. */
+  sessionRef: z.string().role('credential-ref'),
 })
 
 /**
@@ -81,6 +83,7 @@ export const PlainConfig: z<OpenDesignConfig> = z.object({
   sessionRef: z.string().default(''),
   workspaceId: z.string().default(''),
   usageJson: z.string().default(''),
+  accountUsageJson: z.string().default(''),
   reportJson: z.string().default(''),
   useVelaCredential: z.boolean().default(false),
   diagnosticsJson: z.string().default(''),
@@ -122,6 +125,7 @@ export const Config = z.object({
   sessionRef: z.string().default('').volatile(),
   workspaceId: z.string().default('').volatile(),
   usageJson: z.string().default('').volatile(),
+  accountUsageJson: z.string().default('').volatile(),
   reportJson: z.string().default('').volatile(),
   useVelaCredential: z.boolean().default(false).volatile(),
   diagnosticsJson: z.string().default('').volatile(),
@@ -165,6 +169,8 @@ export interface LiveConfig {
   readonly workspaceId: { get(): string }
   /** Serialized last quota reading; empty when nothing has been read. */
   readonly usageJson: { get(): string }
+  /** Serialized per-account quota readings keyed by `apiKeyEnv`. */
+  readonly accountUsageJson: { get(): string }
   /** Serialized local usage report; empty until a request is served. */
   readonly reportJson: { get(): string }
   /** Whether quota is read through the OpenDesign app's own login. */
@@ -216,6 +222,7 @@ export function readConfig(config: LiveConfig): OpenDesignConfig {
     sessionRef: config.sessionRef.get(),
     workspaceId: config.workspaceId.get(),
     usageJson: config.usageJson.get(),
+    accountUsageJson: config.accountUsageJson.get(),
     reportJson: config.reportJson.get(),
     useVelaCredential: config.useVelaCredential.get(),
     diagnosticsJson: config.diagnosticsJson.get(),

@@ -90,8 +90,8 @@ function consoleBase(): string {
 
 /** Options the host passes to the usage service. */
 export interface OpenDesignUsageServiceOptions {
-  /** Resolve the stored console session token, if the user configured one. */
-  readonly resolveSession: () => Promise<string | undefined>
+  /** Resolve the stored console session token for one account (or global). */
+  readonly resolveSession: (accountRef?: string) => Promise<string | undefined>
   /** Workspace id for the account being read, when known. */
   readonly workspaceOf: (accountRef: string) => string | undefined
   /** Inference API-key reference the read is for. */
@@ -125,7 +125,7 @@ export class OpenDesignUsageService {
     const ref = accountRef ?? this.options.activeRef()
     let session: string | undefined
     try {
-      session = await this.options.resolveSession()
+      session = await this.options.resolveSession(ref)
     } catch {
       session = undefined
     }
@@ -216,6 +216,21 @@ function walletOf(raw: unknown): WalletSnapshot | undefined {
 }
 
 /**
+ * Resolve one stored console session token by credential reference.
+ * @param ctx - host context.
+ * @param ref - credential reference to read.
+ * @returns the trimmed session token, or undefined when unset.
+ */
+export async function resolveSessionByRef(ctx: Context, ref: string): Promise<string | undefined> {
+  if (ref.length === 0) return undefined
+  const credentials = ctx.get('credentials')
+  const hit = credentials !== undefined
+    ? (await credentials.resolve(credentialRef(ref)))?.value
+    : launchEnvironmentOf(ctx).get(ref)?.value
+  return hit === undefined || hit.length === 0 ? undefined : hit.trim()
+}
+
+/**
  * Build the session resolver used by the plugin entry.
  *
  * Prefers the credentials seam and falls back to the launch environment, the
@@ -224,11 +239,5 @@ function walletOf(raw: unknown): WalletSnapshot | undefined {
  * @returns a resolver returning the session token, or undefined when unset.
  */
 export function sessionResolverOf(ctx: Context): () => Promise<string | undefined> {
-  return async () => {
-    const credentials = ctx.get('credentials')
-    const hit = credentials !== undefined
-      ? (await credentials.resolve(credentialRef(DEFAULT_SESSION_REF)))?.value
-      : launchEnvironmentOf(ctx).get(DEFAULT_SESSION_REF)?.value
-    return hit === undefined || hit.length === 0 ? undefined : hit.trim()
-  }
+  return async () => await resolveSessionByRef(ctx, DEFAULT_SESSION_REF)
 }

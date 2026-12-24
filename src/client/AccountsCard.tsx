@@ -18,6 +18,8 @@ import { MAX_ACCOUNTS, accountsOf } from '../accounts.ts'
 import type { OpenDesignAccount } from '../config-contract.ts'
 import type { OpenDesignConfig } from '../config-contract.ts'
 import type { AccountTotals, UsageReport } from '../usage-ledger.ts'
+import type { UsageSnapshot } from '../usage-contract.ts'
+import { barColor, compactWindowLabel, resetCountdown } from './usage-format.ts'
 import type { ChannelState, ExecuteAccountCommand } from './accounts-controller.ts'
 import { Badge, Button, Card, Field, Input, cx } from './ui/primitives.tsx'
 import styles from './AccountsCard.module.css'
@@ -47,7 +49,7 @@ function outcomeMessage(result: 'applied' | 'rejected' | 'unknown'): string | un
  * @param props - config form, current accounts, command executor, and optional usage report.
  * @returns the card.
  */
-export function AccountsCard({ form, config, editable, execute, channelState, report }: {
+export function AccountsCard({ form, config, editable, execute, channelState, report, activeQuota, accountQuotas }: {
   readonly form: ConfigForm<OpenDesignConfig>
   readonly config: OpenDesignConfig | undefined
   readonly editable: boolean
@@ -57,15 +59,22 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
   readonly channelState: ChannelState
   /** Trailing-window usage report, used to show per-key consumption inline. */
   readonly report?: UsageReport | undefined
+  /** Active account's quota reading (from `vela` or global console session). */
+  readonly activeQuota?: UsageSnapshot | undefined
+  /** Per-account quota readings keyed by `apiKeyEnv`. */
+  readonly accountQuotas?: Readonly<Record<string, UsageSnapshot>> | undefined
 }): ReactElement {
   useUiLocale()
   const [adding, setAdding] = useState(false)
   const [replacing, setReplacing] = useState<string | undefined>(undefined)
   const [renaming, setRenaming] = useState<string | undefined>(undefined)
+  const [configuringQuota, setConfiguringQuota] = useState<string | undefined>(undefined)
   const [draftName, setDraftName] = useState('')
   const [draftRename, setDraftRename] = useState('')
   const [draftKey, setDraftKey] = useState('')
   const [draftWorkspace, setDraftWorkspace] = useState('')
+  const [draftQuotaWorkspace, setDraftQuotaWorkspace] = useState('')
+  const [draftQuotaSession, setDraftQuotaSession] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState<string | undefined>(undefined)
@@ -174,6 +183,25 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
   }
 
   /**
+   * Save optional console quota credentials for one account.
+   * @param ref - the account's credential reference.
+   */
+  const saveQuota = (ref: string): void => {
+    const workspaceId = draftQuotaWorkspace.trim()
+    const session = draftQuotaSession.trim()
+    run({
+      kind: 'set-quota',
+      ref,
+      workspaceId,
+      ...(session.length === 0 ? {} : { session }),
+    }, () => {
+      setDraftQuotaSession('')
+      setConfiguringQuota(undefined)
+      setNotice(t('已保存额度配置'))
+    })
+  }
+
+  /**
    * Drop one account. The last account cannot be removed, because the plugin
    * would then have no credential to resolve at all.
    * @param ref - credential reference of the account to remove.
@@ -203,8 +231,10 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
       <div className={styles.accounts}>
         {accounts.map((account: OpenDesignAccount, index: number) => {
           const accountUsage = usageByRef.get(account.apiKeyEnv)
+          const quota = accountQuotas?.[account.apiKeyEnv] ?? (index === 0 ? activeQuota : undefined)
           const isRenaming = renaming === account.apiKeyEnv
           const isReplacing = replacing === account.apiKeyEnv
+          const isConfiguringQuota = configuringQuota === account.apiKeyEnv
           return (
             <div key={account.id} className={cx(styles.account, index === 0 && styles.accountActive)}>
               <div className={styles.accountTop}>
@@ -231,7 +261,9 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
                         setRenaming(account.apiKeyEnv)
                         setDraftRename(account.name || account.apiKeyEnv)
                         setReplacing(undefined)
+                        setConfiguringQuota(undefined)
                         setDraftKey('')
+                        setDraftQuotaSession('')
                       }
                       setError(undefined)
                     }}
@@ -246,7 +278,9 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
                       } else {
                         setReplacing(account.apiKeyEnv)
                         setRenaming(undefined)
+                        setConfiguringQuota(undefined)
                         setDraftRename('')
+                        setDraftQuotaSession('')
                       }
                       setDraftKey('')
                       setError(undefined)
@@ -254,11 +288,54 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
                   >
                     {isReplacing ? t('取消') : t('更换 Key')}
                   </Button>
+                  <Button
+                    disabled={!editable || busy}
+                    onClick={() => {
+                      if (isConfiguringQuota) {
+                        setConfiguringQuota(undefined)
+                      } else {
+                        setConfiguringQuota(account.apiKeyEnv)
+                        setDraftQuotaWorkspace(account.workspaceId ?? '')
+                        setRenaming(undefined)
+                        setReplacing(undefined)
+                        setDraftRename('')
+                        setDraftKey('')
+                      }
+                      setDraftQuotaSession('')
+                      setError(undefined)
+                    }}
+                  >
+                    {isConfiguringQuota ? t('取消') : t('额度配置')}
+                  </Button>
                   <Button variant="danger" disabled={!editable || busy} onClick={() => { remove(account.apiKeyEnv) }}>
                     {t('移除')}
                   </Button>
                 </div>
               </div>
+              {quota !== undefined && quota.windows.length > 0 && (
+                <div className={styles.quotaBars}>
+                  {quota.windows.map((window) => {
+                    if (window.percentUsed === null) return null
+                    const remaining = Math.max(0, Math.min(100, Math.round(100 - window.percentUsed)))
+                    return (
+                      <div key={window.durationSeconds} className={styles.quotaRow}>
+                        <span className={styles.quotaLabel}>{compactWindowLabel(window.durationSeconds)}</span>
+                        <div className={styles.quotaTrack}>
+                          <div
+                            className={styles.quotaFill}
+                            style={{ width: `${remaining}%`, background: barColor(remaining) }}
+                          />
+                        </div>
+                        <span className={styles.quotaPct}>{remaining}%</span>
+                        <span className={styles.quotaReset}>{resetCountdown(window.resetsAt)}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              {quota !== undefined && quota.windows.length === 0 && quota.error !== undefined && (account.sessionRef !== undefined || account.workspaceId !== undefined) && (
+                <div className={styles.quotaError}>{quota.error}</div>
+              )}
               <div className={styles.accountUsage}>
                 {accountUsage !== undefined && accountUsage.calls > 0 ? (
                   <>
@@ -300,6 +377,26 @@ export function AccountsCard({ form, config, editable, execute, channelState, re
                   <div className={styles.formActions}>
                     <Button variant="primary" disabled={busy} onClick={() => { replaceKey(account.apiKeyEnv) }}>
                       {t('保存 Key')}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {isConfiguringQuota && (
+                <div className={styles.form}>
+                  <Field label={t('工作空间 ID（用于读取该账号 5h/7d 额度）')}>
+                    <Input value={draftQuotaWorkspace} onChange={setDraftQuotaWorkspace} placeholder="workspaceId" />
+                  </Field>
+                  <Field label={t('控制台会话 Token（留空保持不变）')}>
+                    <Input type="password" value={draftQuotaSession} onChange={setDraftQuotaSession} placeholder="OPENDESIGN_SESSION" />
+                  </Field>
+                  <p className={styles.cap}>
+                    {account.sessionRef !== undefined && account.sessionRef.length > 0
+                      ? t('已保存独立会话凭据（引用：{ref}）。Token 仅存放在宿主凭据服务中。', { ref: account.sessionRef })
+                      : t('未配置独立会话凭据；填写后会保存到宿主凭据服务并自动查询该账号的 5h/7d 额度。')}
+                  </p>
+                  <div className={styles.formActions}>
+                    <Button variant="primary" disabled={busy} onClick={() => { saveQuota(account.apiKeyEnv) }}>
+                      {t('保存额度配置')}
                     </Button>
                   </div>
                 </div>
